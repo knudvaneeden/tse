@@ -1,4 +1,14 @@
-# GREPZIPTSE 1.0.0.0.54 — right-click routing in GREPZIPTSE only
+# GREPZIPTSE 1.0.0.0.58 — history allocation fallback
+
+- The six Ask() prompts retain their tested most-recent-history initial value whenever a history slot exists.
+- If GetFreeHistory() fails to allocate a slot (history exhaustion), the program falls back to the two-parameter Ask() rather than using an invalid history ID.
+- Existing configured initial values remain available if no history is present.
+- Does not change matches, preview highlighting, navigation, archive decoding, logging, or the progress indicators.
+- This release is not compiler- or runtime-tested; verify in TSE SAL 4.50.33.
+
+---
+
+# GREPZIPTSE 1.0.0.0.58 — right-click routing in GREPZIPTSE only
 
 - No changes to `tse.ui` or user mouse macros.
 - Binds `<RightBtn>` directly to `GoToResults()` in GREPZIPTSE results and source keydefs, following the MULTIREGEX source-keymap pattern.
@@ -8,7 +18,7 @@
 
 ---
 
-# GREPZIPTSE 1.0.0.0.54 — complete-line match highlighting
+# GREPZIPTSE 1.0.0.0.58 — complete-line match highlighting
 
 - Re-enables `HookDisplay()` for results-only match highlighting, using `PutStr()` and `ClrEol()` instead of the earlier absolute-coordinate `PutStrAttrXY()` which overlaid header rows while scrolling.
 - Every callback draws its entire visible line, including headers, separators and footers. The actual match between `[ ]` is colored with `HiLiteAttr`; the previous `Attr` value is restored afterward.
@@ -376,3 +386,54 @@ Version 1.0.0.0.35 remains the preceding fallback version.
 - On return, the display hook is removed before the native result-buffer refresh and reinstalled afterward to prevent result text being drawn over the header.
 - Retains the literal match brackets and display-only highlighting; actual match counts, mappings and archive fixtures are unchanged.
 - This source needs TSE SAL compilation and runtime testing.
+
+
+## Version 1.0.0.0.58 — search progress refresh
+
+During long scans, the original version refreshed the editor once before
+scanning, and updated the message bar without an accompanying redraw.
+Version 55 adds a throttled UpdateDisplay(_DEFAULT_) checkpoint to the
+ordinary-file, archive member, result and manifest loops. Calls are
+throttled to at most once per second after every 512 checkpoints; the ZIP
+byte-decoding path also reaches these checkpoints. Search result text,
+matching algorithms and archive fixtures were not deliberately changed.
+
+**Important:** UpdateDisplay is not guaranteed to pump Windows GUI messages.
+A single long lFind() call, a slow Dos()/extractor invocation, or expensive
+I/O can still make TSE show Not Responding. Version 55 is an experimental
+responsiveness improvement, not a confirmed hang fix.
+
+
+## Version 1.0.0.0.58 — live large-search progress
+
+This release builds on version 55's throttled screen refresh. During a
+recursive search, the TSE message bar shows the number of top-level files
+completed versus the initial manifest size, archive members examined,
+matching lines so far, elapsed duration, and the current file or member.
+A `no completion Ns` indicator appears when no complete file or archive
+member has finished for at least 60 seconds. **This is not proof of a
+hang:** one enormous file/member or a blocked native `lFind()` or external
+extractor call can legitimately prevent the counters from advancing.
+
+Progress remains rate-limited to at most one refresh per second after
+512 checkpoint calls. During ZIP decoding, it checks once per 8,192 decoded
+bytes rather than once per byte to limit overhead. For the initial filesystem
+manifest creation, a synchronous shell command remains uninterruptible.
+
+The footer/counting semantics and search results have not been changed;
+these are diagnostic counters in the status/message line only. Unlike the
+results footer's `files examined`, the progress `files X/Y` is a manifest
+completion counter, which includes archive paths intentionally skipped
+when archive searching is disabled. Existing Ctrl+Alt+G navigation and
+custom mouse behavior are unchanged.
+
+A 32-bit TSE process may still show `Not Responding`: UpdateDisplay does
+not guarantee that Windows messages are serviced, and it cannot run in
+a blocking native call. Build/runtime verification requires TSE 4.50.33.
+
+
+## Version 1.0.0.0.58
+
+- Display: highlights actual match occurrences in the right-hand source-line excerpt, in addition to the bracketed preview. Case-insensitive display comparison preserves the matched text and search/navigation results.
+- History: retains version 57 graceful Ask() fallback when no free TSE history slot is available (127-slot limit), while displaying the most recent entry for existing histories.
+- No changes to search algorithms, archive processing, or archive test fixtures.

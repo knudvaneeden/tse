@@ -1,5 +1,5 @@
 // GREPZIPTSE - Pure TSE SAL recursive ordinary-file and ZIP search
-// Version: 1.0.0.0.54
+// Version: 1.0.0.0.58
 // Date: 2026-11-11
 // Experimental: ZIP member native TSE single-line regular-expression search (hybrid 32 KiB history).
 // No DLL, PowerShell helper or external ZIP executable is needed for ZIP/JAR.
@@ -237,7 +237,7 @@ end
         Warn("GREPZIPTSE: Unable to create a log in any directory.")
         return()
     endif
-    ReportInfo("GREPZIPTSE version 1.0.0.0.54 started")
+    ReportInfo("GREPZIPTSE version 1.0.0.0.58 started")
     if gWindowsPlatform
         ReportInfo("Platform backend: Windows cmd.exe")
     else
@@ -287,13 +287,21 @@ integer gCaptureOldBuffer = 0
 string gCaptureLine[255] = ""
 
 // Results-only display highlighting, adapted from MULTIREGEX 1.0.0.0.34.
-// Colors the actual GetFoundText() preview between [ and ] in result rows.
+// Colors the actual GetFoundText() preview and its occurrences in the source text on the right.
 // Never changes the stored result text or its hidden navigation mapping.
 integer gResultHighlightActive = FALSE
 integer gSearchStartTicks = 0
 integer gSearchElapsedTicks = 0
-integer gResultViewActive = FALSE
-integer gSavedResultRow = 0
+integer gProgressPulseCount = 0
+integer gProgressByteCount = 0
+integer gProgressLastTicks = 0
+integer gProgressLastCompletedTicks = 0
+integer gProgressTotalTopFiles = 0
+integer gProgressFilesDone = 0
+integer gProgressOrdinaryDone = 0
+integer gProgressArchivesDone = 0
+integer gProgressMembersDone = 0
+string gProgressCurrentItem[255] = ""
 
 // GetTime() returns hundredths of a second since midnight in TSE SAL.
 // Handle a search that crosses midnight.
@@ -306,6 +314,81 @@ string proc GZT_ElapsedText(integer ticks)
                   ss:2:'0', ".", cc:2:'0'))
 end
 
+// Display progress no more than once per second. Completion counters are
+// updated only after each full file or archive member is processed.
+// A long-running item is NOT necessarily a stalled or infinite loop.
+proc GZT_ProgressPulse()
+    integer nowTicks = 0
+    integer elapsedTicks = 0
+    integer activeTicks = 0
+    integer runningTicks = 0
+    string activeText[80] = ""
+    string statusText[255] = ""
+    if not gBatchSearch
+        return()
+    endif
+    gProgressPulseCount = gProgressPulseCount + 1
+    if gProgressPulseCount mod 512 <> 0
+        return()
+    endif
+    nowTicks = GetTime()
+    elapsedTicks = nowTicks - gProgressLastTicks
+    if elapsedTicks < 0
+        elapsedTicks = elapsedTicks + 8640000
+    endif
+    if elapsedTicks < 100
+        return()
+    endif
+    gProgressLastTicks = nowTicks
+    runningTicks = nowTicks - gSearchStartTicks
+    if runningTicks < 0
+        runningTicks = runningTicks + 8640000
+    endif
+    activeTicks = nowTicks - gProgressLastCompletedTicks
+    if activeTicks < 0
+        activeTicks = activeTicks + 8640000
+    endif
+    if activeTicks >= 6000
+        activeText = Format(" no completion ", activeTicks / 100, "s")
+    endif
+    statusText = Format("GZT 56: ", gProgressFilesDone, "/",
+          gProgressTotalTopFiles, " files; members ",
+          gProgressMembersDone, "; hits ", gResultCount,
+          "; ", GZT_ElapsedText(runningTicks), activeText,
+          "; ", gProgressCurrentItem)
+    Message(statusText)
+    // This refresh does not guarantee that a blocking SAL call will pump
+    // Windows messages. It never runs while the results HookDisplay is active.
+    UpdateDisplay(_DEFAULT_)
+end
+
+proc GZT_ProgressBeginItem(string itemName)
+    gProgressCurrentItem = itemName
+    // Usually the normal scan pulses update the UI. When there are many
+    // short files, also force 1 timing check per 512 top-level items.
+    GZT_ProgressPulse()
+end
+
+proc GZT_ProgressCompleteMember()
+    gProgressMembersDone = gProgressMembersDone + 1
+    gProgressLastCompletedTicks = GetTime()
+    GZT_ProgressPulse()
+end
+
+proc GZT_ProgressCompleteTop(integer archiveFile)
+    gProgressFilesDone = gProgressFilesDone + 1
+    if archiveFile
+        gProgressArchivesDone = gProgressArchivesDone + 1
+    else
+        gProgressOrdinaryDone = gProgressOrdinaryDone + 1
+    endif
+    gProgressLastCompletedTicks = GetTime()
+    GZT_ProgressPulse()
+end
+integer gResultViewActive = FALSE
+integer gSavedResultRow = 0
+
+
 
 // HookDisplay callbacks paint the CURRENT display line, not a fixed XY row.
 // Using PutStrAttrXY(..., VWhereY(), ...) here had overlaid results onto
@@ -315,6 +398,12 @@ proc GZT_DrawResultLine(integer isCursorLine)
     string fullTextS[255] = ""
     string visibleS[255] = ""
     string runS[255] = ""
+    string matchedS[255] = ""
+    string matchLowS[255] = ""
+    string sourceLowS[255] = ""
+    integer sourceStartI = 0
+    integer matchedLenI = 0
+    integer foundAtI = 0
     integer horizontalI = CurrXoffset() + 1
     integer openI = 0
     integer closeI = 0
@@ -350,6 +439,15 @@ proc GZT_DrawResultLine(integer isCursorLine)
                 endif
             endfor
         endif
+        // The source-line copy follows the "] " after the preview.
+        // Highlight actual GetFoundText() occurrences, not the query string.
+        if closeI > openI + 1
+            matchedS = SubStr(fullTextS, openI + 1, closeI - openI - 1)
+            matchedLenI = Length(matchedS)
+            sourceStartI = closeI + 2
+            matchLowS = Lower(matchedS)
+            sourceLowS = Lower(fullTextS)
+        endif
     endif
 
     // Group adjacent characters with the same attribute into one PutStr().
@@ -359,6 +457,22 @@ proc GZT_DrawResultLine(integer isCursorLine)
         wantAttrI = Query(TextAttr)
         if closeI > openI and posI > openI and posI < closeI
             wantAttrI = Query(HiLiteAttr)
+        elseif matchedLenI > 0 and posI >= sourceStartI
+            // Check whether the screen character is within any literal
+            // occurrence of the matched text in the right-hand context.
+            // The match may differ in capitalization from the search query.
+            foundAtI = sourceStartI
+            while foundAtI + matchedLenI - 1 <= Length(fullTextS)
+                if SubStr(sourceLowS, foundAtI, matchedLenI) == matchLowS
+                    if posI >= foundAtI and posI < foundAtI + matchedLenI
+                        wantAttrI = Query(HiLiteAttr)
+                        break
+                    endif
+                    foundAtI = foundAtI + matchedLenI
+                else
+                    foundAtI = foundAtI + 1
+                endif
+            endwhile
         elseif isCursorLine and (openI == 0 or posI <= openI)
             wantAttrI = Query(CursorAttr)
         endif
@@ -707,6 +821,14 @@ end
 // This does not affect ZIP decoding/history, but text regex cannot address
 // those original binary bytes. CR and LF preserve logical line boundaries.
 proc SearchEmitByte(integer value)
+    // A lightweight checkpoint for long native ZIP member decoding.
+    // Main-loop updates alone cannot refresh within one large member.
+    if gBatchSearch
+        gProgressByteCount = gProgressByteCount + 1
+        if gProgressByteCount mod 8192 == 0
+            GZT_ProgressPulse()
+        endif
+    endif
     if gCaptureMode
         CaptureEmitByte(value)
         return()
@@ -766,6 +888,7 @@ integer proc SearchFinish(string member, string expression, string findOptions)
                         "): ", found))
         AddSearchResult("F", gSearchFilePath, member, lineNo, columnNo,
                         lineText, found, TRUE)
+        GZT_ProgressPulse()
         // Force progress, including for zero-width regex matches.
         if not Right()
             break
@@ -1754,21 +1877,21 @@ proc SearchCurrentBuffer()
     integer optionsHistory = GetFreeHistory("GREPZIPTSE:bufferoptions")
     // Ask() uses the current variable as its initial value. Prefer the
     // latest accepted entry from the dedicated history, if one exists.
-    if NumHistoryItems(expressionHistory) > 0
+    if expressionHistory > 0 and NumHistoryItems(expressionHistory) > 0
         expression = GetHistoryStr(expressionHistory, 1)
     endif
-    if not Ask("GREPZIPTSE: Search expression:", expression,
-               expressionHistory)
+    if (expressionHistory > 0 and not Ask("GREPZIPTSE: Search expression:", expression, expressionHistory)) or
+       (expressionHistory <= 0 and not Ask("GREPZIPTSE: Search expression:", expression))
         return()
     endif
     if Length(expression) == 0
         return()
     endif
-    if NumHistoryItems(optionsHistory) > 0
+    if optionsHistory > 0 and NumHistoryItems(optionsHistory) > 0
         options = GetHistoryStr(optionsHistory, 1)
     endif
-    if not Ask("Search options (blank, i, x, or ix):", options,
-               optionsHistory)
+    if (optionsHistory > 0 and not Ask("Search options (blank, i, x, or ix):", options, optionsHistory)) or
+       (optionsHistory <= 0 and not Ask("Search options (blank, i, x, or ix):", options))
         return()
     endif
     options = Lower(options)
@@ -1835,6 +1958,7 @@ integer proc ProbeZipCurrent(string displayZipPath, string expression,
     endif
 
     while not stopped and entries < ZIP_MAX_ENTRIES
+        GZT_ProgressPulse()
         if not LocalHeaderAt(offset)
             break
         endif
@@ -1859,6 +1983,7 @@ integer proc ProbeZipCurrent(string displayZipPath, string expression,
 
         member = NameAt(offset + 30, nameLength)
         displayMember = Format(displayZipPath, "::", member)
+        GZT_ProgressBeginItem(displayMember)
         dataStart = offset + 30 + nameLength + extraLength
         entries = entries + 1
         detail = Format("#", entries, " ", member,
@@ -1946,6 +2071,7 @@ integer proc ProbeZipCurrent(string displayZipPath, string expression,
             break
         endif
         offset = nextOffset
+        GZT_ProgressCompleteMember()
     endwhile
 
     GotoBufferId(sourceBuffer)
@@ -2093,6 +2219,7 @@ integer proc SearchOrdinaryFile(string fileName, string expression,
                                 "): ", lineText))
         AddSearchResult("F", fileName, fileName, lineNo, columnNo,
                         lineText, matchedText, FALSE)
+        GZT_ProgressPulse()
         found = lRepeatFind()
     endwhile
     AbandonFile(sourceBuffer)
@@ -2126,6 +2253,7 @@ integer proc SearchExternalFile(string fileName, string displayName,
                                 "): ", lineText))
         AddSearchResult("F", fileName, displayName, lineNo, columnNo,
                         lineText, matchedText, TRUE)
+        GZT_ProgressPulse()
         found = lRepeatFind()
     endwhile
     AbandonFile(sourceBuffer)
@@ -2343,6 +2471,7 @@ integer proc SearchExternalArchive(string archivePath, string displayName,
     endif
     manifestLines = NumLines()
     while manifestLine <= manifestLines
+        GZT_ProgressPulse()
         GotoBufferId(manifestBuffer)
         GotoLine(manifestLine)
         fileName = TrimInput(GetText(1, CurrLineLen()))
@@ -2352,6 +2481,7 @@ integer proc SearchExternalArchive(string archivePath, string displayName,
             relativeName = SplitPath(fileName, _NAME_ | _EXT_)
         endif
         childDisplay = Format(displayName, "::", relativeName)
+        GZT_ProgressBeginItem(childDisplay)
         if IsZipName(fileName)
             totalMatches = totalMatches +
                 ProbeZip(fileName, childDisplay, expression, options,
@@ -2363,6 +2493,7 @@ integer proc SearchExternalArchive(string archivePath, string displayName,
             totalMatches = totalMatches + SearchExternalFile(
                 fileName, childDisplay, expression, options)
         endif
+        GZT_ProgressCompleteMember()
         manifestLine = manifestLine + 1
     endwhile
     GotoBufferId(manifestBuffer)
@@ -2390,7 +2521,7 @@ integer proc BeginResults(string specifications, string expression,
     EmptyBuffer()
     GotoBufferId(gZipResultMapBuffer)
     EmptyBuffer()
-    AddLine("GREPZIPTSE version 1.0.0.0.54 - found results", gResultBuffer)
+    AddLine("GREPZIPTSE version 1.0.0.0.58 - found results", gResultBuffer)
     AddLine(Format("Search string: ", expression), gResultBuffer)
     AddLine("Elapsed search time: 00:00:00.00", gResultBuffer)
     AddLine(Format("Search options: ", options), gResultBuffer)
@@ -2415,6 +2546,7 @@ proc AppendCompressedResults()
     GotoBufferId(gZipResultBuffer)
     lines = NumLines()
     while lineNo <= lines
+        GZT_ProgressPulse()
         GotoLine(lineNo)
         text = GetText(1, CurrLineLen())
         AddLine(text, gResultBuffer)
@@ -2683,6 +2815,16 @@ proc RunRecursiveSearch(string specifications, string expression,
 
     gSearchStartTicks = GetTime()
     gSearchElapsedTicks = 0
+    gProgressPulseCount = 0
+    gProgressByteCount = 0
+    gProgressLastTicks = gSearchStartTicks
+    gProgressLastCompletedTicks = gSearchStartTicks
+    gProgressTotalTopFiles = 0
+    gProgressFilesDone = 0
+    gProgressOrdinaryDone = 0
+    gProgressArchivesDone = 0
+    gProgressMembersDone = 0
+    gProgressCurrentItem = "Enumerating files"
     gBatchSearch = TRUE
     manifestPath = PathJoin(TempDirectory(), "grepziptse_manifest.txt")
     Message("GREPZIPTSE: Enumerating files recursively...")
@@ -2700,6 +2842,8 @@ proc RunRecursiveSearch(string specifications, string expression,
         return()
     endif
     manifestLines = NumLines()
+    gProgressTotalTopFiles = manifestLines
+    gProgressCurrentItem = "Preparing search"
     if searchArchives == "yes"
         PrepareExternalArchiveWork()
     endif
@@ -2712,28 +2856,35 @@ proc RunRecursiveSearch(string specifications, string expression,
         return()
     endif
     while manifestLine <= manifestLines
+        GZT_ProgressPulse()
         GotoBufferId(manifestBuffer)
         GotoLine(manifestLine)
         fileName = TrimInput(GetText(1, CurrLineLen()))
         if Length(fileName) > 0
             GotoBufferId(originalBuffer)
-            Message(Format("GREPZIPTSE: ", fileName))
-            // Do not redraw the whole editor per file (MULTIREGEX model).
+            GZT_ProgressBeginItem(fileName)
+            // Throttled progress is emitted by GZT_ProgressPulse().
             if IsZipName(fileName) and searchArchives == "yes"
                 filesExamined = filesExamined + 1
                 zipFiles = zipFiles + 1
                 totalMatches = totalMatches +
                     ProbeZip(fileName, fileName, expression, options, 0)
+                GZT_ProgressCompleteTop(TRUE)
             elseif IsExternalArchiveName(fileName) and searchArchives == "yes"
                 filesExamined = filesExamined + 1
                 zipFiles = zipFiles + 1
                 totalMatches = totalMatches + SearchExternalArchive(
                     fileName, fileName, expression, options, 0)
+                GZT_ProgressCompleteTop(TRUE)
             elseif not IsSupportedArchiveName(fileName)
                 filesExamined = filesExamined + 1
                 ordinaryFiles = ordinaryFiles + 1
                 totalMatches = totalMatches +
                     SearchOrdinaryFile(fileName, expression, options)
+                GZT_ProgressCompleteTop(FALSE)
+            else
+                // Archive intentionally excluded when SearchArchives=no.
+                GZT_ProgressCompleteTop(TRUE)
             endif
         endif
         manifestLine = manifestLine + 1
@@ -2742,11 +2893,12 @@ proc RunRecursiveSearch(string specifications, string expression,
     AbandonFile(manifestBuffer)
     GotoBufferId(originalBuffer)
     gBatchSearch = FALSE
+    gProgressCurrentItem = "Completed"
     gSearchElapsedTicks = GetTime() - gSearchStartTicks
     if gSearchElapsedTicks < 0
         gSearchElapsedTicks = gSearchElapsedTicks + 8640000
     endif
-    LogLine("INFO", Format("GREPZIPTSE 1.0.0.0.54: ", totalMatches,
+    LogLine("INFO", Format("GREPZIPTSE 1.0.0.0.58: ", totalMatches,
                             " match(es) in ", filesExamined, " file(s); ",
                             ordinaryFiles, " ordinary file(s), ", zipFiles,
                             " archive(s)."))
@@ -2792,7 +2944,7 @@ proc Main()
         showStartupDiagnostics = TRUE
     endif
     if showStartupDiagnostics
-        Warn("GREPZIPTSE 1.0.0.0.54: Main() started.")
+        Warn("GREPZIPTSE 1.0.0.0.58: Main() started.")
         Warn("GREPZIPTSE: .si integer array test passed.")
     endif
     createLogText = Lower(TrimInput(GetProfileStr("Logging", "CreateLog",
@@ -2856,21 +3008,21 @@ proc Main()
 
     // GetHistoryStr(history, 1) is the most recently added value.
     // Keep INI defaults when the corresponding history is empty.
-    if NumHistoryItems(expressionHistory) > 0
+    if expressionHistory > 0 and NumHistoryItems(expressionHistory) > 0
         expression = GetHistoryStr(expressionHistory, 1)
     endif
-    if NumHistoryItems(optionsHistory) > 0
+    if optionsHistory > 0 and NumHistoryItems(optionsHistory) > 0
         options = GetHistoryStr(optionsHistory, 1)
     endif
-    if NumHistoryItems(specificationsHistory) > 0
+    if specificationsHistory > 0 and NumHistoryItems(specificationsHistory) > 0
         specifications = GetHistoryStr(specificationsHistory, 1)
     endif
-    if NumHistoryItems(searchArchivesHistory) > 0
+    if searchArchivesHistory > 0 and NumHistoryItems(searchArchivesHistory) > 0
         searchArchives = GetHistoryStr(searchArchivesHistory, 1)
     endif
 
-    if not Ask("GREPZIPTSE: Search expression:", expression,
-               expressionHistory)
+    if (expressionHistory > 0 and not Ask("GREPZIPTSE: Search expression:", expression, expressionHistory)) or
+       (expressionHistory <= 0 and not Ask("GREPZIPTSE: Search expression:", expression))
         CloseRunLog()
         return()
     endif
@@ -2878,8 +3030,8 @@ proc Main()
         CloseRunLog()
         return()
     endif
-    if not Ask("Search options (blank, i, x, or ix):", options,
-               optionsHistory)
+    if (optionsHistory > 0 and not Ask("Search options (blank, i, x, or ix):", options, optionsHistory)) or
+       (optionsHistory <= 0 and not Ask("Search options (blank, i, x, or ix):", options))
         CloseRunLog()
         return()
     endif
@@ -2893,8 +3045,8 @@ proc Main()
         CloseRunLog()
         return()
     endif
-    if not Ask("Directories or file specifications (; separated):",
-               specifications, specificationsHistory)
+    if (specificationsHistory > 0 and not Ask("Directories or file specifications (; separated):", specifications, specificationsHistory)) or
+       (specificationsHistory <= 0 and not Ask("Directories or file specifications (; separated):", specifications))
         CloseRunLog()
         return()
     endif
@@ -2902,8 +3054,8 @@ proc Main()
         CloseRunLog()
         return()
     endif
-    if not Ask("Search archived files (yes/no):", searchArchives,
-               searchArchivesHistory)
+    if (searchArchivesHistory > 0 and not Ask("Search archived files (yes/no):", searchArchives, searchArchivesHistory)) or
+       (searchArchivesHistory <= 0 and not Ask("Search archived files (yes/no):", searchArchives))
         CloseRunLog()
         return()
     endif
