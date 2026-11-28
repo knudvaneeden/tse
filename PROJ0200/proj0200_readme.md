@@ -1,8 +1,8 @@
-# PROJ0200 - 1.0.0.0.549
+# PROJ0200 - 1.0.0.0.551
 
-Updated: 2026-11-28 19:39:07
+Updated: 2026-11-28 20:32:43
 
-Version 1.0.0.0.549 adds GREPZIPTSE highlighting in search-result source text.
+Version 1.0.0.0.551 labels and alphabetizes the Search menu by category.
 row, both the bracketed exact match and the corresponding occurrence in the
 source-text preview on the right are now colored with TSE `HiLiteAttr`.
 
@@ -1041,6 +1041,10 @@ synchronized. The menu-context help shortcut Ctrl+Alt+Shift+F1 is unchanged.
 Rebuild all macros and restart TSE to replace older resident key maps.
 
 ## HISTORY
+
+- Search menu entries now use ALIAS, COMPILER, DATABASE, FILENAME, HELP, KEYASSIGNMENT, MULTI-LINE, RING, STRING and TEMPLATE prefixes and are sorted alphabetically. Hotkeys, actions and the bottom filter/Bookmarks groups are retained.
+
+- Updated MULTIREGEX defaults in both the active root INI and bundled reference INI: SearchExpression=\.si.*\^File:.*\} and SearchOptions=dgivx. Kept the existing source/build/runtime layout: SRC/MAC holds the PROJ0200-adapted build source, root holds runtime files, and MULTIREGEX holds the standalone reference. Existing accepted search history takes precedence over initial INI defaults.
 
 - Integrated GREPZIPTSE engine 1.0.0.0.58 result highlighting: matched text is highlighted both inside the preview brackets and in the source-line context to the right. Project scopes, filters and dedicated saved prompt defaults are preserved.
 
