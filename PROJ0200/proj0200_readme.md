@@ -1,8 +1,8 @@
-# PROJ0200 - 1.0.0.0.545
+# PROJ0200 - 1.0.0.0.547
 
-Updated: 2026-11-28 17:55:02
+Updated: 2026-11-28 18:31:31
 
-Version 1.0.0.0.545 asks for the alias search string, options, then file.
+Version 1.0.0.0.547 fixes GREPZIP prompts when editor history slots are exhausted.
 
 Search > Bookmarks navigation remains observable and useful.
 When an earlier or later search-audit position is found, the complete menu chain
@@ -1037,6 +1037,10 @@ synchronized. The menu-context help shortcut Ctrl+Alt+Shift+F1 is unchanged.
 Rebuild all macros and restart TSE to replace older resident key maps.
 
 ## HISTORY
+
+- GREPZIP no longer aborts when dedicated TSE history slots are exhausted. Removed its obsolete history preloading and the equivalent preloading in GREPZIPTSE/FILEFIN2TSE; shared prompts preserve accepted values and INI defaults.
+
+- Removed five unused database-record search history allocations. If all 127 TSE user-history slots are occupied, prompts still use their individually saved accepted defaults (or INI defaults on first use), without borrowing another history. The history dropdown is unavailable for that prompt until a slot is available.
 
 - JPSoft alias search now asks for the search string, search options, then the alias file, preserving dedicated histories and INI defaults.
 
