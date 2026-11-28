@@ -1,6 +1,6 @@
 // GREPZIP - recursive TSE search, including nested archives
-// Version : 1.0.0.0.33
-// Date    : 2026-11-13
+// Version : 1.0.0.0.36
+// Date    : 2026-11-28
 // LLM     : OpenAI Codex
 
 string searchSpecS[255] = ""
@@ -140,6 +140,18 @@ proc PROCAddIniWarning(integer lineI, string warningS)
     endif
 end
 
+// Ask() does not update every custom named history reliably. Explicitly
+// promote an accepted value while retaining all older history entries.
+proc PROCPromoteHistory(string valueS, integer historyI)
+    if ((historyI > 0) and Length(valueS))
+        if (NumHistoryItems(historyI) == 0)
+            AddHistoryStr(valueS, historyI)
+        elseif (GetHistoryStr(historyI, 1) <> valueS)
+            AddHistoryStr(valueS, historyI)
+        endif
+    endif
+end
+
 // Results-only syntax highlighting, aligned with GREPZIPTSE. The text
 // between "[" and "]" is the actual text found by TSE, not the query.
 proc PROCDrawResultLine(integer isCursorLineB)
@@ -149,6 +161,10 @@ proc PROCDrawResultLine(integer isCursorLineB)
     integer horizontalI = CurrXoffset() + 1
     integer openI = 0
     integer closeI = 0
+    integer commaI = 0
+    integer columnI = 0
+    integer previewStartI = 0
+    integer previewEndI = 0
     integer indexI = 0
     integer positionI = 0
     integer oldAttrI = Query(Attr)
@@ -175,12 +191,31 @@ proc PROCDrawResultLine(integer isCursorLineB)
                 endif
             endfor
         endif
+        // The preview starts after "] ".  Use the result's recorded column
+        // to color the corresponding occurrence in the source text.
+        if (closeI > openI)
+            for indexI = 1 to openI - 3
+                if (SubStr(fullTextS, indexI, 1) == ",")
+                    commaI = indexI
+                endif
+            endfor
+            if (commaI > 0)
+                columnI = Val(SubStr(fullTextS, commaI + 1,
+                                    openI - commaI - 4))
+                if (columnI > 0)
+                    previewStartI = closeI + 1 + columnI
+                    previewEndI = previewStartI + closeI - openI - 2
+                endif
+            endif
+        endif
     endif
     for indexI = 1 to Length(visibleS)
         positionI = horizontalI + indexI - 1
         wantedAttrI = Query(TextAttr)
-        if ((closeI > openI) and (positionI > openI) and
-            (positionI < closeI))
+        if (((closeI > openI) and (positionI > openI) and
+             (positionI < closeI)) or
+            ((previewStartI > 0) and (positionI >= previewStartI) and
+             (positionI <= previewEndI)))
             wantedAttrI = Query(HiLiteAttr)
         elseif (isCursorLineB and
                 ((not openI) or (positionI <= openI)))
@@ -724,6 +759,7 @@ proc PROCRegexHelp()
 end
 
 proc Main()
+    integer askResultI = FALSE
     integer searchStringHistoryI = 0
     integer searchOptionsHistoryI = 0
     integer searchSpecificationsHistoryI = 0
@@ -749,47 +785,84 @@ proc Main()
     searchOptionsHistoryI = GetFreeHistory("GREPZIP:searchoptions")
     searchSpecificationsHistoryI = GetFreeHistory("GREPZIP:searchspecifications")
     searchArchivesHistoryI = GetFreeHistory("GREPZIP:searcharchives")
-    if ((not searchStringHistoryI) or (not searchOptionsHistoryI) or
-        (not searchSpecificationsHistoryI) or (not searchArchivesHistoryI))
-        Warn("GREPZIP could not allocate all dedicated input histories.")
-        return()
-    endif
-    if (NumHistoryItems(searchStringHistoryI) > 0)
+    // Custom history numbers are finite and shared by all loaded macros.
+    // A zero history number makes Ask() use no custom history; the initialized
+    // INI/default value still appears and the search remains fully usable.
+    if ((searchStringHistoryI > 0) and
+        (NumHistoryItems(searchStringHistoryI) == 0))
+        PROCPromoteHistory(expressionS, searchStringHistoryI)
+    elseif (searchStringHistoryI > 0)
         expressionS = GetHistoryStr(searchStringHistoryI, 1)
     endif
-    if (NumHistoryItems(searchOptionsHistoryI) > 0)
+    if ((searchOptionsHistoryI > 0) and
+        (NumHistoryItems(searchOptionsHistoryI) == 0))
+        PROCPromoteHistory(searchOptionsS, searchOptionsHistoryI)
+    elseif (searchOptionsHistoryI > 0)
         searchOptionsS = GetHistoryStr(searchOptionsHistoryI, 1)
     endif
-    if (NumHistoryItems(searchSpecificationsHistoryI) > 0)
+    if ((searchSpecificationsHistoryI > 0) and
+        (NumHistoryItems(searchSpecificationsHistoryI) == 0))
+        PROCPromoteHistory(searchSpecS, searchSpecificationsHistoryI)
+    elseif (searchSpecificationsHistoryI > 0)
         searchSpecS = GetHistoryStr(searchSpecificationsHistoryI, 1)
     endif
-    if (NumHistoryItems(searchArchivesHistoryI) > 0)
+    if ((searchArchivesHistoryI > 0) and
+        (NumHistoryItems(searchArchivesHistoryI) == 0))
+        PROCPromoteHistory(searchArchivesS, searchArchivesHistoryI)
+    elseif (searchArchivesHistoryI > 0)
         searchArchivesS = GetHistoryStr(searchArchivesHistoryI, 1)
     endif
 
-    if (not Ask(Format("Search string (TSE regex: . ^ $ | ? [] [~] * + @ # {} ",
-                      Chr(92), "):"),
-                expressionS, searchStringHistoryI))
+    if (searchStringHistoryI > 0)
+        askResultI = Ask(Format("Search string (TSE regex: . ^ $ | ? [] [~] * + @ # {} ",
+                               Chr(92), "):"), expressionS,
+                         searchStringHistoryI)
+    else
+        askResultI = Ask(Format("Search string (TSE regex: . ^ $ | ? [] [~] * + @ # {} ",
+                               Chr(92), "):"), expressionS)
+    endif
+    if (not askResultI)
         return()
     endif
     if (not Length(expressionS))
         return()
     endif
-    if (not Ask("Search options (for example i or ix):", searchOptionsS,
-                searchOptionsHistoryI))
+    PROCPromoteHistory(expressionS, searchStringHistoryI)
+    if (searchOptionsHistoryI > 0)
+        askResultI = Ask("Search options (for example i or ix):",
+                         searchOptionsS, searchOptionsHistoryI)
+    else
+        askResultI = Ask("Search options (for example i or ix):",
+                         searchOptionsS)
+    endif
+    if (not askResultI)
         return()
     endif
-    if (not Ask("Directories or file specifications (; separated):",
-                searchSpecS, searchSpecificationsHistoryI))
+    PROCPromoteHistory(searchOptionsS, searchOptionsHistoryI)
+    if (searchSpecificationsHistoryI > 0)
+        askResultI = Ask("Directories or file specifications (; separated):",
+                         searchSpecS, searchSpecificationsHistoryI)
+    else
+        askResultI = Ask("Directories or file specifications (; separated):",
+                         searchSpecS)
+    endif
+    if (not askResultI)
         return()
     endif
     if (not Length(searchSpecS))
         return()
     endif
-    if (not Ask("Search archived files (yes/no):", searchArchivesS,
-                searchArchivesHistoryI))
+    PROCPromoteHistory(searchSpecS, searchSpecificationsHistoryI)
+    if (searchArchivesHistoryI > 0)
+        askResultI = Ask("Search archived files (yes/no):", searchArchivesS,
+                         searchArchivesHistoryI)
+    else
+        askResultI = Ask("Search archived files (yes/no):", searchArchivesS)
+    endif
+    if (not askResultI)
         return()
     endif
+    PROCPromoteHistory(searchArchivesS, searchArchivesHistoryI)
     searchArchivesS = Lower(searchArchivesS)
     if ((searchArchivesS == "yes") or (searchArchivesS == "y") or
         (searchArchivesS == "true") or (searchArchivesS == "1") or
@@ -814,7 +887,7 @@ proc Main()
     endif
 
     PROCOpenLog()
-    PROCLog("GREPZIP version 1.0.0.0.33 started")
+    PROCLog("GREPZIP version 1.0.0.0.36 started")
     PROCLog(Format("Search expression=", expressionS,
                    "; options=", searchOptionsS,
                    "; specifications=", searchSpecS,
@@ -822,7 +895,7 @@ proc Main()
 
     // Never permit a failed helper launch to reuse an earlier search manifest.
     commandS = Format('cmd.exe /c del /q "', manifestS, '" 2>nul')
-    Dos(commandS, _DONT_PROMPT_)
+    Dos(commandS, _DONT_PROMPT_ | _START_HIDDEN_)
     if (FileExists(manifestS))
         PROCLog("ERROR Could not remove the previous manifest.")
         PROCCloseLog()
@@ -839,7 +912,7 @@ proc Main()
     commandS = Format('powershell.exe -NoP -NonI -W Hidden -ExecutionPolicy Bypass -File "',
                       helperS, '" -SearchArchives "', searchArchivesS,
                       '" -Specification "', searchSpecS, '"')
-    Dos(commandS, _DONT_PROMPT_)
+    Dos(commandS, _DONT_PROMPT_ | _START_HIDDEN_)
 
     if (not FileExists(manifestS))
         PROCLog("ERROR PowerShell did not create a new manifest.")
@@ -864,7 +937,7 @@ proc Main()
     EmptyBuffer()
     GotoBufferId(resultBufferI)
     EmptyBuffer()
-    AddLine("GREPZIP version 1.0.0.0.33 - found results")
+    AddLine("GREPZIP version 1.0.0.0.36 - found results")
     AddLine(Format("Search string: ", expressionS))
     AddLine("Elapsed search time: 00:00:00.00")
     AddLine(Format("Search options: ", searchOptionsS))

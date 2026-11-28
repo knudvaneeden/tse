@@ -1,7 +1,7 @@
 # GREPZIP
 
-**Version:** 1.0.0.0.33  
-**Date:** 2026-11-13  
+**Version:** 1.0.0.0.36  
+**Date:** 2026-11-28  
 **Authoring model:** OpenAI Codex
 
 GREPZIP is a portable TSE Pro SAL macro for recursively searching file contents with a **TSE SAL regular expression**. It accepts one or more directories, files, or file specifications and also searches files stored in ZIP, JAR, TAR, TGZ, 7Z and RAR archives. Supported archives stored inside other supported archives are expanded and searched recursively.
@@ -92,7 +92,7 @@ The log records the accepted search settings, matching result lines, helper
 errors and the final counters. Invalid and duplicate `CreateLog` settings are
 reported by the same INI validator as the other settings.
 
-The user can edit each prompt value before starting the search. Each `Ask()` prompt has its own named TSE history: `GREPZIP:searchstring`, `GREPZIP:searchoptions`, `GREPZIP:searchspecifications`, and `GREPZIP:searcharchives`. Whenever a prompt has history, its most recent input is presented initially. The INI value is used only until that prompt has a history item. This matches GREPZIPTSE and makes every prompt consistently remember the user's last accepted input.
+The user can edit each prompt value before starting the search. Each `Ask()` prompt requests its own named TSE history: `GREPZIP:searchstring`, `GREPZIP:searchoptions`, `GREPZIP:searchspecifications`, and `GREPZIP:searcharchives`. Whenever a dedicated history is available, its most recent input is presented initially. TSE has a finite global pool of custom history numbers shared by all loaded macros. If that pool is full, GREPZIP now continues without the unavailable dedicated history and presents the configured INI/default value instead of stopping with an allocation warning.
 
 `showfilenames=true` is the default. It shows each filename only on TSE's message bar and refreshes the display during the TSE search stage. The main editing window remains on the file that was active when GREPZIP started until the final results buffer is displayed. Use `false`, `no`, `0`, or `off` to disable filename progress.
 
@@ -208,7 +208,7 @@ The results buffer supports direct navigation:
 
 The top of the results buffer follows GREPZIPTSE: version and `found results`, search string, elapsed search time, options, archived-files choice, source specifications, and navigation keys. The completion dialog also reports elapsed time.
 
-The exact text returned by TSE's `GetFoundText()` is displayed in brackets and highlighted with TSE's highlight attribute. The query remains in the header only; the highlighted result is the text actually found.
+The exact text returned by TSE's `GetFoundText()` is displayed in brackets and highlighted with TSE's highlight attribute. The same occurrence is also highlighted in the source preview on the right, using the recorded result column and found-text length. The query remains in the header only; the highlighted result is the text actually found.
 
 For ordinary files, navigation opens the original file. For archive members, GREPZIP opens the physical temporary extraction file associated with the displayed virtual archive path. The extraction tree is retained after the search so those links remain usable. Starting the next GREPZIP search removes the previous extraction tree and creates a new one; an older archive-result link may therefore no longer be available after another search.
 
@@ -251,6 +251,34 @@ C:\DATA\outer.tgz::source.tar::source/test.s(42,7): [Main] proc Main()
 - Missing archive programs do not prevent GREPZIP from running; only their corresponding formats are skipped.
 
 ## Version history
+
+### 1.0.0.0.36 - 2026-11-28
+
+- Continues normally when TSE's shared pool of custom history numbers is full,
+  instead of reporting an allocation warning and cancelling GREPZIP.
+- Retains each dedicated GREPZIP history whenever its named slot is available.
+- Highlights the corresponding found occurrence in the source preview on the
+  right as well as the bracketed found text.
+- Uses the recorded result column and actual found-text length, preserving
+  correct highlighting for regular-expression results.
+
+### 1.0.0.0.35 - 2026-11-15
+
+- Adds `_START_HIDDEN_` to both `Dos()` calls: deletion of the previous
+  manifest and execution of the PowerShell archive helper.
+- Prevents the TCC/Windows Terminal helper window from appearing during a
+  GREPZIP search.
+- Retains the persistent named Ask histories introduced in version 34.
+
+### 1.0.0.0.34 - 2026-11-14
+
+- Makes all four dedicated Ask histories reliably persistent across GREPZIP
+  runs by explicitly promoting each accepted value with `AddHistoryStr()`.
+- Seeds an empty named history from its INI default, while an existing history
+  continues to present its newest entry first.
+- Preserves older entries so they remain selectable through TSE's Ask history.
+- Saves each accepted prompt immediately, so canceling a later prompt does not
+  discard values already accepted earlier in the same run.
 
 ### 1.0.0.0.33 - 2026-11-13
 
