@@ -1,8 +1,8 @@
-# PROJ0200 - 1.0.0.0.536
+# PROJ0200 - 1.0.0.0.539
 
-Updated: 2026-11-28 04:11:53
+Updated: 2026-11-28 16:50:02
 
-Version 1.0.0.0.536 audits and repairs the five compiler/example/syntax directories.
+Version 1.0.0.0.539 fixes SEARCHHELPTSE first-run INI prompt defaults.
 
 Search > Bookmarks navigation remains observable and useful.
 When an earlier or later search-audit position is found, the complete menu chain
@@ -954,7 +954,56 @@ and TXT/SYN equivalence still require verification in TSE.
 See [the full audit](DOCS/language_directories_audit.md) for coverage, changes,
 execution results, all rule links and remaining test requirements.
 
+## SEARCHHELPTSE
+
+Search projects > H: SEARCHHELPTSE: Search in TSE help... starts a new search
+using SEARCHHELPTSE 1.0.0.0.8. The bundled help resource is `tsehelp.si` (text data,
+not a compilable macro). `build.bat` compiles only `searchhelptse.s` for this tool.
+Its INI resolves beside the running macro. Pattern, options and file locations
+have separate persistent histories, seeded from `searchhelptse.ini`.
+
+Both the matched text and its occurrence in the preview are highlighted.
+Enter/left click opens a source hit; Ctrl+Alt+Shift+H returns to retained results.
+The macro stays loaded. Execute `searchhelptse` directly to reopen results, or
+`searchhelptse new` to start again. PJL: `search help tse`.
+The unmodified upstream distribution is in `SEARCHHELPTSE/`; see its readme for
+search options and viewer controls. SAL compilation and TSE runtime tests have
+not been performed here.
+
+## SEARCHHELPTSEINTERNAL
+
+Search projects > U: SEARCHHELPTSEINTERNAL: Search internal TSE help...
+runs version 1.0.0.0.2, separately from the disk-help search. It preserves the
+original `PushKey(<A>)` then native `SearchHelp()` implementation and Ctrl+F12
+binding. Its TRUE return value indicates that the call completed, not a match.
+The supplied INI records the component version and is not read by the macro.
+`build.bat` compiles it; PJL command: `search help tse internal`.
+See `searchhelptseinternal_readme.md`. Source/INI/docs and the unmodified upstream
+copy in `SEARCHHELPTSEINTERNAL/` are included. SAL compilation and native-help
+runtime behavior require testing in TSE.
+
+## SEARCHHELPTSE first-run prompt defaults
+
+The first search uses searchstring, searchoptions and searchlocations from
+searchhelptse.ini beside the compiled macro. Unrelated editor history is no
+longer used to discover defaults. SEARCHHELPTSE uses fresh dedicated history
+identifiers so stale entries from earlier package integrations do not interfere.
+After accepting each prompt, its saved value overrides the INI on later searches;
+cancelled input is not saved, and deliberately accepted empty input remains empty.
+Existing accepted values for other PROJ0200 prompts remain supported.
+Rebuild the complete package, including projdialog.mac and searchhelptse.mac,
+and restart TSE before testing. Native Ask behavior still needs live verification.
+
 ## HISTORY
+
+- Fixed SEARCHHELPTSE first-run INI defaults: trust only saved accepted input, clear uninitialized history lists and use fresh prompt history identifiers; preserve accepted empty values.
+
+
+- Added SEARCHHELPTSEINTERNAL 2 as a separate Search entry with build, PJL and context-help integration; retained upstream source/INI/readme.
+
+
+- Integrated SEARCHHELPTSE 8 with highlighted results, tsehelp.si text corpus, Search menu/PJL/help/build routes, macro-relative INI and dedicated persistent histories.
+
 
 - Audited all five language resource directories; included supplied mapping/language lists, repaired 114 catalogue aliases, restored Access helper, fixed PowerShell test paths, HTML rules and C++ example; supplied seven missing mapped syntax texts and included all seven user-supplied SYN binaries.
 
