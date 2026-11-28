@@ -1,8 +1,8 @@
-# PROJ0200 - 1.0.0.0.548
+# PROJ0200 - 1.0.0.0.549
 
-Updated: 2026-11-28 18:31:31
+Updated: 2026-11-28 19:39:07
 
-Version 1.0.0.0.548 updates bundled GREPZIP to 1.0.0.0.36. In each found-result
+Version 1.0.0.0.549 adds GREPZIPTSE highlighting in search-result source text.
 row, both the bracketed exact match and the corresponding occurrence in the
 source-text preview on the right are now colored with TSE `HiLiteAttr`.
 
@@ -1041,6 +1041,8 @@ synchronized. The menu-context help shortcut Ctrl+Alt+Shift+F1 is unchanged.
 Rebuild all macros and restart TSE to replace older resident key maps.
 
 ## HISTORY
+
+- Integrated GREPZIPTSE engine 1.0.0.0.58 result highlighting: matched text is highlighted both inside the preview brackets and in the source-line context to the right. Project scopes, filters and dedicated saved prompt defaults are preserved.
 
 - GREPZIP no longer aborts when dedicated TSE history slots are exhausted. Removed its obsolete history preloading and the equivalent preloading in GREPZIPTSE/FILEFIN2TSE; shared prompts preserve accepted values and INI defaults.
 
