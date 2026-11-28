@@ -1,6 +1,10 @@
-# PROJ0200 - 1.0.0.0.547
+# PROJ0200 - 1.0.0.0.548
 
 Updated: 2026-11-28 18:31:31
+
+Version 1.0.0.0.548 updates bundled GREPZIP to 1.0.0.0.36. In each found-result
+row, both the bracketed exact match and the corresponding occurrence in the
+source-text preview on the right are now colored with TSE `HiLiteAttr`.
 
 Version 1.0.0.0.547 fixes GREPZIP prompts when editor history slots are exhausted.
 
@@ -780,7 +784,7 @@ verification require the TSE compiler and editor.
 | --- | --- |
 | FILEFIN2TSE | 1.0.0.0.14 |
 | FILEFIN2 | 1.0.0.0.50 |
-| GREPZIP | 1.0.0.0.35 |
+| GREPZIP | 1.0.0.0.36 |
 | GREPZIPTSE | 1.0.0.0.57 |
 | MULTIREGEX | 1.0.0.0.41 |
 | GREPZIPC | 1.0.0.0.10 |
