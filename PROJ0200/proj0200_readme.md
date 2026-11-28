@@ -1,8 +1,8 @@
-# PROJ0200 - 1.0.0.0.539
+# PROJ0200 - 1.0.0.0.540
 
-Updated: 2026-11-28 16:50:02
+Updated: 2026-11-28 17:08:56
 
-Version 1.0.0.0.539 fixes SEARCHHELPTSE first-run INI prompt defaults.
+Version 1.0.0.0.540 groups the Search filter editors above Bookmarks with dividers.
 
 Search > Bookmarks navigation remains observable and useful.
 When an earlier or later search-audit position is found, the complete menu chain
@@ -995,6 +995,8 @@ Rebuild the complete package, including projdialog.mac and searchhelptse.mac,
 and restart TSE before testing. Native Ask behavior still needs live verification.
 
 ## HISTORY
+
+- Moved the Search inclusion/exclusion editors to the bottom above Bookmarks, with separate dividers above the editors and Bookmarks.
 
 - Fixed SEARCHHELPTSE first-run INI defaults: trust only saved accepted input, clear uninitialized history lists and use fresh prompt history identifiers; preserve accepted empty values.
 
