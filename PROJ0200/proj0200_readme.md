@@ -1,8 +1,8 @@
-# PROJ0200 - 1.0.0.0.540
+# PROJ0200 - 1.0.0.0.541
 
-Updated: 2026-11-28 17:08:56
+Updated: 2026-11-28 17:24:15
 
-Version 1.0.0.0.540 groups the Search filter editors above Bookmarks with dividers.
+Version 1.0.0.0.541 sets the JPSoft tcc.exe alias-file default and updates its menu title.
 
 Search > Bookmarks navigation remains observable and useful.
 When an earlier or later search-audit position is found, the complete menu chain
@@ -994,7 +994,17 @@ Existing accepted values for other PROJ0200 prompts remain supported.
 Rebuild the complete package, including projdialog.mac and searchhelptse.mac,
 and restart TSE before testing. Native Ask behavior still needs live verification.
 
+## JPSoft tcc.exe aliases
+
+Search projects > L: Search in JPSoft tcc.exe alias file... uses the default
+`f:\4dos\alias\dell\latitudee5591\alias.dok` from `[SearchTSEAliases] alias_file`
+in proj0200.ini. The existing section name is retained for compatibility.
+The filename prompt remains editable; previously accepted prompt history takes
+precedence over the INI default.
+
 ## HISTORY
+
+- Set the requested JPSoft tcc.exe alias.dok default and renamed the Search menu/dialog labels.
 
 - Moved the Search inclusion/exclusion editors to the bottom above Bookmarks, with separate dividers above the editors and Bookmarks.
 
