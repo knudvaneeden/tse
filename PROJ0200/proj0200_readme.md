@@ -1,8 +1,8 @@
-# PROJ0200 - 1.0.0.0.541
+# PROJ0200 - 1.0.0.0.545
 
-Updated: 2026-11-28 17:24:15
+Updated: 2026-11-28 17:55:02
 
-Version 1.0.0.0.541 sets the JPSoft tcc.exe alias-file default and updates its menu title.
+Version 1.0.0.0.545 asks for the alias search string, options, then file.
 
 Search > Bookmarks navigation remains observable and useful.
 When an earlier or later search-audit position is found, the complete menu chain
@@ -161,7 +161,7 @@ The status-line language summary is disabled by default. To enable it, set
   **Escape** or **right-click** closes help and returns to the same menu selection.
 - PJL scripts use `.pjl`. Run them through **Run projects > Run scripts**.
   Script error logs are saved as `pjlYYYYMMDDHHMMSS.log` in the package folder.
-- **Ctrl+Alt+Shift+G** returns to the latest project-search results.
+- **Ctrl+Alt+G** returns to the latest project-search results.
 - **View projects > View timelog** starts tracking on first use. Select it
   again to see updated results. Its logs are saved beside the package macros.
 - The Windows clipboard viewer displays text. The named-clipboard viewer
@@ -493,7 +493,7 @@ outside projects, without loading their contents during collection. Duplicate
 paths are collected once. Unnamed and internal buffers are omitted.
 
 Results show full paths. Click a result or press Enter to open it;
-Ctrl+Alt+Shift+G returns to the retained results. Zero matches and collection
+Ctrl+Alt+G returns to the retained results. Zero matches and collection
 errors are reported in that same result list.
 
 These three scoped options search physical filenames and member names inside
@@ -1002,7 +1002,51 @@ in proj0200.ini. The existing section name is retained for compatibility.
 The filename prompt remains editable; previously accepted prompt history takes
 precedence over the INI default.
 
+## JPSoft alias search results
+
+The L: Search in JPSoft tcc.exe alias file... entry (`seartekb.s`) now collects
+all matches in the full file or the selected alias block. Begin/end marker rows
+are excluded. Open-buffer text is searched, including unsaved changes.
+Every result includes its filename, line, column and preview; matched text and
+its corresponding preview occurrence are highlighted while the viewer is active.
+This is match highlighting, not full TCC-language token coloring.
+
+Enter/left click opens a source hit. Right click or Ctrl+Alt+G in that
+source returns to the saved result row. Right click/Escape in results exits;
+Escape from the source also closes the viewer. Mouse/key maps and display hooks
+are active only while browsing. `seartekb results` reopens retained results
+without searching again. Keep seartekb.mac loaded to retain its result buffers.
+The existing INI settings and dedicated prompt histories still apply.
+Compile with build.bat and restart TSE. Live mouse/highlight tests remain.
+
+## Standard return-to-search-results key
+
+The package consistently uses **Ctrl+Alt+G** to return to search results.
+Source key bindings, menu/help text, readmes, fixtures and bundled reference
+copies have been synchronized. The previous three-modifier G binding has been removed. SEARCHHELPTSE keeps its separate Ctrl+Alt+Shift+H help-results key.
+Rebuild all macros with build.bat and restart TSE so no older loaded key maps
+remain active. Several search tools own the same return key; their existing
+resident/scoped map precedence remains in effect. Open the desired results
+viewer if a different tool currently owns the key.
+
+## Direct search shortcut
+
+The package uses Ctrl+Alt+F for the direct search shortcut wherever provided.
+Source bindings and documentation, including bundled reference copies, are
+synchronized. The menu-context help shortcut Ctrl+Alt+Shift+F1 is unchanged.
+Rebuild all macros and restart TSE to replace older resident key maps.
+
 ## HISTORY
+
+- JPSoft alias search now asks for the search string, search options, then the alias file, preserving dedicated histories and INI defaults.
+
+- Standardized the direct-search F shortcut to Ctrl+Alt+F throughout source bindings and documentation; left F1 shortcuts unchanged.
+
+- Standardized every return-to-results G chord to Ctrl+Alt+G throughout sources, help, documentation and bundled references.
+
+
+- Changed the JPSoft alias search to retained, highlighted all-match results with Enter/left-click navigation, scoped right-click/CtrlAlt G return and full-file/bounded-block scanning.
+
 
 - Set the requested JPSoft tcc.exe alias.dok default and renamed the Search menu/dialog labels.
 
@@ -3488,7 +3532,7 @@ Backup projects > B: Backup all files in all projects + all files in the TSE rin
 Search navigation
 
 Search results now accept a left click or Enter to open the match at its line
-and column. Ctrl+Alt+Shift+G reopens the latest result list; Esc closes the list.
+and column. Ctrl+Alt+G reopens the latest result list; Esc closes the list.
 Applies to current-file, current-project, all-projects and TSE-ring searches.
 Search options are shown for project and ring results. The message bar reports
 the file currently searched, with a preparation message before archive expansion.
@@ -3503,7 +3547,7 @@ Build includes the new independent projsearchresults.s worker. Rebuild the whole
 package; existing bundled macros do not contain these source changes.
 
 Manual check: search a project containing a normal file and a nested ZIP match;
-click both results, check line and column, then Ctrl+Alt+Shift+G to return.
+click both results, check line and column, then Ctrl+Alt+G to return.
 Repeat with current file and ring (including an unnamed buffer). Esc should
 leave the source position unchanged; run a second search to replace old results.
 
@@ -3693,7 +3737,7 @@ the active buffer. Escape/right-click can then leave the menu normally.
 
 A new search displays its match/file summary and explains that clicking a
 found line or pressing Enter opens the file at the row and column, and that
-Ctrl+Alt+Shift+G returns to the results. The dialog appears only for newly
+Ctrl+Alt+G returns to the results. The dialog appears only for newly
 completed searches, not each time the results shortcut is used.
 
 ## Save the current project from PJL
