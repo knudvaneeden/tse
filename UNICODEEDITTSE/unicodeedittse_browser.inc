@@ -1,4 +1,4 @@
-// UNICODEEDITTSE 1.0.0.0.59 - native directory enumeration
+// UNICODEEDITTSE 1.0.0.0.61 - native directory enumeration
 // All offsets are bytes; all Windows W capacities are UTF-16 code units.
 integer proc ufWideLen(integer addressI, integer limitI)
  integer nI = 0

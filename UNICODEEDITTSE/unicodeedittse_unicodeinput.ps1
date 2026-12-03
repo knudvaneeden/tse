@@ -1,4 +1,4 @@
-# UNICODEEDITTSE 1.0.0.0.59 - optional Unicode-aware text entry dialog.
+# UNICODEEDITTSE 1.0.0.0.61 - optional Unicode-aware text entry dialog.
 # User explicitly copies; never automatically pastes or logs document text.
 param([string]$Tag = 'en-US', [string]$Result = '', [string]$LogEnabled = '1')
 $ErrorActionPreference = 'Stop'
@@ -30,14 +30,14 @@ function Write-InputStatus([string]$State, [string]$Detail) {
     } catch { Write-InputLog WARN ('Cannot write status: ' + $_.Exception.Message) }
 }
 try {
-    Write-InputLog INFO ('Helper 1.0.0.0.59 started tag=' + $Tag + ' PS=' + $PSVersionTable.PSVersion + ' apartment=' + [Threading.Thread]::CurrentThread.GetApartmentState())
+    Write-InputLog INFO ('Helper 1.0.0.0.61 started tag=' + $Tag + ' PS=' + $PSVersionTable.PSVersion + ' apartment=' + [Threading.Thread]::CurrentThread.GetApartmentState())
     Write-InputStatus 'starting' ('PID=' + $PID)
     if ([Threading.Thread]::CurrentThread.GetApartmentState() -ne 'STA') { throw 'Windows Forms input helper requires STA.' }
     Add-Type -AssemblyName System.Windows.Forms
     Add-Type -AssemblyName System.Drawing
     [System.Windows.Forms.Application]::EnableVisualStyles()
     $form = New-Object System.Windows.Forms.Form
-    $form.Text = 'UNICODEEDITTSE 1.0.0.0.59 - Unicode input (' + $Tag + ')'
+    $form.Text = 'UNICODEEDITTSE 1.0.0.0.61 - Unicode input (' + $Tag + ')'
     $form.StartPosition = 'CenterScreen'
     $form.ShowInTaskbar = $true
     $form.TopMost = $true

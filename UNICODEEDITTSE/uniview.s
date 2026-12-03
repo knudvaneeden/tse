@@ -1545,7 +1545,7 @@ integer proc ue_character_block()
  return(GetBufferStr('UNICODEEDITTSE:Identity') <> '' and (isBlockInCurrFile() in _INCLUSIVE_, _NONINCLUSIVE_))
 end
 
-// UNICODEEDITTSE 1.0.0.0.59: independent logical pixel viewport.
+// UNICODEEDITTSE 1.0.0.0.61: independent logical pixel viewport.
 // This is an advance estimate, not a full bidi or grapheme caret map.
 integer ue_view_bufferGI = 0
 integer ue_view_leftGI = 0

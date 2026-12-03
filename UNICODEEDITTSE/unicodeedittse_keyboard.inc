@@ -1,4 +1,4 @@
-// UNICODEEDITTSE 1.0.0.0.59 - experimental Windows OSK integration.
+// UNICODEEDITTSE 1.0.0.0.61 - experimental Windows OSK integration.
 // Confirmed asynchronous installation of missing Windows input languages.
 integer ufPreviousLayoutGI = 0
 integer ufSelectedLayoutGI = 0

@@ -1,4 +1,4 @@
-// UNICODEEDITTSE 1.0.0.0.59 - codepoint-aware editing.
+// UNICODEEDITTSE 1.0.0.0.61 - codepoint-aware editing.
 // A Unicode token is byte 127, 1..6 hex digits, byte 127.
 // Native positions are byte positions, not rendered glyph positions.
 integer proc ufEditManaged()

@@ -1,4 +1,4 @@
-# UNICODEEDITTSE 1.0.0.0.59 - explicit current-user input profile installer
+# UNICODEEDITTSE 1.0.0.0.61 - explicit current-user input profile installer
 param([Parameter(Mandatory=$true)][string]$Tag,
       [Parameter(Mandatory=$true)][string]$Result)
 $ErrorActionPreference = 'Stop'
@@ -37,7 +37,7 @@ $profiles = @{
     'sv-SE'='041D:0000041D'; 'uk-UA'='0422:00000422'
 }
 try {
-    Write-Log INFO ('Installer 1.0.0.0.59 tag=' + $Tag)
+    Write-Log INFO ('Installer 1.0.0.0.61 tag=' + $Tag)
     Import-Module International -ErrorAction Stop
     if (-not $profiles.ContainsKey($Tag)) { throw 'Unsupported language tag' }
     $tip = $profiles[$Tag]

@@ -1,4 +1,4 @@
-// UNICODEEDITTSE 1.0.0.0.59 - Windows GUI, 32-bit SAL
+// UNICODEEDITTSE 1.0.0.0.61 - Windows GUI, 32-bit SAL
 // API declaration patterns: Carlo Hogeveen, Unibrowse / Uniview / UniExplorer.
 dll "<kernel32.dll>"
  integer proc VirtualAlloc(integer addressI, integer sizeI, integer typeI, integer protectI)

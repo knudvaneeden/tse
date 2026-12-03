@@ -1,4 +1,4 @@
-// UNICODEEDITTSE 1.0.0.0.59 - GDI Unicode browser overlay
+// UNICODEEDITTSE 1.0.0.0.61 - GDI Unicode browser overlay
 // Direct Unicode drawing technique inspired by Carlo Hogeveen's Uniview.
 proc ufSetRect(integer leftI, integer topI, integer rightI, integer bottomI)
  PokeLong(ufRectGI, leftI)
@@ -58,7 +58,7 @@ integer proc ufDraw(integer selectedI, integer topI)
    SetBkMode(dcI, 1)
    ufSetRect(0, 0, widthI, heightI)
    FillRect(dcI, ufRectGI, bgI)
-   ufDrawAnsi(dcI, 'UNICODEEDITTSE 1.0.0.0.59 - Unicode browser', 4, 0, widthI, cellHeightI, 0x00FFFFFF)
+   ufDrawAnsi(dcI, 'UNICODEEDITTSE 1.0.0.0.61 - Unicode browser', 4, 0, widthI, cellHeightI, 0x00FFFFFF)
    ufDrawText(dcI, ufPathGI, 4, cellHeightI, widthI, cellHeightI, 0x0000FFFF)
    for iI = 0 to pageI - 1
     indexI = topI + iI

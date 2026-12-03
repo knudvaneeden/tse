@@ -1,4 +1,4 @@
-// UNICODEEDITTSE 1.0.0.0.59 - multiline direct Windows Unicode clipboard.
+// UNICODEEDITTSE 1.0.0.0.61 - multiline direct Windows Unicode clipboard.
 // Included in unicode.s after its conversion and token routines.
 dll "<Kernel32.dll>"
  integer proc GlobalFree(integer handleI)

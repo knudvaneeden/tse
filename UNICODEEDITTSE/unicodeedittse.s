@@ -1,4 +1,4 @@
-// UNICODEEDITTSE - Version 1.0.0.0.59
+// UNICODEEDITTSE - Version 1.0.0.0.61
 // Stage 3: native UTF-16 browsing, loading and guarded save-back.
 // Inspired by Carlo Hogeveen's Unibrowse, Uniview and UniExplorer.
 #include ["unicodeedittse_winapi.inc"]
@@ -8,7 +8,10 @@
 integer ufMemoryGI = 0
 integer ufEffectsStoredGB = FALSE
 integer ufOldEffectsGI = 0
-integer ufSessionFinishedGB = FALSE
+integer ufSessionFinishedGB = TRUE
+integer ufOwnStatusGB = FALSE
+integer ufOwnUnicodeGB = FALSE
+integer ufOwnUniviewGB = FALSE
 integer ufOriginalFontStoredGB = FALSE
 string ufOriginalFontGS[255] = ''
 integer ufOriginalFontSizeGI = 0
@@ -26,6 +29,7 @@ integer ufFontSuspendedGB = FALSE
 integer ufPathHistoryFallbackGB = FALSE
 forward integer proc ufEnsureEditorFont()
 forward proc ufEditorShutdown()
+forward proc ufSessionEnd(string reasonS)
 
 // SpecialEffects is a bit mask, not two independently queryable settings.
 proc ufDisable3D()
@@ -170,6 +174,17 @@ integer proc ufLoadDependency(string nameS)
  endif
  ufLog('INFO', 'Loading dependency: ' + pathS)
  resultI = LoadMacro(pathS)
+ if isMacroLoaded(nameS)
+  case nameS
+   when 'status'
+    ufOwnStatusGB = TRUE
+   when 'unicode'
+    ufOwnUnicodeGB = TRUE
+   when 'uniview'
+    ufOwnUniviewGB = TRUE
+  endcase
+  ufLog('INFO', 'Session owns dependency: ' + nameS)
+ endif
  if not isMacroLoaded(nameS)
   GetFont(actualS, sizeI, flagsI)
   Warn('UNICODEEDITTSE: Dependency not resident after LoadMacro: ', pathS,
@@ -330,14 +345,14 @@ proc ufTraceIdle()
    else
     ufFontSuspendedGB = TRUE
     ufLog('ERROR', 'Deferred command not dispatched; use CtrlAltShift F12 manually.')
+    Message('UNICODEEDITTSE: Press CtrlAltShift F12 to open the browser.')
    endif
   endif
  endif
  ufTrace('idle')
 end
 
-// Reload the bundled editing extensions once per UNICODEEDITTSE load.
-// Do not purge during browser returns or while opening subsequent files.
+// Validate the package without purging extensions belonging to another session.
 integer proc ufResetDependencies()
  string dirS[255] = SplitPath(CurrMacroFilename(), _DRIVE_|_PATH_)
  if ufDependenciesResetGB
@@ -347,25 +362,28 @@ integer proc ufResetDependencies()
   Warn('UNICODEEDITTSE: Compile all four bundled sources before startup: ', dirS)
   return(FALSE)
  endif
- if isMacroLoaded('uniview')
-  PurgeMacro('uniview')
-  if isMacroLoaded('uniview')
-   Warn('UNICODEEDITTSE: Cannot purge resident Uniview.')
-   return(FALSE)
-  endif
- endif
- if isMacroLoaded('unicode')
-  PurgeMacro('unicode')
-  if isMacroLoaded('unicode')
-   Warn('UNICODEEDITTSE: Cannot purge resident Unicode.')
-   return(FALSE)
-  endif
+ if isMacroLoaded('unicode') or isMacroLoaded('uniview')
+  Warn('UNICODEEDITTSE: Unicode or Uniview already resident. Save and close Unicode buffers, then purge those macros yourself before retrying.')
+  return(FALSE)
  endif
  SetGlobalInt('UNICODEEDITTSE:UnicodeReady', FALSE)
  SetGlobalInt('UNICODEEDITTSE:UnicodeIntegration', 0)
  SetGlobalInt('UNICODEEDITTSE:ViewIntegration', 0)
  SetGlobalInt('UNICODEEDITTSE:ViewRedraw', FALSE)
  ufDependenciesResetGB = TRUE
+ return(TRUE)
+end
+
+integer proc ufPurgeOwned(string nameS, integer ownedB)
+ if ownedB and isMacroLoaded(nameS)
+  PurgeMacro(nameS)
+  if isMacroLoaded(nameS)
+   ufLog('ERROR', 'Dependency still resident: ' + nameS)
+   Message('UNICODEEDITTSE: Could not purge ' + nameS)
+   return(FALSE)
+  endif
+  ufLog('INFO', 'Purged owned dependency: ' + nameS)
+ endif
  return(TRUE)
 end
 
@@ -414,6 +432,16 @@ end
 #include ["unicodeedittse_tokens.inc"]
 #include ["unicodeedittse_fileio.inc"]
 #include ["unicodeedittse_edit.inc"]
+integer proc ufHasManagedBuffers()
+ integer recordI = ufAssocHeadGI
+ while recordI
+  if GetBufferId(ufRecordPath(recordI))
+   return(TRUE)
+  endif
+  recordI = PeekLong(recordI)
+ endwhile
+ return(FALSE)
+end
 proc ufRestoreNativeCursor()
   if GetGlobalInt('UNICODEEDITTSE:NativeCursorHidden')
     Set(InsertCursorSize, GetGlobalInt('UNICODEEDITTSE:OldInsertCursor'))
@@ -463,8 +491,11 @@ proc ufRun(integer resumeB)
  ufTrace('startup')
  if not ufEnsureDependencies(renderB)
   ufLog('ERROR', 'Dependency initialization failed.')
-  Warn('UNICODEEDITTSE: Cannot initialize dependencies or verify Consolas. Use CtrlAltShift F12 to retry.')
+  Warn('UNICODEEDITTSE: Cannot initialize dependencies or verify Consolas. Execute UNICODEEDITTSE again to retry.')
   SetGlobalInt('UNICODEEDITTSE:BrowserActive', FALSE)
+  if not ufHasManagedBuffers()
+   ufSessionEnd('browser initialization failure')
+  endif
   return()
  endif
  if ufActiveFontGS == ''
@@ -483,6 +514,9 @@ proc ufRun(integer resumeB)
   ufLog('ERROR', 'Cannot allocate browser memory.')
   Warn('UNICODEEDITTSE: Cannot allocate browser memory.')
   SetGlobalInt('UNICODEEDITTSE:BrowserActive', FALSE)
+  if not ufHasManagedBuffers()
+   ufSessionEnd('browser initialization failure')
+  endif
   return()
  endif
  ufPathGI = ufMemoryGI
@@ -667,6 +701,10 @@ proc ufRun(integer resumeB)
  ufTrace('browser exit before refresh')
  VirtualFree(ufMemoryGI, 0, 0x8000)
  ufMemoryGI = 0
+ if not ufOpenedForKeyboardGB and not ufHasManagedBuffers()
+  ufSessionEnd('browser cancelled or no file opened')
+  return()
+ endif
  UpdateDisplay(_ALL_WINDOWS_REFRESH_)
  if ufEnsureEditorFont()
   SetGlobalInt('UNICODEEDITTSE:ViewRedraw', TRUE)
@@ -1181,8 +1219,10 @@ proc ufDeferredCommand()
   ufDeferredStartGB = FALSE
   ufLog('INFO', 'Deferred startup dispatched in editor command context.')
   ufRunKeyboard(FALSE)
-  UnHook(ufEditorShutdown)
-  Hook(_ON_ABANDON_EDITOR_, ufEditorShutdown)
+  if not ufSessionFinishedGB
+   UnHook(ufEditorShutdown)
+   Hook(_ON_ABANDON_EDITOR_, ufEditorShutdown)
+  endif
  else
   ufTrace('deferred font recovery before')
   ufFontFailuresGI = ufFontFailuresGI + 1
@@ -1235,6 +1275,8 @@ proc ufSessionEnd(string reasonS)
  endif
  ufSessionFinishedGB = TRUE
  ufDeferredStartGB = FALSE
+ ufDeferredQueuedGB = FALSE
+ UnHook(ufEditorShutdown)
  SetGlobalInt('UNICODEEDITTSE:SessionActive', FALSE)
  SetGlobalInt('UNICODEEDITTSE:FontBlocked', TRUE)
  ufLog('INFO', 'Session cleanup trigger: ' + reasonS)
@@ -1265,7 +1307,20 @@ proc ufSessionEnd(string reasonS)
   VirtualFree(ufResumeGI, 0, 0x8000)
   ufResumeGI = 0
  endif
+ // Reverse load order: renderer, converter, status service.
+ if ufOwnUniviewGB
+  ufOwnUniviewGB = not ufPurgeOwned('uniview', TRUE)
+ endif
+ if ufOwnUnicodeGB and not ufOwnUniviewGB
+  ufOwnUnicodeGB = not ufPurgeOwned('unicode', TRUE)
+ endif
+ if ufOwnStatusGB and not ufOwnUnicodeGB and not ufOwnUniviewGB
+  ufOwnStatusGB = not ufPurgeOwned('status', TRUE)
+ endif
+ ufDependenciesResetGB = FALSE
+ ufActiveFontGS = ''
  ufRestoreOriginalFont()
+ UpdateDisplay(_ALL_WINDOWS_REFRESH_)
  ufLog('INFO', 'Session cleanup complete; restoring original 3D effects.')
  ufRestore3D()
 end
@@ -1274,7 +1329,8 @@ proc ufEditorShutdown()
  ufSessionEnd('editor abandon hook')
 end
 
-proc WhenLoaded()
+proc ufBeginSession()
+ ufSessionFinishedGB = FALSE
  ufDisable3D()
  ufStoreOriginalFont()
  Enable(ufReturnKeys)
@@ -1285,14 +1341,32 @@ proc WhenLoaded()
  Hook(_IDLE_, ufTraceIdle)
 end
 
+// Preserve the tested v59 load-time hook registration on first invocation.
+proc WhenLoaded()
+ if not isMacroLoaded('unicode') and not isMacroLoaded('uniview')
+  ufBeginSession()
+ endif
+end
+
 proc WhenPurged()
  UnHook(ufEditorShutdown)
  ufSessionEnd('macro purge')
 end
 
 proc Main()
- if ufSessionFinishedGB or ufMemoryGI or ufFontGuardBusyGB
+ if ufMemoryGI or ufFontGuardBusyGB
   return()
+ endif
+ if ufSessionFinishedGB
+  if ufOwnStatusGB or ufOwnUnicodeGB or ufOwnUniviewGB
+   Warn('UNICODEEDITTSE: Previous cleanup incomplete. Restart TSE before retrying.')
+   return()
+  endif
+  if isMacroLoaded('unicode') or isMacroLoaded('uniview')
+   Warn('UNICODEEDITTSE: Existing Unicode or Uniview left resident. Save and close Unicode files and purge them manually before starting.')
+   return()
+  endif
+  ufBeginSession()
  endif
  ufLogGB = Lower(ufIni('log', 'true', SplitPath(CurrMacroFilename(), _DRIVE_|_PATH_|_NAME_) + '.ini')) == 'true'
  SetGlobalInt('UNICODEEDITTSE:SessionActive', TRUE)
@@ -1303,4 +1377,5 @@ proc Main()
  ufFontSuspendedGB = FALSE
  ufDeferredLastGI = GetTickCount()
  ufLog('INFO', 'Startup deferred until editor command context: ' + CurrMacroFilename())
+ Message('UNICODEEDITTSE: If browser does not open, press CtrlAltShift F12.')
 end

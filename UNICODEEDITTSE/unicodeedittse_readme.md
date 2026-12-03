@@ -1,4 +1,4 @@
-# UNICODEEDITTSE 1.0.0.0.59 - Unicode content integration preview
+# UNICODEEDITTSE 1.0.0.0.61 - Unicode content integration preview
 
 ## Quick start - how to run
 
@@ -25,7 +25,7 @@ Startup is deferred to an ordinary editor command after the calling menu returns
 
 **Step 5.** Edit the file. Press F12 to insert Unicode characters or Ctrl F12 for the Windows on-screen keyboard. Press Ctrl S to save back to the original file.
 
-**Step 6.** Press CtrlAlt G to browse another file. Save and close managed buffers before purging `unicodeedittse` using TSE's Purge Macro command, or exit TSE normally. The original editor font and two 3D settings are restored at final cleanup, not when leaving the browser. Do not purge while unsaved managed files remain open.
+**Step 6.** Press CtrlAlt G to browse another file. Save and close managed buffers before purging `unicodeedittse` using TSE's Purge Macro command, or exit TSE normally. The original editor font and two 3D settings are restored at final cleanup. Cancel the browser after closing all managed files to end the session without purging the main macro; execute it again to restart. Do not purge while unsaved managed files remain open.
 
 ### Keyboard shortcuts (editor)
 
@@ -77,7 +77,7 @@ Target for current testing: clean Windows GUI TSE 4.50.38. This is a first integ
 1. Extract all files into one ANSI-accessible directory. Keep source, includes, INI and Unicode data together.
 2. Compile the four sources, for example `sc32 *.s` from that directory. Execute only `unicodeedittse.mac` from within TSE.
 3. The program automatically loads status.mac, unicode.mac and uniview.mac in that order, requiring the bundled binaries beside the main macro to avoid loading stale copies from the macro search path. It enables Unicode conversion in memory via a private ExecMacro command. No manual AutoLoad List changes or Unicode menu configuration are needed. It does not write the conversion preference to the profile.
-4. Use the bundled patched Unicode source, not a pre-existing unpatched binary. On first execution after loading UNICODEEDITTSE, resident Uniview and Unicode are purged in that order and reloaded from the bundled binaries. Save and close existing Unicode editing buffers before first execution; purging can discard extension state. Subsequent browser calls do not purge the extensions. Keep the main macro loaded while editing. Before loading dependencies, the program checks the current editor font. If incompatible, it requires Consolas (version 58), using the documented three-argument SetFont() with only _FONT_BOLD_ or 0 and preserving bold and ordinary point size where possible (12 points for raster or unusual sizes). It verifies the actual selected font and aborts initialization if Consolas cannot be verified; the original font is restored during final cleanup (including after a failed initialization). Consolas is retained if already verified; other fonts are switched to Consolas. This is a session-wide editor font change; the macro does not call SaveSettings. Browser font settings are independent. If CursorLine or 3D configuration causes upstream display warnings, resolve those separately. Status can still request a valid colour if no default works.
+4. Use the bundled patched Unicode source, not a pre-existing unpatched binary. On startup, existing Unicode or Uniview is left untouched and initialization is refused. Save and close existing Unicode editing buffers and manually purge those extensions before retrying. An already resident Status is reused and not purged. Subsequent browser calls do not purge the extensions. Keep the main macro loaded while editing. Before loading dependencies, the program checks the current editor font. If incompatible, it requires Consolas (version 58), using the documented three-argument SetFont() with only _FONT_BOLD_ or 0 and preserving bold and ordinary point size where possible (12 points for raster or unusual sizes). It verifies the actual selected font and aborts initialization if Consolas cannot be verified; the original font is restored during final cleanup (including after a failed initialization). Consolas is retained if already verified; other fonts are switched to Consolas. This is a session-wide editor font change; the macro does not call SaveSettings. Browser font settings are independent. If CursorLine or 3D configuration causes upstream display warnings, resolve those separately. Status can still request a valid colour if no default works.
 5. Version 1.0.0.0.4 checks the font again immediately before loading Unicode. Missing binaries are reported with their full path. A binary that fails to remain loaded is reported with the LoadMacro return value and actual font name, size and flags.
 6. The SAL compiler is required for the initial build; automatic dependency loading does not compile source files. No external helper is needed at runtime.
 
@@ -375,3 +375,17 @@ The supplied runmefop.s restores its captured font after running the menu and th
 ## Version 1.0.0.0.59 - Ctrl Y Redo
 
 Ctrl Y invokes native TSE Redo() for managed and ordinary files, matching Ctrl Z Undo. Successful managed Redo requests the existing Unicode redraw. Logs UndoMode, result, RedoCount before and after, and UndoCount. No custom history or grouping changes. Version 58 was reported working on TSE 4.50.33; version 59 compilation and runtime testing pending.
+
+
+## Version 1.0.0.0.60 - Dependency lifecycle
+
+- Track successful loads of Status, Unicode and Uniview. On session end purge owned dependencies in reverse order, before restoring the original font and finally the two original 3D bits. HistRepair is intentionally not purged.
+- Do not replace existing Unicode or Uniview: refuse startup instead, to avoid changing their conversion state. Reuse an existing Status without purging it; its pre-existing status settings remain outside our control.
+- Cancel the initial browser or directory prompt, or cancel after all managed buffers have been closed, to end the session. If any managed buffer is open, cancellation keeps its save-back hooks alive. A failed initialization without open managed buffers also ends the session. Execute the main macro again to start a fresh session.
+- Save and close all managed files before explicitly purging the main macro. Do not purge while managed buffers remain open. Normal editor abandonment also invokes cleanup.
+- Regression test: start with no dependencies resident, execute UNICODEEDITTSE, cancel, inspect Purge Macro list; repeat after editing/saving/closing Greek text. Test preloaded Status and separately preloaded Unicode/Uniview; verify these are not purged. Test repeated execution, startup from custom menu, and Ctrl Z/Ctrl Y. Check the log for ownership and purge results. Windows compilation and runtime validation pending.
+
+
+## Version 1.0.0.0.61 - Startup regression correction
+
+Restore the version 59 WhenLoaded hook registration for the first session; retain version 60 ownership cleanup and Main reinitialization after cleanup. If automatic deferred dispatch fails, press CtrlAltShift F12 after the calling menu closes. Test first launch, cancellation, repeated launch and dependency purge on TSE 4.50.33. Runtime verification pending.

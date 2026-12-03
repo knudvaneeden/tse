@@ -1,4 +1,4 @@
-UNICODEEDITTSE 1.0.0.0.59
+UNICODEEDITTSE 1.0.0.0.61
 Unicode 2.8.3 (local save authorization and silent initialization patches)
 Uniview 1.1 (local idle redraw flag)
 Unicode data files unchanged from supplied archive.
@@ -149,3 +149,17 @@ Removed the explicit SetFont(oldNameS, oldSizeI, oldFlagsI) rollback in ufEnsure
 1.0.0.0.58: Deferred browser startup and editor-command font recovery; verified Consolas and 3D rendering guard; plain Ask with separate fallback history. Windows compilation and runtime pending.
 
 1.0.0.0.59: Native Ctrl Y Redo with managed Unicode redraw and diagnostic counts. No other functional changes. Windows compilation and runtime pending.
+
+
+## Version 1.0.0.0.60 - Dependency lifecycle
+
+- Track successful loads of Status, Unicode and Uniview. On session end purge owned dependencies in reverse order, before restoring the original font and finally the two original 3D bits. HistRepair is intentionally not purged.
+- Do not replace existing Unicode or Uniview: refuse startup instead, to avoid changing their conversion state. Reuse an existing Status without purging it; its pre-existing status settings remain outside our control.
+- Cancel the initial browser or directory prompt, or cancel after all managed buffers have been closed, to end the session. If any managed buffer is open, cancellation keeps its save-back hooks alive. A failed initialization without open managed buffers also ends the session. Execute the main macro again to start a fresh session.
+- Save and close all managed files before explicitly purging the main macro. Do not purge while managed buffers remain open. Normal editor abandonment also invokes cleanup.
+- Regression test: start with no dependencies resident, execute UNICODEEDITTSE, cancel, inspect Purge Macro list; repeat after editing/saving/closing Greek text. Test preloaded Status and separately preloaded Unicode/Uniview; verify these are not purged. Test repeated execution, startup from custom menu, and Ctrl Z/Ctrl Y. Check the log for ownership and purge results. Windows compilation and runtime validation pending.
+
+
+## Version 1.0.0.0.61 - Startup regression correction
+
+Restore the version 59 WhenLoaded hook registration for the first session; retain version 60 ownership cleanup and Main reinitialization after cleanup. If automatic deferred dispatch fails, press CtrlAltShift F12 after the calling menu closes. Test first launch, cancellation, repeated launch and dependency purge on TSE 4.50.33. Runtime verification pending.
