@@ -1,8 +1,8 @@
-# PROJ0200 - 1.0.0.0.551
+# PROJ0200 - 1.0.0.0.554
 
-Updated: 2026-11-28 20:32:43
+Updated: 2026-12-03 19:49:33
 
-Version 1.0.0.0.551 labels and alphabetizes the Search menu by category.
+Version 1.0.0.0.554 updates bundled UnicodeEditTSE to 1.0.0.0.61.
 row, both the bracketed exact match and the corresponding occurrence in the
 source-text preview on the right are now colored with TSE `HiLiteAttr`.
 
@@ -1040,7 +1040,17 @@ Source bindings and documentation, including bundled reference copies, are
 synchronized. The menu-context help shortcut Ctrl+Alt+Shift+F1 is unchanged.
 Rebuild all macros and restart TSE to replace older resident key maps.
 
+## Unicode editing
+
+Choose **Change projects > U: UnicodeEditTSE: Edit Unicode files...** to launch the bundled UnicodeEditTSE **1.0.0.0.61**. `build.bat` compiles its four SAL macros in `UNICODEEDITTSE`; keep that directory and its resources together. The main macro loads its bundled status, Unicode and viewer dependencies automatically and remains resident while editing. Use Windows GUI TSE; see [UnicodeEditTSE instructions](UNICODEEDITTSE/unicodeedittse_readme.md) for keys, Unicode filename browsing, font restoration and known limitations. Ctrl+S saves, Ctrl+Z undoes and Ctrl+Y redoes. If deferred startup does not show the browser, press Ctrl+Alt+Shift+F12.
+
 ## HISTORY
+
+- Updated the complete bundled UnicodeEditTSE package to 1.0.0.0.61, including dependency cleanup and restart handling. Retained the Change projects menu entry and deferred-launch menu-close fix. Rebuild all four Unicode macros and restart TSE when upgrading.
+
+- A successful UnicodeEditTSE launch now closes the PROJ0200 menu loop so its deferred browser startup can run in ordinary editor command context. Failed launches retain the menu and show a warning.
+
+- Added UnicodeEditTSE 1.0.0.0.59 under Change projects, with the complete standalone files and four compilation tasks. Existing component versions and resources are preserved.
 
 - Search menu entries now use ALIAS, COMPILER, DATABASE, FILENAME, HELP, KEYASSIGNMENT, MULTI-LINE, RING, STRING and TEMPLATE prefixes and are sorted alphabetically. Hotkeys, actions and the bottom filter/Bookmarks groups are retained.
 
