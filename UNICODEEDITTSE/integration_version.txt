@@ -1,0 +1,151 @@
+UNICODEEDITTSE 1.0.0.0.59
+Unicode 2.8.3 (local save authorization and silent initialization patches)
+Uniview 1.1 (local idle redraw flag)
+Unicode data files unchanged from supplied archive.
+Status 1.2.2 (included, original source unchanged).
+Independent project fork of UNIFILETSE 1.0.0.0.10.
+
+1.0.0.0.4: Explicit ANSI charset, repeat font verification, package-local dependency loading and detailed failure diagnostics.
+
+1.0.0.0.5: Added language-specific UTF-8 text to tests/files; preserved original test identifiers and the empty-file test. No functional SAL changes.
+
+1.0.0.0.6: Documented three-argument SetFont, post-browser verification and redraw.
+
+1.0.0.0.7: Idle redraw flag and Uniview integration marker.
+
+1.0.0.0.8: Preserve and restore the GDI device context for every Uniview redraw; acquire and release the DC per pass; reapply the verified editor font after leaving the browser. Recompile all macros and restart TSE. Runtime verification required.
+
+1.0.0.0.9: One-time automatic Uniview and Unicode purge and reload.
+
+1.0.0.0.11: Diagnostic rollback to version 9 source, excluding version 10 pointer changes. renderunicode=false by default; Uniview is purged at startup and not loaded in this mode. Unicode conversion stays enabled. Expect encoded codepoints rather than rendered Unicode. Test on copies only. Restart TSE before changing diagnostic modes. Runtime validation pending.
+
+1.0.0.0.12: Fix startup crash: ufIni uses a dedicated checked 256-byte allocation independent of browser memory; read renderunicode once. Default false. Runtime validation pending.
+
+1.0.0.0.13: Fix missing renderB argument in ufOpenFile dependency check; reuse the current browser session rendering setting. Default renderunicode=false. Compilation and runtime validation pending.
+
+1.0.0.0.14: Fix stale browser title. Diagnostic font trace in macro directory (unicodeedittse-PID-tick.log), with elapsed system ticks, font name/size/flags, cell dimensions, and dependency state at startup, file load, browser exit and idle. Default renderunicode=false. No new rendering algorithm. Compile and runtime test required.
+
+1.0.0.0.15: Diagnostic log=true by default; log=false disables trace and idle logging. Each entry uses local time YYYY-MM-DD HH:MM:SS INFO|ERROR|WARN message. Existing PID/tick log filename retained. renderunicode=false remains the default.
+
+1.0.0.0.16: Bound Uniview redisplay to actual buffer lines, including empty buffers, so the final Unicode line cannot be drawn over the EOF marker or blank rows. Rendering enabled by default after successful Greek display on clean TSE 4.50.38; log=true and backup=false retained. Runtime validation of the EOF fix pending.
+
+1.0.0.0.17: Add showunicodevaluesoncurrentline=false (default), extending the existing Uniview overlay to the active line. True restores original editing display. Native cursor mapping is unchanged. Integration marker 17. EOF correction retained. Runtime validation pending.
+
+1.0.0.0.18: Verify staged and replaced file bytes against encoded working copy; log save result; add ten expected edited encoding fixtures. Unicode and Uniview integration protocol markers unchanged. Runtime validation pending.
+
+1.0.0.0.19: Explicit Ctrl S binding, native save and verified save-back diagnostics.
+
+1.0.0.0.20: Experimental codepoint-aware left/right/delete/backspace. Native visual caret mapping remains pending. Save path and renderer unchanged.
+
+1.0.0.0.21: Supplementary visual insertion marker, redraw and key diagnostics. Native caret unchanged.
+
+1.0.0.0.22: Configurable idle-driven visual marker blinking; native cursor, editing and saving unchanged.
+
+
+1.0.0.0.23: hidenativecursor=true suppresses native insert/overwrite cursor sizes only when the visual Unicode marker is eligible, including its invisible blink phase. Original sizes restored after commands, on ineligible redraw, browser entry, macro purge and normal editor exit via Uniview. Set false to retain native cursor. Do not save editor settings while cursor suppression is active. Abrupt termination cannot guarantee restoration. Compile all four macros and restart TSE. Runtime validation pending.
+
+1.0.0.0.24: Dedicated Ask path history and optional HistRepair loading; fallback on exhaustion.
+
+1.0.0.0.25: Keep native cursor suppressed across commands; overlay-only blink repaint; immediate codepoint-key repaint with idle fallback; no forced full refresh for horizontal movement; browser repaint guard. Uniview integration marker 25.
+
+1.0.0.0.26: Anchor short managed rows during native horizontal scrolling; retain visual caret when eligible; log native offset and window width. Uniview integration marker 26.
+
+1.0.0.0.27: Caret-only blink, deferred anchored-row paint, managed GDI flush. Uniview integration marker 27.
+
+1.0.0.0.28: Post-update rendering hook for horizontally scrolled managed buffers. Uniview integration marker 28.
+
+
+1.0.0.0.30: Experimental rollback to version 28 (not 29). Remove immediate after-command Unicode repaint for unscrolled edits; use pending redraw in the post-update hook and retain idle fallback and version 28 scrolled repaint. No selective refresh flags. Native deletion refresh retained for safety. No double buffering yet. Compile and runtime verification required.
+
+1.0.0.0.31: Shared token validation before save, experimental keyboard typing and boundary guards, character picker overwrite. Renderer and integration handshake unchanged from 30.
+
+1.0.0.0.32: Direct bounded Unicode clipboard for single-line character blocks.
+
+1.0.0.0.33: Ctrl Z native Undo shortcut with managed-buffer diagnostics.
+
+1.0.0.0.34: Managed character block rendering and Alt A endpoint normalization.
+
+1.0.0.0.35: Allow Unicode paste with an active marked block; native block tracking retained. Uniview integration unchanged from 34.
+
+1.0.0.0.36: Enable visual caret during managed character-block marking; preserve native cursor suppression when visual positioning succeeds.
+
+1.0.0.0.37: Expose existing Unicode character picker via CtrlAlt U; managed insertion validation and diagnostics. Runtime testing pending.
+
+1.0.0.0.38: Add F12 as an alias for CtrlAlt U. Runtime testing pending.
+
+1.0.0.0.39: Compact F12 language selection, Shift F12 manual/auto choice, CtrlAlt U full list, eList toggle, bounded detection. Runtime testing pending.
+
+1.0.0.0.40: Experimental multiline clipboard, private staging buffer, 16 MiB clipboard limit.
+
+1.0.0.0.41: Experimental installed Windows keyboard layout selection and OSK launch; Korean and English shortlists; Hangul detection. Runtime testing pending.
+
+1.0.0.0.42: French detection vocabulary, nearest-line scan, no stale auto fallback; confirmed asynchronous input-language registration.
+
+1.0.0.0.43: Explicit input profile registration, verification retries and persistent installer logs.
+
+1.0.0.0.44: Direct OSK process launch, daily shared logging, loaded token diagnostics.
+
+
+Version 1.0.0.0.45: Native cmd.exe /d /c start launches OSK via Sysnative; an idle check logs whether OSKMainClass appears. A successful command launch is not a verified OSK launch. Long managed lines are rendered using complete bounded token reads and grouped UTF-16 output, rather than raw screen text. Load validation already scanned all bytes; added token counts and scanned positions. Long-row rendering currently anchors at the start of the row; tabs, combining/wide glyphs and scrolling past the decoded viewport remain experimental. No Windows SAL compilation or runtime test performed. Daily logging retained.
+
+
+Version 1.0.0.0.46: Experimental conversion of high native single-byte input using the active HKL locale ANSI codepage (1250-1258 except 1252), followed by complete internal Unicode token insertion. keyboardlegacyconversion=true; false restores prior input behavior. Not a general Unicode or IME input hook; input bytes that were already converted/lost cannot be recovered reliably. Undo grouping requires runtime testing. OSK idle monitoring continues after its window appears and restores the previous layout after two missing samples, on launch timeout, or editor abandonment/purge, if oskrestorepreviouslayout=true and the layout has not been manually changed. CtrlShift F12 remains available. No Windows SAL compilation or runtime test performed.
+
+Version 1.0.0.0.47: OSK closure restores the captured editor-thread keyboard layout using KLF_SETFORPROCESS and a WM_INPUTLANGCHANGEREQUEST to the editor focus window. Idle verification waits for editor focus and checks both caller and editor thread for eight consecutive samples (250 ms polling, 30 second timeout); a different manually selected layout stops retries. Manual restore remains available while the saved state is retained. Editor abandonment and purge attempt immediate restoration without scheduling idle hooks. Existing character conversion, OSK launch, clipboard and renderer unchanged. Windows SAL compilation and runtime testing pending.
+
+
+## Version 1.0.0.0.48
+
+The initial directory Ask retains priority; accepted input is saved in the main INI after directory validation. Plain directory paths are normalized to full ANSI-representable paths with a trailing separator; filename/wildcard inputs retain their explicit spelling. Cancel and invalid paths do not change the setting. Native Ask still cannot represent every Unicode path. CtrlAlt G retains the existing browser resume behavior. Shift F12 now presents the language list with automatic detection first and natural languages alphabetically ordered, followed by extra character sets. elist=true (default) uses the bundled eList; false uses ordinary lList. The character picker uses the same setting. Automatic detection combines script recognition, bounded multi-line vocabulary scores and distinctive Latin codepoints; ambiguous input can still require manual selection. PowerShell verification uses the exact input method identifier even when Windows normalizes the language tag; keyboard availability and activation still require runtime verification. Added detailed native typing mismatch diagnostics; French dead-key behavior not yet corrected. Added 22 UTF-8 CRLF language samples in tests/languages; original filename samples have language prefixes (mixed_ for mixed text), with their contents and test numbers unchanged. Existing encoding tests remain unchanged. IME composition remains experimental/unsupported. No Windows SAL compilation or Windows PowerShell runtime test performed.
+
+
+## Version 1.0.0.0.49
+
+All 22 language example files moved from tests/languages/ into tests/files/. Existing filename and encoding tests are preserved byte-for-byte. No functional code changes; only package version identifiers and documentation updated. When upgrading an existing installation, the obsolete tests/languages/ directory may be removed after checking for personal changes.
+
+
+## Version 1.0.0.0.50 - keyboard follow-up
+
+- Preserves the version 49 keyboard confirmation default (Yes), exact registered input-profile verification, original-layout restoration after activation failure, and all 22 examples in tests/files/.
+- After registration, the editor polls for an available HKL every 500 ms for up to 30 seconds when the editor is active. Registration and HKL availability do not prove that the Windows IME is ready. Activation retries are separated by 200 ms; each focus-window request has a 500 ms timeout.
+- If Chinese or Japanese reports that the IME is not ready, check Settings > Time & language > Language & region > the language's Language options > Basic typing. Let Windows finish installation, then select the IME with Win+Space and retry Ctrl F12. The installer does not elevate or automatically install system capabilities.
+- CtrlAlt F12 opens an optional Windows Forms Unicode input dialog, launched from TSE, selecting the detected or manually selected language when available. It requests Hangul mode for Korean and IME On for Chinese/Japanese. These are requests, not guaranteed active profiles. Use Win+Space and the taskbar A / native-script indicator if needed. Type and commit the text, click Copy and close, then return to the desired TSE buffer and press Ctrl V. The explicit copy replaces the Windows clipboard; cancellation does not. No automatic paste, no external editor file, and no clipboard text logged by the helper. unicodeinputdialog=true by default; false disables the shortcut. Windows PowerShell 5.1 and Windows Forms are required.
+- Native TSE typing is not a Unicode message bridge. Romanian comma-below characters and CJK composition can still be lost on the native ANSI path. Byte 63 is preserved, not guessed or replaced. F12 and the Unicode input dialog plus Ctrl V are alternatives. Existing language detection, renderer, clipboard, and save algorithms are unchanged.
+- The installer and the new dialog do not require administrative privileges. Windows runtime testing and SAL compilation are pending; this is a test build, not a verified native IME fix.
+
+
+## Version 1.0.0.0.51
+
+- Ctrl A selects all complete lines in the managed TSE document using MarkLine; the existing line-block clipboard convention includes a final CRLF. The Unicode input dialog also explicitly supports Ctrl A.
+- On the first Ctrl F12 for Chinese, Japanese or Korean in each macro session, the installer asks for confirmation (default Yes) to check/install Basic typing even if the input profile already exists. The existing oskinstallmissing setting controls this operation. UAC approval is required if not already elevated. The asynchronous installer checks the exact Language.Basic capability, installs it only if missing, and verifies Installed. Restart-required, denied elevation and failure stop automatic OSK activation. The current-user language list is managed separately, without elevation.
+- Capability results are logged in the daily log; installed capability is not proof of dictionary initialization or native IME composition. The check is cached only for this macro session. Reopen TSE to repeat it. TSE remains accessible during servicing.
+- CtrlAlt F12 Unicode input dialog and Ctrl V remain the alternative for Romanian and CJK text. No native IME bridge added. Windows SAL compilation and PowerShell runtime testing pending.
+
+## Version 1.0.0.0.52
+
+Removed the explicit SetFont(oldNameS, oldSizeI, oldFlagsI) rollback in ufEnsureEditorFont(). Consolas remains preferred, with Courier New as fallback. If both attempts fail, the macro warns and aborts initialization without explicitly restoring the previous font. Other behavior is unchanged from version 51. Compile and runtime verification required.
+
+## Version 1.0.0.0.53
+
+- Save the original two 3D bits at macro load and clear them using the SpecialEffects mask before dependency loading. Keep them off while the main macro stays resident, including browser cancellation and normal editing. Restore just those original bits at final macro purge or editor abandonment, after main cleanup; unrelated SpecialEffects changes are preserved. No SaveSettings call. The upstream Uniview documentation warns that some font fallback/combining behavior is determined at TSE startup; test with both options off before restarting if necessary.
+- Managed Unicode lines without tabs (and existing long-line path) use the token-safe buffer reader, with raw position bounded by MAXLINELEN rather than native screen bytes. Clear and clip the complete visible row with GDI before drawing. Decode as far as required to fill the viewport, not every offscreen token on every repaint. This is not a full bidi or grapheme layout implementation; RTL insertion, accurate visual caret and horizontal scrolling still require separate testing. Short lines containing tabs retain their previous path. Managed Unicode rows use base/current/selection colors rather than native per-byte syntax colors.
+- Preserve elevated Windows capability installation HRESULT in the failure message and daily log when the exception supplies it. Installation remains asynchronous and only Installed is success. A Staged capability can be retried after Windows servicing is corrected.
+- Test Arabic/Hebrew line ends, short and long lines, selection, and switching between ordinary and Unicode buffers; test original 3D settings on/off/mixed before and after purging the main macro. Preserve the version 52 font behavior. Compile all four sources and restart TSE before testing. Windows SAL compilation and runtime validation remain pending.
+
+## Version 1.0.0.0.54 - logical Unicode viewport and typing diagnostics
+
+- Retain the version 53 3D settings lifecycle and font behavior. Introduce a separate logical pixel viewport for managed rows, shared across the visible rows; the native TSE raw-byte horizontal offset no longer controls the managed token-safe path. The viewport follows the estimated logical caret when it reaches the edge and resets when switching buffers.
+- Read complete encoded tokens up to MAXLINELEN. Estimate character advances using GDI glyph extents, ASCII cell width, common zero-width marks, and a two-cell minimum for common East Asian wide characters. Clear the full row, draw only visible text (no artificial trailing padding), and clip to the editor window. Draw runs at logical pixel origins rather than raw-byte positions. Character-block overlap uses complete tokens. Ordinary managed rows without tabs use the same viewport, including empty lines. Short tab rows retain their legacy path; long tabs remain approximate.
+- This is an experimental logical LTR viewport, not a full Unicode Bidirectional Algorithm or shaping-aware pixel/caret map. Arabic and Hebrew caret placement, fallback glyph widths, mixed-direction text, combining clusters, mouse hit testing, and selection boundaries still require runtime testing. GDI may measure fallback glyphs differently from the final shaped run. Native TSE status columns and horizontal scrollbar still report raw positions. No rewrite of native insertion/overwrite or clipboard behavior.
+- With log=true, each successful typed insertion/overwrite records the original byte (32/hex 20 for ASCII Space), mode, insertion location, before/after line lengths, resulting raw cursor and boundary, and malformed token position (0 means none). A second entry includes the native offset and the last computed logical viewport before repaint. Validation is read-only and scans only the edited line. No document text is dumped. Long-line typing performance must be checked.
+- Test using tests/files/arabic.txt, hebrew.txt, japanese.txt and chinese.txt: insert several spaces in the middle of a line, compare with Ctrl S saved copy in Notepad, verify byte=32 and bad token=0 in the log; then navigate to far-right positions and back, and test marked character blocks and ordinary ASCII rows. Test on TSE 4.50.33 and 4.50.38. Compile all four .s files and restart TSE. Windows SAL compilation and runtime validation are pending.
+
+1.0.0.0.55: Track Unicode input helper process and dialog status; optional Uniscribe RTL-leading row shaping and caret mapping. Windows runtime verification required.
+
+1.0.0.0.56: Restore original editor font during final cleanup before restoring original 3D bits; quick-start and keyboard reference. Windows compilation and runtime verification pending.
+
+1.0.0.0.57: Guard session font during idle independently of logging; log cleanup trigger; document native ExecMacro. Windows verification pending.
+
+1.0.0.0.58: Deferred browser startup and editor-command font recovery; verified Consolas and 3D rendering guard; plain Ask with separate fallback history. Windows compilation and runtime pending.
+
+1.0.0.0.59: Native Ctrl Y Redo with managed Unicode redraw and diagnostic counts. No other functional changes. Windows compilation and runtime pending.
