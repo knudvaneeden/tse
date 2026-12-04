@@ -1,6 +1,7 @@
-// sanityextra.s - version 1.0.0.0.11
-// Native tests are opt-in; known TCC shell tests are skipped.
+// sanityextra.s - version 1.0.0.0.12
+// Native tests are opt-in; Windows shell tests explicitly invoke CMD.
 string sc32[_MAX_PATH_]
+string cmd_exe[255]
 
 
 integer log_enabled
@@ -99,6 +100,7 @@ end
 // Create an isolated batch/script and verify its marker, not editor text.
 string proc test_shell_spaces()
     string base[255], folder[255], script[255], marker[255], line[255], result[255]
+    string command[255]
     integer h, n, expected
     base = MakeTempName(GetTempPath())
     if base == "" or FileExists(base)
@@ -128,10 +130,11 @@ string proc test_shell_spaces()
         fClose(h)
         if n == expected
             if windows_host
-                log_line(132, 17, "INFO", "BEGIN Shell Windows script")
-                Shell(QuotePath(script))
+                command = cmd_exe + ' /d /s /c ""' + script + '""'
+                log_line(135, 17, "INFO", "BEGIN Shell: " + command)
+                Shell(command)
             else
-                log_line(135, 17, "INFO", "BEGIN Shell Linux script")
+                log_line(138, 17, "INFO", "BEGIN Shell Linux script")
                 Shell("source " + QuotePath(script))
             endif
             if FileExists(marker)
@@ -148,10 +151,10 @@ string proc test_shell_spaces()
         EraseDiskFile(script)
     endif
     if not RmDir(folder)
-        log_line(151, 9, "WARN", "Cannot remove temporary directory: " + folder)
+        log_line(154, 9, "WARN", "Cannot remove temporary directory: " + folder)
     endif
     if not RmDir(base)
-        log_line(154, 9, "WARN", "Cannot remove temporary directory: " + base)
+        log_line(157, 9, "WARN", "Cannot remove temporary directory: " + base)
     endif
     return(result)
 end
@@ -164,22 +167,30 @@ string proc native_test(string test_id)
     endif
     EmptyBuffer(Query(CaptureId))
     if test_id == "echo"
-        log_line(168, 14, "INFO", "BEGIN Capture echo")
-        ok = Capture("echo hello world")
+        cmd = "echo hello world"
+        if windows_host
+            cmd = cmd_exe + " /d /c " + cmd
+        endif
+        log_line(175, 14, "INFO", "BEGIN Capture: " + cmd)
+        ok = Capture(cmd)
     elseif test_id == "echo_flags"
-        log_line(171, 14, "INFO", "BEGIN Capture echo with flags")
-        ok = Capture("echo hello world", _STDOUT_|_STDERR_)
+        cmd = "echo hello world"
+        if windows_host
+            cmd = cmd_exe + " /d /c " + cmd
+        endif
+        log_line(182, 14, "INFO", "BEGIN Capture with flags: " + cmd)
+        ok = Capture(cmd, _STDOUT_|_STDERR_)
     elseif test_id == "compiler" or test_id == "compiler_flags"
         cmd = sc32 + " -?"
         if test_id == "compiler"
-            log_line(176, 18, "INFO", "BEGIN Capture compiler")
+            log_line(187, 18, "INFO", "BEGIN Capture compiler")
             ok = Capture(cmd)
         else
-            log_line(179, 18, "INFO", "BEGIN Capture compiler with flags")
+            log_line(190, 18, "INFO", "BEGIN Capture compiler with flags")
             ok = Capture(cmd, _STDOUT_|_STDERR_)
         endif
     elseif test_id == "missing_file"
-        log_line(183, 9, "INFO", "BEGIN Capture missing file")
+        log_line(194, 9, "INFO", "BEGIN Capture missing file")
         Capture(sc32 + " should_not_be_found.s")
         rc = DosIOResult()
         if rc == 0
@@ -187,7 +198,7 @@ string proc native_test(string test_id)
         endif
         return("")
     elseif test_id == "compiler_errno"
-        log_line(191, 9, "INFO", "BEGIN Capture compiler errno")
+        log_line(202, 9, "INFO", "BEGIN Capture compiler errno")
         Capture(sc32 + " -?")
         rc = DosIOResult()
         if rc == 0
@@ -195,7 +206,7 @@ string proc native_test(string test_id)
         endif
         return("")
     elseif test_id == "missing_command"
-        log_line(199, 9, "INFO", "BEGIN Capture missing command")
+        log_line(210, 9, "INFO", "BEGIN Capture missing command")
         Capture("sanityextra_no_such_command_7f39")
         rc = DosIOResult()
         if rc == 0
@@ -230,7 +241,7 @@ proc run_case(string test_id, integer enabled)
     string msg[255]
     if not enabled
         skipped = skipped + 1
-        log_line(233, 9, "WARN", "SKIPPED " + test_id + ": known TCC hang or unverified command processor")
+        log_line(244, 9, "WARN", "SKIPPED " + test_id + ": explicit CMD unavailable")
         return()
     endif
     Message("SANITYEXTRA: ", test_id)
@@ -239,10 +250,10 @@ proc run_case(string test_id, integer enabled)
     PopLocation()
     if msg == ""
         passed = passed + 1
-        log_line(242, 9, "INFO", "PASSED " + test_id)
+        log_line(253, 9, "INFO", "PASSED " + test_id)
     else
         failed = failed + 1
-        log_line(245, 9, "ERROR", "FAILED " + test_id + ": " + msg)
+        log_line(256, 9, "ERROR", "FAILED " + test_id + ": " + msg)
     endif
 end
 
@@ -264,43 +275,43 @@ proc main()
     endif
     linux_host = not windows_host and os_id == _LINUX_
     init_log()
-    log_line(267, 5, "INFO", "SANITYEXTRA 1.0.0.0.11 started")
-    log_line(268, 5, "INFO", "TSE version: " + VersionStr())
-    log_line(269, 5, "INFO", "INI: " + ini_path)
-    log_line(270, 5, "INFO", "LOG: " + log_path)
-    log_line(271, 5, "INFO", "MAC: " + CurrMacroFilename())
-    log_line(272, 5, "INFO", Format("WhichOS()=", os_id, " _WINDOWS_=", _WINDOWS_, " _WINDOWSNT_=", _WINDOWSNT_, " _LINUX_=", _LINUX_))
-    log_line(273, 5, "INFO", "OS=" + os_name)
-    log_line(274, 5, "INFO", "COMSPEC=" + comspec)
-    log_line(275, 5, "INFO", "SystemRoot=" + root)
-    log_line(276, 5, "INFO", "SHELL=" + GetEnvStr("SHELL"))
+    log_line(278, 5, "INFO", "SANITYEXTRA 1.0.0.0.12 started")
+    log_line(279, 5, "INFO", "TSE version: " + VersionStr())
+    log_line(280, 5, "INFO", "INI: " + ini_path)
+    log_line(281, 5, "INFO", "LOG: " + log_path)
+    log_line(282, 5, "INFO", "MAC: " + CurrMacroFilename())
+    log_line(283, 5, "INFO", Format("WhichOS()=", os_id, " _WINDOWS_=", _WINDOWS_, " _WINDOWSNT_=", _WINDOWSNT_, " _LINUX_=", _LINUX_))
+    log_line(284, 5, "INFO", "OS=" + os_name)
+    log_line(285, 5, "INFO", "COMSPEC=" + comspec)
+    log_line(286, 5, "INFO", "SystemRoot=" + root)
+    log_line(287, 5, "INFO", "SHELL=" + GetEnvStr("SHELL"))
     if windows_host
-        log_line(278, 9, "INFO", "Operating system: Windows")
+        log_line(289, 9, "INFO", "Operating system: Windows")
         if os_id == _WINDOWSNT_
-            log_line(280, 13, "INFO", "Windows NT family detected")
+            log_line(291, 13, "INFO", "Windows NT family detected")
         elseif os_id == _WINDOWS_
-            log_line(282, 13, "INFO", "Legacy Windows family detected")
+            log_line(293, 13, "INFO", "Legacy Windows family detected")
         else
-            log_line(284, 13, "WARN", "Windows detected by environment fallback")
+            log_line(295, 13, "WARN", "Windows detected by environment fallback")
         endif
     elseif linux_host
-        log_line(287, 9, "INFO", "Operating system: Linux")
+        log_line(298, 9, "INFO", "Operating system: Linux")
     else
-        log_line(289, 9, "WARN", "SKIPPED: Unsupported operating system")
-        log_line(290, 9, "INFO", "SANITYEXTRA finished: SKIPPED")
+        log_line(300, 9, "WARN", "SKIPPED: Unsupported operating system")
+        log_line(301, 9, "INFO", "SANITYEXTRA finished: SKIPPED")
         Warn("SKIPPED: Unsupported operating system. Log: ", log_path)
         return()
     endif
     sc32 = find_editor_pgm("sc32")
-    log_line(295, 5, "INFO", "Compiler: " + sc32)
+    log_line(306, 5, "INFO", "Compiler: " + sc32)
     setting = Lower(Trim(GetProfileStr("sanityextra", "runtests", "false", ini_path)))
     if setting <> "true"
-        log_line(298, 9, "INFO", "SANITYEXTRA finished: SKIPPED (runtests=false)")
+        log_line(309, 9, "INFO", "SANITYEXTRA finished: SKIPPED (runtests=false)")
         Warn("Diagnostics complete; tests disabled. Log: ", log_path)
         return()
     endif
     if sc32 == ""
-        log_line(303, 9, "WARN", "SANITYEXTRA finished: SKIPPED (compiler not found)")
+        log_line(314, 9, "WARN", "SANITYEXTRA finished: SKIPPED (compiler not found)")
         Warn("Compiler not found. Log: ", log_path)
         return()
     endif
@@ -308,14 +319,21 @@ proc main()
     if windows_host
         cmdpath = root + "\System32\cmd.exe"
         shellname = Lower(SplitPath(comspec, _NAME_|_EXT_))
-        allow_shell = root <> "" and Lower(comspec) == Lower(cmdpath) and FileExists(cmdpath)
-        if not allow_shell and shellname <> "tcc.exe"
-            log_line(313, 13, "WARN", "SANITYEXTRA finished: SKIPPED (unverified COMSPEC)")
+        allow_shell = root <> "" and FileExists(cmdpath)
+        if allow_shell
+            cmd_exe = QuotePath(cmdpath)
+            log_line(325, 13, "INFO", "Explicit test shell: " + cmd_exe)
+        endif
+        if shellname <> "cmd.exe" and shellname <> "tcc.exe"
+            log_line(328, 13, "WARN", "SANITYEXTRA finished: SKIPPED (unverified COMSPEC)")
             Warn("Unverified COMSPEC; tests skipped. Log: ", log_path)
             return()
         endif
     endif
-    log_line(318, 5, "WARN", "Native synchronous tests enabled; no independent timeout")
+    log_line(333, 5, "WARN", "Native synchronous tests enabled; no independent timeout")
+    if windows_host
+        log_line(335, 9, "INFO", "COMSPEC unchanged; shell tests use explicit CMD")
+    endif
     passed = 0
     failed = 0
     skipped = 0
@@ -329,11 +347,11 @@ proc main()
     run_case("missing_command", TRUE)
     msg = Format("Passed=", passed, " Failed=", failed, " Skipped=", skipped)
     if failed > 0
-        log_line(332, 9, "ERROR", "SANITYEXTRA finished: FAILED " + msg)
+        log_line(350, 9, "ERROR", "SANITYEXTRA finished: FAILED " + msg)
     elseif skipped > 0
-        log_line(334, 9, "WARN", "SANITYEXTRA finished: PARTIAL " + msg)
+        log_line(352, 9, "WARN", "SANITYEXTRA finished: PARTIAL " + msg)
     else
-        log_line(336, 9, "INFO", "SANITYEXTRA finished: PASSED " + msg)
+        log_line(354, 9, "INFO", "SANITYEXTRA finished: PASSED " + msg)
     endif
     MsgBox(msg + ". Log: " + log_path)
 end
