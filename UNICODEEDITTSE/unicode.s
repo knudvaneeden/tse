@@ -5310,6 +5310,22 @@ proc Main()
         copy_or_cut_to_win_clip(FALSE)
       when 'paste'
         paste_replace_from_win_clip()
+      // UNICODEEDITTSE 1.0.0.0.68: direct UTF-16 IME result.
+      when 'ueimepaste'
+        SetGlobalInt('UNICODEEDITTSE:IMETraceStage', 10)
+        SetGlobalInt('UNICODEEDITTSE:IMEPasteResult', FALSE)
+        if ue_clip_managed() and GetGlobalInt('UNICODEEDITTSE:IMEPastePtr') and GetGlobalInt('UNICODEEDITTSE:IMEPasteBytes') >= 4 and GetGlobalInt('UNICODEEDITTSE:IMEPasteBytes') <= 8192
+          SetGlobalInt('UNICODEEDITTSE:IMETraceStage', 11)
+          if GetGlobalInt('UNICODEEDITTSE:ChineseIME') or CurrChar() == _BEYOND_EOL_ or CurrPos() > CurrLineLen() + 1
+            SetGlobalInt('UNICODEEDITTSE:IMEPasteResult', ue_ime_short(GetGlobalInt('UNICODEEDITTSE:IMEPastePtr'), GetGlobalInt('UNICODEEDITTSE:IMEPasteBytes')))
+            if GetGlobalInt('UNICODEEDITTSE:IMEPasteResult') == 2
+              SetGlobalInt('UNICODEEDITTSE:IMEPasteResult', ue_paste_utf16(GetGlobalInt('UNICODEEDITTSE:IMEPastePtr'), GetGlobalInt('UNICODEEDITTSE:IMEPasteBytes')))
+            endif
+          else
+            SetGlobalInt('UNICODEEDITTSE:IMEPasteResult', ue_paste_utf16(GetGlobalInt('UNICODEEDITTSE:IMEPastePtr'), GetGlobalInt('UNICODEEDITTSE:IMEPasteBytes')))
+          endif
+          SetGlobalInt('UNICODEEDITTSE:ViewRedraw', TRUE)
+        endif
 #endif
       otherwise
         // No, the user executed the macro.

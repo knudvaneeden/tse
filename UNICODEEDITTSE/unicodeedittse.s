@@ -1,4 +1,4 @@
-// UNICODEEDITTSE - Version 1.0.0.0.61
+// UNICODEEDITTSE - Version 1.0.0.0.82
 // Stage 3: native UTF-16 browsing, loading and guarded save-back.
 // Inspired by Carlo Hogeveen's Unibrowse, Uniview and UniExplorer.
 #include ["unicodeedittse_winapi.inc"]
@@ -12,6 +12,7 @@ integer ufSessionFinishedGB = TRUE
 integer ufOwnStatusGB = FALSE
 integer ufOwnUnicodeGB = FALSE
 integer ufOwnUniviewGB = FALSE
+integer ufOwnPaletteGB = FALSE
 integer ufOriginalFontStoredGB = FALSE
 string ufOriginalFontGS[255] = ''
 integer ufOriginalFontSizeGI = 0
@@ -29,7 +30,9 @@ integer ufFontSuspendedGB = FALSE
 integer ufPathHistoryFallbackGB = FALSE
 forward integer proc ufEnsureEditorFont()
 forward proc ufEditorShutdown()
+forward proc ufDeferredCommand()
 forward proc ufSessionEnd(string reasonS)
+forward proc ufJapaneseBridgeBeforeCommand()
 
 // SpecialEffects is a bit mask, not two independently queryable settings.
 proc ufDisable3D()
@@ -57,6 +60,7 @@ integer ufPathHistoryGI = 0
 integer ufHistoryTriedGB = FALSE
 string ufTracePathGS[255] = ''
 string ufTraceLastGS[255] = ''
+string ufFontMetricsLastGS[255] = ''
 // Diagnostic log: local time, severity, message; append and close each entry.
 proc ufLog(string levelS, string messageS)
  string lineS[255] = ''
@@ -169,7 +173,7 @@ integer proc ufLoadDependency(string nameS)
   return(TRUE)
  endif
  if not FileExists(pathS)
-  Warn('UNICODEEDITTSE: Missing dependency: ', pathS, '. Compile all four sources in the package directory.')
+  Warn('UNICODEEDITTSE: Missing dependency: ', pathS, '. Compile all bundled sources in the package directory.')
   return(FALSE)
  endif
  ufLog('INFO', 'Loading dependency: ' + pathS)
@@ -270,17 +274,27 @@ integer proc ufEnsureEditorFont()
   ufLog('INFO', Format('3D effects corrected: active=', Query(SpecialEffects)))
  endif
  GetFont(oldNameS, oldSizeI, oldFlagsI)
- if ufActiveFontGS <> ''
+ if Lower(oldNameS) == 'consolas' and oldSizeI >= 6 and oldSizeI <= 72 and ufActiveFontGS <> ''
+  // Accept a deliberate size change while the compatible face is active.
+  sizeI = oldSizeI
+  flagsI = oldFlagsI & _FONT_BOLD_
+ elseif ufActiveFontGS <> ''
   sizeI = ufActiveFontSizeGI
   flagsI = ufActiveFontFlagsGI
  else
-  sizeI = oldSizeI
+  sizeI = Val(ufIni('fontsize', '10', SplitPath(CurrMacroFilename(), _DRIVE_|_PATH_|_NAME_) + '.ini'))
   if sizeI < 6 or sizeI > 72
-   sizeI = 12
+   sizeI = 10
   endif
   flagsI = oldFlagsI & _FONT_BOLD_
  endif
  if ufTryEditorFont('Consolas', sizeI, flagsI)
+  if ufActiveFontGS <> '' and ufActiveFontSizeGI <> sizeI
+   ufLog('INFO', Format('Accepted editor font size=', sizeI; 'previous=', ufActiveFontSizeGI))
+   ufActiveFontSizeGI = sizeI
+   ufActiveFontFlagsGI = flagsI
+   SetGlobalInt('UNICODEEDITTSE:ViewRedraw', TRUE)
+  endif
   SetGlobalInt('UNICODEEDITTSE:FontBlocked', FALSE)
   return(TRUE)
  endif
@@ -301,6 +315,9 @@ proc ufTraceIdle()
  integer nowI = GetTickCount()
  integer needB = FALSE
  integer dependenciesB = TRUE
+ string actualS[255] = ''
+ integer sizeI = 0
+ integer flagsI = 0
  if ufSessionFinishedGB or not ufOriginalFontStoredGB or ufFontGuardBusyGB
   return()
  endif
@@ -310,6 +327,15 @@ proc ufTraceIdle()
  if ufDeferredStartGB
   needB = TRUE
  elseif ufActiveFontGS <> ''
+  GetFont(actualS, sizeI, flagsI)
+  if Lower(actualS) == 'consolas' and sizeI >= 6 and sizeI <= 72 and (flagsI & _FONT_OEM_) == 0
+   if sizeI <> ufActiveFontSizeGI or flagsI <> ufActiveFontFlagsGI
+    ufActiveFontSizeGI = sizeI
+    ufActiveFontFlagsGI = flagsI
+    SetGlobalInt('UNICODEEDITTSE:ViewRedraw', TRUE)
+    ufLog('INFO', Format('User font accepted: ', actualS; 'size=', sizeI; 'flags=', flagsI))
+   endif
+  endif
   dependenciesB = isMacroLoaded('unicode') and (GetGlobalInt('UNICODEEDITTSE:ViewDisabled') or isMacroLoaded('uniview'))
   needB = not dependenciesB or not ufFontMatches(ufActiveFontGS, ufActiveFontSizeGI, ufActiveFontFlagsGI) or (Query(SpecialEffects) & (_USE_3D_CHARS_ | _USE_3D_BUTTONS_)) <> 0
   if needB
@@ -344,9 +370,20 @@ proc ufTraceIdle()
     ufLog('INFO', Format('Deferred editor command queued: startup=', ufDeferredStartGB; 'attempt=', ufDeferredAttemptsGI; 'result=', ufDeferredQueuedGB))
    else
     ufFontSuspendedGB = TRUE
+    if not ufDeferredStartGB and GetGlobalInt('UNICODEEDITTSE:PaletteActive')
+     ufLog('INFO', 'Palette font recovery: direct fallback after queued dispatch failure.')
+     ufDeferredCommand()
+     return()
+    endif
     ufLog('ERROR', 'Deferred command not dispatched; use CtrlAltShift F12 manually.')
-    Message('UNICODEEDITTSE: Press CtrlAltShift F12 to open the browser.')
+    Message('UNICODEEDITTSE: Font recovery dispatch failed.')
    endif
+  endif
+ endif
+ if GetGlobalStr('UNICODEEDITTSE:NewFontMetrics') <> ufFontMetricsLastGS
+  ufFontMetricsLastGS = GetGlobalStr('UNICODEEDITTSE:NewFontMetrics')
+  if ufFontMetricsLastGS <> ''
+   ufLog('INFO', 'Unicode font metrics: ' + ufFontMetricsLastGS)
   endif
  endif
  ufTrace('idle')
@@ -356,10 +393,13 @@ end
 integer proc ufResetDependencies()
  string dirS[255] = SplitPath(CurrMacroFilename(), _DRIVE_|_PATH_)
  if ufDependenciesResetGB
-  return(TRUE)
+  if isMacroLoaded('status') and isMacroLoaded('unicode')
+   return(TRUE)
+  endif
+  ufDependenciesResetGB = FALSE
  endif
- if not FileExists(dirS + 'unicode.mac') or not FileExists(dirS + 'uniview.mac') or not FileExists(dirS + 'status.mac')
-  Warn('UNICODEEDITTSE: Compile all four bundled sources before startup: ', dirS)
+ if not FileExists(dirS + 'unicode.mac') or not FileExists(dirS + 'uniview.mac') or not FileExists(dirS + 'status.mac') or not FileExists(dirS + 'unicodeedittse_language.mac')
+  Warn('UNICODEEDITTSE: Compile all bundled sources before startup: ', dirS)
   return(FALSE)
  endif
  if isMacroLoaded('unicode') or isMacroLoaded('uniview')
@@ -482,6 +522,9 @@ proc ufRun(integer resumeB)
  renderB = Lower(ufIni('renderunicode', 'true', iniS)) == 'true'
  SetGlobalInt('UNICODEEDITTSE:ViewDisabled', not renderB)
  SetGlobalInt('UNICODEEDITTSE:RtlShaping', Lower(ufIni('rtlshaping', 'true', iniS)) == 'true')
+ SetGlobalStr('UNICODEEDITTSE:HindiFont', ufIni('hindifont', 'Nirmala UI', iniS))
+ SetGlobalInt('UNICODEEDITTSE:HindiFontWidth', Max(0, Min(100, Val(ufIni('hindifontwidth', '0', iniS)))))
+ SetGlobalInt('UNICODEEDITTSE:HindiFontScale', Max(50, Min(200, Val(ufIni('hindifontscale', '100', iniS)))))
  SetGlobalInt('UNICODEEDITTSE:VisualCaret', Lower(ufIni('visualcaret', 'true', iniS)) == 'true' and ufCodepointEditGB)
  SetGlobalInt('UNICODEEDITTSE:HideNativeCursor', Lower(ufIni('hidenativecursor', 'true', iniS)) == 'true')
  SetGlobalInt('UNICODEEDITTSE:BlinkCaret', Lower(ufIni('blinkcaret', 'true', iniS)) == 'true')
@@ -529,7 +572,7 @@ proc ufRun(integer resumeB)
  mouseI = AdjPtr(ufMemoryGI, 28672)
  ufRowsGI = AdjPtr(ufMemoryGI, 32768)
  ufAnsiWide('*', ufMaskGI)
- ufFontSizeGI = Val(ufIni('fontsize', '20', iniS))
+ ufFontSizeGI = Val(ufIni('browserfontsize', '20', iniS))
  if ufFontSizeGI < 10 or ufFontSizeGI > 72
   ufFontSizeGI = 20
  endif
@@ -824,247 +867,60 @@ end
 string proc ufCharacterIni()
  return(SplitPath(CurrMacroFilename(), _DRIVE_|_PATH_) + 'unicodeedittse_characters.ini')
 end
-string proc ufLanguages()
- return(ufIni('languages', 'common', ufCharacterIni()))
+// Each configured language occupies its own INI value and list row.
+// Legacy unnumbered languages= remains supported for older custom INIs.
+string proc ufLanguageAt(integer indexI)
+ if indexI < 1 or indexI > 256
+  return('')
+ endif
+ if ufIni('language1', '', ufCharacterIni()) == ''
+  return(GetToken(ufIni('languages', 'common', ufCharacterIni()), ' ', indexI))
+ endif
+ return(ufIni('language' + Str(indexI), '', ufCharacterIni()))
 end
 integer proc ufKnownLanguage(string languageS)
- return(Pos(' ' + languageS + ' ', ' ' + ufLanguages() + ' ') > 0)
-end
-// Fold accented Latin letters to ASCII for vocabulary matching only.
-// The document and its original Unicode codepoints are never modified.
-string proc ufLanguageLetter(integer cpI)
- case cpI
-  when 65 .. 90
-   return(Chr(cpI + 32))
-  when 97 .. 122
-   return(Chr(cpI))
-  when 0x00C0 .. 0x00C5, 0x00E0 .. 0x00E5, 0x0102, 0x0103
-   return('a')
-  when 0x00C6, 0x00E6
-   return('ae')
-  when 0x00C7, 0x00E7, 0x0106, 0x0107, 0x010C, 0x010D
-   return('c')
-  when 0x00C8 .. 0x00CB, 0x00E8 .. 0x00EB
-   return('e')
-  when 0x00CC .. 0x00CF, 0x00EC .. 0x00EF
-   return('i')
-  when 0x00D1, 0x00F1
-   return('n')
-  when 0x00D2 .. 0x00D6, 0x00F2 .. 0x00F6, 0x00D8, 0x00F8, 0x0150, 0x0151
-   return('o')
-  when 0x0152, 0x0153, 0x008C, 0x009C
-   return('oe')
-  when 0x00D9 .. 0x00DC, 0x00F9 .. 0x00FC, 0x0170, 0x0171
-   return('u')
-  when 0x00DD, 0x00FD, 0x00FF, 0x0178
-   return('y')
-  when 0x00DF, 0x1E9E
-   return('ss')
-  when 0x015E, 0x015F, 0x0160, 0x0161, 0x0218, 0x0219, 0x008A, 0x009A
-   return('s')
-  when 0x0162, 0x0163, 0x021A, 0x021B
-   return('t')
-  when 0x017D, 0x017E, 0x008E, 0x009E
-   return('z')
- endcase
- return(' ')
-end
-// Scan at most 255 internal bytes on a line, not the entire document.
-string proc ufDetectLine()
  integer iI = 1
- integer nI = Min(CurrLineLen(), 255)
- integer sizeI = 0
- integer cpI = 0
- integer greekI = 0
- integer cyrI = 0
- integer ukI = 0
- integer kanaI = 0
- integer hanI = 0
- integer hangulI = 0
- integer hebI = 0
- integer arabI = 0
- integer mathI = 0
- integer jI = 0
- integer kI = 0
- integer scoreI = 0
- string wordS[40] = ''
- string textS[255] = ''
- string langsS[255] = ufLanguages()
- string langS[40] = ''
- string wordsS[255] = ''
- while iI <= nI
-  sizeI = ufTokenSize(iI, CurrLineLen())
-  if not sizeI
+ string itemS[40] = ufLanguageAt(iI)
+ while itemS <> ''
+  if itemS == languageS
+   return(TRUE)
+  endif
+  iI = iI + 1
+  itemS = ufLanguageAt(iI)
+ endwhile
+ return(FALSE)
+end
+// Run the separately compiled detector only when the filename is inconclusive.
+string proc ufDetectLanguage()
+ string pathS[255] = SplitPath(CurrMacroFilename(), _DRIVE_|_PATH_) + 'unicodeedittse_language.mac'
+ string resultS[40] = ''
+ integer ownedB = not isMacroLoaded('unicodeedittse_language')
+ if ownedB
+  if not FileExists(pathS)
+   ufLog('WARN', 'Missing language detector; compile sc32 *.s')
    return('')
   endif
-  cpI = CurrChar(iI)
-  if sizeI > 1
-   cpI = Val(GetText(iI + 1, sizeI - 2), 16)
-  endif
-  // Distinctive codepoints, including native CP1252 bytes.
-  case cpI
-   when 0x0218, 0x0219, 0x021A, 0x021B, 0x0102, 0x0103, 0x015E, 0x015F, 0x0162, 0x0163
-    SetGlobalInt('UE:score:romanian', GetGlobalInt('UE:score:romanian') + 6)
-   when 0x00DF, 0x1E9E
-    SetGlobalInt('UE:score:german', GetGlobalInt('UE:score:german') + 6)
-   when 0x0150, 0x0151, 0x0170, 0x0171
-    SetGlobalInt('UE:score:hungarian', GetGlobalInt('UE:score:hungarian') + 6)
-   when 0x00D1, 0x00F1, 0x00BF, 0x00A1
-    SetGlobalInt('UE:score:spanish', GetGlobalInt('UE:score:spanish') + 4)
-   when 0x00C3, 0x00E3, 0x00D5, 0x00F5
-    SetGlobalInt('UE:score:portuguese', GetGlobalInt('UE:score:portuguese') + 5)
-   when 0x0152, 0x0153, 0x008C, 0x009C
-    SetGlobalInt('UE:score:french', GetGlobalInt('UE:score:french') + 4)
-   when 0x00C5, 0x00E5
-    SetGlobalInt('UE:score:swedish', GetGlobalInt('UE:score:swedish') + 1)
-    SetGlobalInt('UE:score:norwegian', GetGlobalInt('UE:score:norwegian') + 1)
-    SetGlobalInt('UE:score:danish', GetGlobalInt('UE:score:danish') + 1)
-   when 0x00D8, 0x00F8, 0x00C6, 0x00E6
-    SetGlobalInt('UE:score:norwegian', GetGlobalInt('UE:score:norwegian') + 2)
-    SetGlobalInt('UE:score:danish', GetGlobalInt('UE:score:danish') + 2)
-   when 0x00CC, 0x00EC, 0x00D2, 0x00F2
-    SetGlobalInt('UE:score:italian', GetGlobalInt('UE:score:italian') + 2)
-   when 0x00C4, 0x00E4, 0x00D6, 0x00F6
-    SetGlobalInt('UE:score:german', GetGlobalInt('UE:score:german') + 1)
-    SetGlobalInt('UE:score:swedish', GetGlobalInt('UE:score:swedish') + 1)
-    SetGlobalInt('UE:score:finnish', GetGlobalInt('UE:score:finnish') + 1)
-   when 0x010C, 0x010D, 0x0160, 0x0161, 0x017D, 0x017E, 0x008A, 0x009A, 0x008E, 0x009E
-    SetGlobalInt('UE:score:slovenian', GetGlobalInt('UE:score:slovenian') + 3)
-  endcase
-  case cpI
-   when 0x0370 .. 0x03FF, 0x1F00 .. 0x1FFF
-    greekI = greekI + 1
-   when 0x0400 .. 0x052F
-    cyrI = cyrI + 1
-    if cpI == 0x0404 or cpI == 0x0454 or cpI == 0x0406 or cpI == 0x0456 or cpI == 0x0407 or cpI == 0x0457 or cpI == 0x0490 or cpI == 0x0491
-     ukI = ukI + 1
-    endif
-   when 0x3040 .. 0x30FF
-    kanaI = kanaI + 1
-   when 0x1100 .. 0x11FF, 0x3130 .. 0x318F, 0xA960 .. 0xA97F, 0xAC00 .. 0xD7FF
-    hangulI = hangulI + 1
-   when 0x3400 .. 0x9FFF
-    hanI = hanI + 1
-   when 0x0590 .. 0x05FF
-    hebI = hebI + 1
-   when 0x0600 .. 0x06FF
-    arabI = arabI + 1
-   when 0x2200 .. 0x22FF
-    mathI = mathI + 1
-  endcase
-  if Length(textS) <= 250
-   textS = textS + ufLanguageLetter(cpI)
-  endif
-  iI = iI + sizeI
- endwhile
- if hangulI >= 1 and hangulI >= kanaI and hangulI >= greekI and hangulI >= cyrI
-  return('korean')
+  LoadMacro(pathS)
  endif
- if greekI >= 2 and greekI >= cyrI and greekI >= hanI and greekI >= kanaI and greekI >= hebI and greekI >= arabI
-  return('greek')
+ if not isMacroLoaded('unicodeedittse_language')
+  ufLog('WARN', 'Cannot load language detector.')
+  return('')
  endif
- if cyrI >= 2 and cyrI >= hanI and cyrI >= kanaI and cyrI >= hebI and cyrI >= arabI
-  if ukI
-   return('ukrainian')
-  endif
-  return('russian')
+ SetGlobalStr('UNICODEEDITTSE:DetectorIni', ufCharacterIni())
+ SetGlobalInt('UNICODEEDITTSE:DetectorLog', ufLogGB)
+ SetGlobalStr('UNICODEEDITTSE:DetectorResult', '')
+ ExecMacro('unicodeedittse_language')
+ resultS = GetGlobalStr('UNICODEEDITTSE:DetectorResult')
+ SetGlobalStr('UNICODEEDITTSE:DetectorIni', '')
+ SetGlobalStr('UNICODEEDITTSE:DetectorResult', '')
+ SetGlobalInt('UNICODEEDITTSE:DetectorLog', FALSE)
+ if ownedB
+  ufPurgeOwned('unicodeedittse_language', TRUE)
  endif
- if kanaI >= 1
-  return('japanese')
- endif
- if hanI >= 2
-  return('chinese')
- endif
- if hebI >= 2
-  return('hebrew')
- endif
- if arabI >= 2
-  return('arabic')
- endif
- if mathI >= 2
-  return('mathematics')
- endif
- // Match whole ASCII words; ambiguous or short samples fall back.
- for jI = 1 to NumTokens(langsS, ' ')
-  langS = GetToken(langsS, ' ', jI)
-  wordsS = ufIni(langS + 'words', '', ufCharacterIni())
-  scoreI = 0
-  for kI = 1 to NumTokens(wordsS, ' ')
-   wordS = GetToken(wordsS, ' ', kI)
-   if Pos(' ' + wordS + ' ', ' ' + textS + ' ')
-    scoreI = scoreI + 1
-   endif
-  endfor
-  if scoreI > 0
-   ufLog('INFO', Format('Language score: line=', CurrLine(); langS; scoreI))
-  endif
-  SetGlobalInt('UE:score:' + langS, GetGlobalInt('UE:score:' + langS) + scoreI)
- endfor
- return('')
-end
-string proc ufDetectLanguage()
- string languageS[40] = ''
- string langsS[255] = ufLanguages()
- string itemS[40] = ''
- string bestS[40] = ''
- integer lineI = CurrLine()
- integer iI = 0
- integer jI = 0
- integer scoreI = 0
- integer bestI = 0
- for jI = 1 to NumTokens(langsS, ' ')
-  SetGlobalInt('UE:score:' + GetToken(langsS, ' ', jI), 0)
- endfor
- PushPosition()
- // Current line first for script detection, then nearby lines, then a bounded sample.
- languageS = ufDetectLine()
- if languageS == ''
-  for iI = Max(1, lineI - 5) to Min(NumLines(), lineI + 5)
-   if iI <> lineI
-    GotoLine(iI)
-    languageS = ufDetectLine()
-    if languageS <> ''
-     break
-    endif
-   endif
-  endfor
- endif
- if languageS == ''
-  for iI = 1 to Min(NumLines(), 20)
-   if iI < lineI - 5 or iI > lineI + 5
-    GotoLine(iI)
-    languageS = ufDetectLine()
-    if languageS <> ''
-     break
-    endif
-   endif
-  endfor
- endif
- PopPosition()
- if languageS <> ''
-  return(languageS)
- endif
- for jI = 1 to NumTokens(langsS, ' ')
-  itemS = GetToken(langsS, ' ', jI)
-  scoreI = GetGlobalInt('UE:score:' + itemS)
-  if scoreI > 0
-   ufLog('INFO', Format('Language total: ', itemS; scoreI))
-  endif
-  if scoreI > bestI
-   bestI = scoreI
-   bestS = itemS
-  elseif scoreI == bestI
-   bestS = ''
-  endif
- endfor
- if bestI >= 2
-  return(bestS)
- endif
- return('')
+ return(resultS)
 end
 proc ufChooseLanguage()
  string languageS[40] = ufIni('language', 'auto', ufPickerIni())
- string langsS[255] = ufLanguages()
  string itemS[40] = ''
  integer originalI = GetBufferId()
  integer listI = 0
@@ -1081,8 +937,11 @@ proc ufChooseLanguage()
  GotoBufferId(listI)
  UnMarkBlock()
  AddLine('auto  -  Automatic detection')
- for iI = 1 to NumTokens(langsS, ' ')
-  itemS = GetToken(langsS, ' ', iI)
+ for iI = 1 to 256
+  itemS = ufLanguageAt(iI)
+  if itemS == ''
+   break
+  endif
   AddLine(itemS)
  endfor
  BegFile()
@@ -1121,12 +980,63 @@ proc ufChooseLanguage()
  AbandonFile(listI)
  SetGlobalInt('UNICODEEDITTSE:ViewRedraw', TRUE)
 end
+// Extract the original leaf, not the numeric temporary filename.
+string proc ufOriginalLanguage()
+ integer recordI = ufAssocHeadGI
+ integer pathI = 0
+ integer iI = 0
+ integer startI = 0
+ integer unitI = 0
+ integer jI = 0
+ string leafS[255] = ''
+ string itemS[40] = ''
+ while recordI
+  if Lower(ufRecordPath(recordI)) == Lower(CurrFilename())
+   pathI = AdjPtr(recordI, 260)
+   break
+  endif
+  recordI = PeekLong(recordI)
+ endwhile
+ if not pathI
+  return('')
+ endif
+ for iI = 0 to ufWideLen(pathI, UF_PATH_UNITS) - 1
+  unitI = PeekWord(AdjPtr(pathI, iI * 2))
+  if unitI == 92 or unitI == 47
+   startI = iI + 1
+  endif
+ endfor
+ for iI = startI to Min(startI + 254, ufWideLen(pathI, UF_PATH_UNITS) - 1)
+  unitI = PeekWord(AdjPtr(pathI, iI * 2))
+  if unitI > 127
+   break
+  endif
+  leafS = leafS + Chr(unitI)
+ endfor
+ leafS = Lower(leafS)
+ for jI = 1 to 256
+  itemS = ufLanguageAt(jI)
+  if itemS == ''
+   break
+  endif
+  if itemS == 'mathematics' or itemS == 'esperanto' or ufIni(itemS + 'keyboard', '', ufCharacterIni()) <> ''
+   if leafS == itemS or SubStr(leafS, 1, Length(itemS) + 1) == (itemS + '.') or SubStr(leafS, 1, Length(itemS) + 1) == (itemS + '_') or SubStr(leafS, 1, Length(itemS) + 1) == (itemS + '-')
+    ufLog('INFO', 'Language from original filename: ' + itemS)
+    return(itemS)
+   endif
+  endif
+ endfor
+ return('')
+end
 string proc ufResolveLanguage()
  string languageS[40] = ''
  languageS = Lower(ufIni('language', 'auto', ufPickerIni()))
  if languageS == 'auto'
   if Lower(ufIni('autodetectlanguage', 'true', ufPickerIni())) == 'true'
-   languageS = ufDetectLanguage()
+   languageS = ufOriginalLanguage()
+   if languageS == ''
+    languageS = ufDetectLanguage()
+   endif
   else
    languageS = ''
   endif
@@ -1141,6 +1051,7 @@ string proc ufResolveLanguage()
  if Lower(ufIni('rememberlanguage', 'true', ufPickerIni())) == 'true'
   WritePrivateProfileStringA('Settings', 'lastlanguage', languageS, ufPickerIni())
  endif
+ SetBufferStr('UNICODEEDITTSE:PaletteLanguage', languageS)
  ufLog('INFO', 'Language resolved=' + languageS + ' mode=' + ufIni('language', 'auto', ufPickerIni()))
  return(languageS)
 end
@@ -1195,10 +1106,13 @@ end
 
 #include ["unicodeedittse_keyboard.inc"]
 proc ufRunKeyboard(integer resumeB)
+ ufClosePalette()
  ufOpenedForKeyboardGB = FALSE
  ufRun(resumeB)
- if ufOpenedForKeyboardGB and Lower(ufIni('oskautomatic', 'false', ufPickerIni())) == 'true'
+ if ufOpenedForKeyboardGB and Lower(ufIni('onscreenkeyboardload', 'true', ufPickerIni())) == 'true'
   ufOpenKeyboard()
+ elseif ufOpenedForKeyboardGB
+  ufResolveLanguage()
  endif
 end
 // A normal editor key command runs after the calling menu has unwound.
@@ -1244,11 +1158,34 @@ proc ufDeferredCommand()
  ufFontGuardBusyGB = FALSE
 end
 
+proc ufCloseKeyboard()
+ ufClosePalette()
+ ufRestoreKeyboard()
+end
+
+proc ufOpenExtraPalette()
+ string languageS[40] = ''
+ if QueryEditState() or not ufEditManaged()
+  return()
+ endif
+ languageS = ufResolveLanguage()
+ if languageS == 'thai' or languageS == 'vietnamese'
+  ufRestoreKeyboard()
+  if languageS == 'thai'
+   ufOpenPalette(4)
+  else
+   ufOpenPalette(3)
+  endif
+ else
+  ufOpenKeyboard()
+ endif
+end
 keydef ufReturnKeys
  <CtrlAltShift F12> ufDeferredCommand()
  <Ctrl F12> ufOpenKeyboard()
+ <CtrlAltShift F11> ufOpenExtraPalette()
  <CtrlAlt F12> ufOpenUnicodeInput()
- <CtrlShift F12> ufRestoreKeyboard()
+ <CtrlShift F12> ufCloseKeyboard()
  <F12> ufPickCharacter(TRUE)
  <Shift F12> ufChooseLanguage()
  <CtrlAlt U> ufPickCharacter(FALSE)
@@ -1288,11 +1225,17 @@ proc ufSessionEnd(string reasonS)
  ufInputDialogCleanup()
  UnHook(ufRestoreKeyboardFinal)
  UnHook(ufOskCheckIdle)
+ if ufOwnPaletteGB
+  ufOwnPaletteGB = not ufPurgeOwned('unicodeedittse_math', TRUE)
+ else
+  ufClosePalette()
+ endif
  ufRestoreKeyboardFinal()
  SetGlobalInt('UNICODEEDITTSE:BrowserActive', FALSE)
  SetGlobalInt('UNICODEEDITTSE:ViewEditRedraw', FALSE)
  ufRestoreNativeCursor()
  SetGlobalInt('UNICODEEDITTSE:HideNativeCursor', FALSE)
+ SetGlobalInt('UNICODEEDITTSE:JapaneseNativeCaret', FALSE)
  ufRestoreTypingMode()
  UnHook(ufBeforeEditCommand)
  UnHook(ufAfterSelfInsert)
@@ -1318,6 +1261,9 @@ proc ufSessionEnd(string reasonS)
   ufOwnStatusGB = not ufPurgeOwned('status', TRUE)
  endif
  ufDependenciesResetGB = FALSE
+ SetGlobalInt('UNICODEEDITTSE:PaletteActive', FALSE)
+ SetGlobalInt('UNICODEEDITTSE:UnicodeReady', FALSE)
+ SetGlobalStr('UNICODEEDITTSE:NewFontMetrics', '')
  ufActiveFontGS = ''
  ufRestoreOriginalFont()
  UpdateDisplay(_ALL_WINDOWS_REFRESH_)
@@ -1358,6 +1304,18 @@ proc Main()
   return()
  endif
  if ufSessionFinishedGB
+  if not isMacroLoaded('status')
+   ufOwnStatusGB = FALSE
+  endif
+  if not isMacroLoaded('unicode')
+   ufOwnUnicodeGB = FALSE
+  endif
+  if not isMacroLoaded('uniview')
+   ufOwnUniviewGB = FALSE
+  endif
+  if not isMacroLoaded('unicodeedittse_math')
+   ufOwnPaletteGB = FALSE
+  endif
   if ufOwnStatusGB or ufOwnUnicodeGB or ufOwnUniviewGB
    Warn('UNICODEEDITTSE: Previous cleanup incomplete. Restart TSE before retrying.')
    return()
@@ -1371,11 +1329,17 @@ proc Main()
  ufLogGB = Lower(ufIni('log', 'true', SplitPath(CurrMacroFilename(), _DRIVE_|_PATH_|_NAME_) + '.ini')) == 'true'
  SetGlobalInt('UNICODEEDITTSE:SessionActive', TRUE)
  SetGlobalInt('UNICODEEDITTSE:FontBlocked', TRUE)
- ufDeferredStartGB = TRUE
+ ufDeferredStartGB = FALSE
  ufDeferredQueuedGB = FALSE
  ufDeferredAttemptsGI = 0
  ufFontSuspendedGB = FALSE
  ufDeferredLastGI = GetTickCount()
- ufLog('INFO', 'Startup deferred until editor command context: ' + CurrMacroFilename())
- Message('UNICODEEDITTSE: If browser does not open, press CtrlAltShift F12.')
+ ufLog('INFO', 'Direct browser startup: ' + CurrMacroFilename())
+ ufFontGuardBusyGB = TRUE
+ ufRunKeyboard(FALSE)
+ ufFontGuardBusyGB = FALSE
+ if not ufSessionFinishedGB
+  UnHook(ufEditorShutdown)
+  Hook(_ON_ABANDON_EDITOR_, ufEditorShutdown)
+ endif
 end

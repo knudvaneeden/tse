@@ -1,4 +1,4 @@
-// UNICODEEDITTSE 1.0.0.0.61 - Windows GUI, 32-bit SAL
+// UNICODEEDITTSE 1.0.0.0.77 - Windows GUI, 32-bit SAL
 // API declaration patterns: Carlo Hogeveen, Unibrowse / Uniview / UniExplorer.
 dll "<kernel32.dll>"
  integer proc VirtualAlloc(integer addressI, integer sizeI, integer typeI, integer protectI)
@@ -15,6 +15,7 @@ dll "<kernel32.dll>"
  integer proc ReadFile(integer handleI, integer dataI, integer sizeI, integer readI, integer overlapI)
  integer proc ReplaceFileW(integer originalI, integer stageI, integer backupI, integer flagsI, integer excludeI, integer reservedI)
  integer proc GetCurrentProcessId()
+ integer proc GetCurrentThreadId()
  integer proc GetTickCount()
  proc Sleep(integer millisecondsI)
  proc GetLocalTime(integer timeI)
@@ -24,6 +25,9 @@ dll "<kernel32.dll>"
  integer proc CreateProcessA(string appS:cstrval, integer cmdI, integer procAttrI, integer threadAttrI, integer inheritI, integer flagsI, integer envI, integer dirI, integer startupI, integer infoI)
  integer proc GetExitCodeProcess(integer processI, integer exitCodeI)
  integer proc GetLastError()
+ integer proc LoadLibraryExA(string nameS:cstrval, integer fileI, integer flagsI)
+ integer proc GetProcAddress(integer moduleI, string nameS:cstrval)
+ integer proc FreeLibrary(integer moduleI)
  integer proc GetFileAttributesW(integer pathI)
  integer proc CompareStringOrdinal(integer firstI, integer length1I, integer secondI, integer length2I, integer ignoreB)
  integer proc GetLocaleInfoA(integer localeI, integer typeI, integer outputI, integer capacityI)
@@ -39,8 +43,18 @@ dll "<user32.dll>"
  integer proc GetAsyncKeyState(integer keyI)
  integer proc GetCursorPos(integer pointI)
  integer proc ScreenToClient(integer windowI, integer pointI)
+ integer proc CreateWindowExA(integer exI, string classS:cstrval, string titleS:cstrval, integer styleI, integer xI, integer yI, integer widthI, integer heightI, integer parentI, integer menuI, integer instanceI, integer paramI)
+ integer proc DestroyWindow(integer hwndI)
+ integer proc SetWindowTextA(integer hwndI, string textS:cstrval)
+ integer proc GetWindowRect(integer hwndI, integer rectI)
+ integer proc SetWindowPos(integer hwndI, integer afterI, integer xI, integer yI, integer widthI, integer heightI, integer flagsI)
+ integer proc IsWindowVisible(integer hwndI)
+ integer proc ShowWindow(integer hwndI, integer cmdI)
  integer proc FindWindowA(string classS:cstrval, integer titleI)
  integer proc GetForegroundWindow()
+ integer proc GetFocus()
+ integer proc CallWindowProcA(integer procI, integer windowI, integer msgI, integer wparamI, integer lparamI)
+ integer proc IsWindowUnicode(integer windowI)
  integer proc GetWindowThreadProcessId(integer windowI, integer processI)
  integer proc SendMessageTimeoutA(integer windowI, integer messageI, integer wparamI, integer lparamI, integer flagsI, integer timeoutI, integer resultPtrI)
  integer proc PostMessageA(integer windowI, integer messageI, integer wparamI, integer lparamI)
@@ -67,4 +81,15 @@ end
 
 dll "<shell32.dll>"
  integer proc ShellExecuteA(integer windowI, string operationS:cstrval, string fileS:cstrval, string parametersS:cstrval, string directoryS:cstrval, integer showI)
+end
+
+// Japanese IME diagnostics only. No composition text is read.
+dll "<imm32.dll>"
+ integer proc ImmGetContext(integer windowI)
+ integer proc ImmReleaseContext(integer windowI, integer contextI)
+ integer proc ImmGetOpenStatus(integer contextI)
+ integer proc ImmSetOpenStatus(integer contextI, integer openB)
+ integer proc ImmGetConversionStatus(integer contextI, integer conversionI, integer sentenceI)
+ integer proc ImmSetConversionStatus(integer contextI, integer conversionI, integer sentenceI)
+ integer proc ImmGetDefaultIMEWnd(integer windowI)
 end

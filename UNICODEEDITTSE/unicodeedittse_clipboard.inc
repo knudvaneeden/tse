@@ -1,4 +1,4 @@
-// UNICODEEDITTSE 1.0.0.0.61 - multiline direct Windows Unicode clipboard.
+// UNICODEEDITTSE 1.0.0.0.77 - multiline direct Windows Unicode clipboard.
 // Included in unicode.s after its conversion and token routines.
 dll "<Kernel32.dll>"
  integer proc GlobalFree(integer handleI)
@@ -172,7 +172,7 @@ integer proc ue_clip_copy(integer cutB)
  return(okB)
 end
 // Stage decoded text in a private TSE buffer, then native Paste once.
-integer proc ue_clip_paste()
+integer proc ue_paste_utf16(integer directPtrI, integer directBytesI)
  integer handleI = 0
  integer ptrI = 0
  integer bytesI = 0
@@ -189,6 +189,10 @@ integer proc ue_clip_paste()
  integer oldInsertI = Query(Insert)
  integer leftI = 0
  integer rightI = 0
+ integer gapI = 0
+ integer padI = 0
+ integer stageLengthI = 0
+ string padS[255] = ''
  integer skipLfB = FALSE
  integer rowsI = 1
  integer shortB = FALSE
@@ -198,13 +202,23 @@ integer proc ue_clip_paste()
   return(FALSE)
  endif
  posI = ufBoundary(CurrPos())
- if not posI or posI > CurrLineLen() + 1
+ if not posI or posI > MAXLINELEN + 1
   return(FALSE)
+ endif
+ if posI > CurrLineLen() + 1
+  if not directPtrI
+   return(FALSE)
+  endif
+  gapI = posI - CurrLineLen() - 1
+  posI = CurrLineLen() + 1
+  SetGlobalInt('UNICODEEDITTSE:IMETraceGap', gapI)
  endif
  leftI = posI - 1
  rightI = CurrLineLen() - leftI
- if not OpenClipboard(GetWinHandle())
-  return(FALSE)
+ if not directPtrI
+  if not OpenClipboard(GetWinHandle())
+   return(FALSE)
+  endif
  endif
  PushLocation()
  PushBlock()
@@ -215,13 +229,19 @@ integer proc ue_clip_paste()
    AddLine()
   endif
   BegFile()
-  handleI = GetClipboardData(CF_UNICODETEXT)
-  if handleI
-   bytesI = GlobalSize(handleI)
-   if bytesI <= 16777216
-    ptrI = GlobalLock(handleI)
+  if directPtrI
+   ptrI = directPtrI
+   bytesI = directBytesI
+  else
+   handleI = GetClipboardData(CF_UNICODETEXT)
+   if handleI
+    bytesI = GlobalSize(handleI)
+    if bytesI <= 16777216
+     ptrI = GlobalLock(handleI)
+    endif
    endif
-   if ptrI
+  endif
+  if ptrI
     while offsetI + 2 <= bytesI
      cpI = PeekWord(AdjPtr(ptrI, offsetI))
      offsetI = offsetI + 2
@@ -261,7 +281,7 @@ integer proc ue_clip_paste()
       if CurrLineLen() + Length(tokenS) > MAXLINELEN
        break
       endif
-      if rowsI == 1 and CurrLineLen() + Length(tokenS) + leftI > MAXLINELEN
+      if rowsI == 1 and CurrLineLen() + Length(tokenS) + leftI + gapI > MAXLINELEN
        break
       endif
       if not InsertText(tokenS, _INSERT_)
@@ -269,11 +289,38 @@ integer proc ue_clip_paste()
       endif
      endif
     endwhile
+   if not directPtrI
     GlobalUnlock(handleI)
    endif
   endif
  endif
- CloseClipboard()
+ if not directPtrI
+  CloseClipboard()
+ endif
+ // Prefix virtual spaces to decoded text, not to the live trailing EOL.
+ // The first staged line must contain text so TSE cannot trim the prefix.
+ if okB and stageI and gapI
+  BegFile()
+  stageLengthI = CurrLineLen()
+  if not stageLengthI or stageLengthI + gapI + leftI > MAXLINELEN
+   okB = FALSE
+  else
+   padI = gapI
+   while padI > 0 and okB
+    padS = ''
+    while padI > 0 and Length(padS) < 255
+     padS = padS + ' '
+     padI = padI - 1
+    endwhile
+    BegLine()
+    okB = InsertText(padS, _INSERT_)
+   endwhile
+   okB = okB and CurrLineLen() == stageLengthI + gapI
+  endif
+  if not okB
+   SetGlobalInt('UNICODEEDITTSE:IMETraceStage', 32)
+  endif
+ endif
  if okB and stageI and rowsI == 1 and CurrLineLen() <= 255
   textS = GetText(1, CurrLineLen())
   shortB = TRUE
@@ -311,8 +358,109 @@ integer proc ue_clip_paste()
  if stageI
   AbandonFile(stageI)
  endif
- if not okB
+ if not okB and not directPtrI
   Warn('UNICODEEDITTSE: Paste refused (invalid UTF-16, size or line limit, or editor failure).')
  endif
  return(okB)
+end
+
+// Short IME commits do not need temporary buffers, clipboard or modal warnings.
+// Return 2 when the general paste path is required.
+integer proc ue_ime_short(integer ptrI, integer bytesI)
+ integer offsetI = 0
+ integer cpI = 0
+ integer lowI = 0
+ integer posI = 0
+ integer originalPosI = CurrPos()
+ integer lengthI = CurrLineLen()
+ integer gapI = 0
+ integer padI = 0
+ string textS[255] = ''
+ string tokenS[8] = ''
+ if BrowseMode()
+  SetGlobalInt('UNICODEEDITTSE:IMETraceStage', 21)
+  return(FALSE)
+ endif
+ posI = ufBoundary(originalPosI)
+ if not posI or posI > MAXLINELEN + 1
+  SetGlobalInt('UNICODEEDITTSE:IMETraceStage', 22)
+  return(FALSE)
+ endif
+ case CurrChar()
+  when _AT_EOL_
+   posI = lengthI + 1
+  when _BEYOND_EOL_
+   // Keep the intended virtual column, but insert from stored EOL.
+   posI = lengthI + 1
+ endcase
+ if originalPosI > lengthI + 1
+  gapI = originalPosI - lengthI - 1
+  posI = lengthI + 1
+ endif
+ SetGlobalInt('UNICODEEDITTSE:IMETraceGap', gapI)
+ if gapI >= 255
+  SetGlobalInt('UNICODEEDITTSE:IMETraceStage', 30)
+  return(2)
+ endif
+ padI = gapI
+ while padI > 0
+  textS = textS + ' '
+  padI = padI - 1
+ endwhile
+ while offsetI + 2 <= bytesI
+  cpI = PeekWord(AdjPtr(ptrI, offsetI))
+  offsetI = offsetI + 2
+  if cpI == 0
+   if Length(textS) <= gapI or CurrLineLen() + Length(textS) > MAXLINELEN
+    SetGlobalInt('UNICODEEDITTSE:IMETraceStage', 23)
+    return(FALSE)
+   endif
+   GotoPos(posI)
+   SetGlobalInt('UNICODEEDITTSE:IMETraceStage', 24)
+   if InsertText(textS, _INSERT_)
+    return(TRUE)
+   endif
+   if CurrLineLen() == lengthI
+    GotoPos(originalPosI)
+   endif
+   return(FALSE)
+  endif
+  if cpI == 13 or cpI == 10
+   SetGlobalInt('UNICODEEDITTSE:IMETraceStage', 25)
+   return(2)
+  endif
+  if cpI >= 0xD800 and cpI <= 0xDBFF
+   if offsetI + 2 > bytesI
+    SetGlobalInt('UNICODEEDITTSE:IMETraceStage', 26)
+    return(FALSE)
+   endif
+   lowI = PeekWord(AdjPtr(ptrI, offsetI))
+   if lowI < 0xDC00 or lowI > 0xDFFF
+    SetGlobalInt('UNICODEEDITTSE:IMETraceStage', 27)
+    return(FALSE)
+   endif
+   offsetI = offsetI + 2
+   cpI = 65536 + (cpI - 0xD800) * 1024 + lowI - 0xDC00
+  elseif cpI >= 0xDC00 and cpI <= 0xDFFF
+   SetGlobalInt('UNICODEEDITTSE:IMETraceStage', 28)
+   return(FALSE)
+  endif
+  if cpI < 32 and cpI <> 9
+   SetGlobalInt('UNICODEEDITTSE:IMETraceStage', 29)
+   return(FALSE)
+  endif
+  codepoint_to_ansi(cpI, tokenS)
+  if Length(textS) + Length(tokenS) > 255
+   SetGlobalInt('UNICODEEDITTSE:IMETraceStage', 30)
+   return(2)
+  endif
+  textS = textS + tokenS
+ endwhile
+ SetGlobalInt('UNICODEEDITTSE:IMETraceStage', 31)
+ return(FALSE)
+end
+
+// Normal clipboard path remains the default.
+integer proc ue_clip_paste()
+ return(ue_paste_utf16(0, 0))
 end

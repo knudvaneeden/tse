@@ -1,4 +1,4 @@
-// UNICODEEDITTSE 1.0.0.0.61 - GDI Unicode browser overlay
+// UNICODEEDITTSE 1.0.0.0.77 - GDI Unicode browser overlay
 // Direct Unicode drawing technique inspired by Carlo Hogeveen's Uniview.
 proc ufSetRect(integer leftI, integer topI, integer rightI, integer bottomI)
  PokeLong(ufRectGI, leftI)

@@ -1,4 +1,4 @@
-// UNICODEEDITTSE 1.0.0.0.61 - codepoint-aware editing.
+// UNICODEEDITTSE 1.0.0.0.79 - codepoint-aware editing.
 // A Unicode token is byte 127, 1..6 hex digits, byte 127.
 // Native positions are byte positions, not rendered glyph positions.
 integer proc ufEditManaged()
@@ -141,6 +141,7 @@ proc ufBeforeEditCommand()
  integer keyI = Query(Key)
  integer sizeI = 0
  integer boundaryI = 0
+ ufJapaneseBridgeBeforeCommand()
  if ufTypePendingGB
   return()
  endif
@@ -219,7 +220,7 @@ integer proc ufConvertTypedByte(integer posI)
  pageI = ufKeyboardCodepage(layoutI)
  ufLog('INFO', Format('Keyboard byte=', byteI; 'hex=', Str(byteI, 16); 'layout=', layoutI; 'codepage=', pageI))
  // Only single-byte Windows pages other than the existing Western ANSI page.
- if pageI < 1250 or pageI > 1258 or pageI == 1252
+ if pageI <> 874 and (pageI < 1250 or pageI > 1258 or pageI == 1252)
   return(posI + 1)
  endif
  memI = VirtualAlloc(0, 8, 0x3000, 4)

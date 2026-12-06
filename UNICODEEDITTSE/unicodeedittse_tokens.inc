@@ -1,4 +1,4 @@
-// UNICODEEDITTSE 1.0.0.0.61 - shared internal token scanner.
+// UNICODEEDITTSE 1.0.0.0.77 - shared internal token scanner.
 integer proc ufTokenSize(integer startI, integer lengthI)
  integer iI = 0
  integer valueI = 0

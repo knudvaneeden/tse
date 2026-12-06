@@ -890,6 +890,7 @@ dll "<usp10.dll>"
 end
 
 dll "<gdi32.dll>"
+  integer proc GetTextMetricsA(integer dcI, integer metricsI)
 
   integer proc SaveDC(integer hdc)
   integer proc RestoreDC(integer hdc, integer saved)
@@ -1649,9 +1650,39 @@ integer proc ue_rtl_line()
   return(FALSE)
 end
 
-// Heap layout: [SSA pointer, caret x, width, reserved] then UTF-16LE.
+// Heap layout: [SSA pointer, caret x, width, RTL, saved DC, Hindi font] then UTF-16LE.
 // Full logical row is decoded, so shaping and neutral spaces are not split
 // at the viewport boundary. No document text is modified.
+integer proc ue_hindi_line()
+  integer posI = 1
+  integer sizeI = 0
+  integer cpI = 0
+  integer lengthI = Min(CurrLineLen(), MAXLINELEN)
+  string tokenS[8] = ''
+  while posI <= lengthI
+    sizeI = ue_read_token(posI, lengthI, tokenS)
+    ansi_to_codepoint(tokenS, cpI)
+    if cpI >= 0x0900 and cpI <= 0x097F
+      return(TRUE)
+    endif
+    posI = posI + sizeI
+  endwhile
+  return(FALSE)
+end
+
+// Hindi uses natural glyph metrics, isolated from the normal Consolas DC.
+// SaveDC keeps the chosen font selected until ScriptStringOut/Free finishes.
+proc ue_hindi_release(integer memI)
+  integer savedI = PeekLong(AdjPtr(memI, 16))
+  integer fontI = PeekLong(AdjPtr(memI, 20))
+  if savedI
+    RestoreDC(device_context_handle, savedI)
+  endif
+  if fontI
+    DeleteObject(fontI)
+  endif
+end
+
 integer proc ue_rtl_analyse(integer rawI)
   integer lengthI = Min(CurrLineLen(), MAXLINELEN)
   integer memI = 0
@@ -1664,12 +1695,26 @@ integer proc ue_rtl_analyse(integer rawI)
   integer statusI = 0
   integer analysisI = 0
   integer extentI = 0
+  integer rtlB = ue_rtl_line()
+  integer flagsI = 0xA0
+  integer hindiB = not rtlB and ue_hindi_line()
+  string profileS[40] = GetBufferStr('UNICODEEDITTSE:PaletteLanguage')
+  integer newScriptB = not rtlB and not hindiB and (profileS == 'thai' or profileS == 'vietnamese' or profileS == 'mathematics')
+  integer savedI = 0
+  integer fontI = 0
+  integer heightI = 0
+  integer scaleI = 0
+  integer metricsI = 0
+  integer ascentI = 0
+  integer offsetI = 0
+  integer heightActualI = 0
+  string faceS[255] = ''
   string tokenS[8] = ''
   string wideS[4] = ''
-  if not ue_rtl_line() or rawI > lengthI + 1
+  if (not rtlB and not hindiB and not newScriptB) or rawI > lengthI + 1
     return(0)
   endif
-  memI = VirtualAlloc(0, 16 + 4 * (lengthI + 1), 0x3000, 4)
+  memI = VirtualAlloc(0, 28 + 4 * (lengthI + 1), 0x3000, 4)
   if not memI
     return(0)
   endif
@@ -1686,7 +1731,7 @@ integer proc ue_rtl_analyse(integer rawI)
       caretCpI = caretCpI + Length(wideS) / 2
     endif
     for iI = 1 to Length(wideS)
-      PokeByte(AdjPtr(memI, 16 + countI * 2 + iI - 1), Asc(wideS[iI]))
+      PokeByte(AdjPtr(memI, 28 + countI * 2 + iI - 1), Asc(wideS[iI]))
     endfor
     countI = countI + Length(wideS) / 2
     posI = posI + sizeI
@@ -1695,19 +1740,87 @@ integer proc ue_rtl_analyse(integer rawI)
     VirtualFree(memI, 0, 0x8000)
     return(0)
   endif
-  // SSA_RTL | SSA_GLYPHS | SSA_FALLBACK; charset -1 = Unicode.
-  statusI = ScriptStringAnalyse(device_context_handle, AdjPtr(memI, 16), countI, countI * 3 / 2 + 16, -1, 0x1A0, 0, 0, 0, 0, 0, 0, memI)
+  // SSA_GLYPHS | SSA_FALLBACK, plus SSA_RTL only for RTL rows.
+  if rtlB
+    flagsI = 0x1A0
+  endif
+  PokeLong(AdjPtr(memI, 12), rtlB)
+  if hindiB
+    faceS = GetGlobalStr('UNICODEEDITTSE:HindiFont')
+    if faceS == ''
+      faceS = 'Nirmala UI'
+    endif
+    scaleI = GetGlobalInt('UNICODEEDITTSE:HindiFontScale')
+    if scaleI < 50 or scaleI > 200
+      scaleI = 100
+    endif
+    heightI = Max(1, font_height * scaleI / 100)
+    savedI = SaveDC(device_context_handle)
+    if savedI
+      fontI = CreateFontA(heightI, GetGlobalInt('UNICODEEDITTSE:HindiFontWidth'), 0, 0, 400, 0, 0, 0, DEFAULT_CHARSET, 0, 0, 0, 0, faceS)
+      if not fontI
+        fontI = CreateFontA(heightI, 0, 0, 0, 400, 0, 0, 0, DEFAULT_CHARSET, 0, 0, 0, 0, 'Mangal')
+      endif
+      PokeLong(AdjPtr(memI, 16), savedI)
+      PokeLong(AdjPtr(memI, 20), fontI)
+      if fontI
+        SelectObject(device_context_handle, fontI)
+      endif
+    endif
+  endif
+  if newScriptB
+    faceS = 'Segoe UI'
+    if profileS == 'thai'
+      faceS = 'Leelawadee UI'
+    elseif profileS == 'mathematics'
+      faceS = 'Cambria Math'
+    endif
+    // Use the measured TSE cell height, as in the tested Hindi branch.
+    // Negative GDI height is glyph height; align to the original baseline
+    // so fonts with tall ascenders (especially Cambria Math) are not clipped.
+    metricsI = VirtualAlloc(0, 64, 0x3000, 4)
+    if metricsI
+      if GetTextMetricsA(device_context_handle, metricsI)
+        ascentI = PeekLong(AdjPtr(metricsI, 4))
+        heightI = Max(1, font_height - PeekLong(AdjPtr(metricsI, 12)))
+        savedI = SaveDC(device_context_handle)
+        if savedI
+          fontI = CreateFontA(0 - heightI, 0, 0, 0, 400, 0, 0, 0, DEFAULT_CHARSET, 0, 0, 0, 0, faceS)
+          if fontI
+            SelectObject(device_context_handle, fontI)
+            if GetTextMetricsA(device_context_handle, metricsI)
+              heightActualI = PeekLong(metricsI)
+              offsetI = ascentI - PeekLong(AdjPtr(metricsI, 4))
+              PokeLong(AdjPtr(memI, 24), offsetI)
+              PokeLong(AdjPtr(memI, 16), savedI)
+              PokeLong(AdjPtr(memI, 20), fontI)
+              SetGlobalStr('UNICODEEDITTSE:NewFontMetrics', Format(profileS; faceS; 'cell=', font_height; 'requested=', heightI; 'actual=', heightActualI; 'yoffset=', offsetI))
+            else
+              RestoreDC(device_context_handle, savedI)
+              DeleteObject(fontI)
+            endif
+          else
+            RestoreDC(device_context_handle, savedI)
+          endif
+        endif
+      endif
+      VirtualFree(metricsI, 0, 0x8000)
+    endif
+  endif
+  statusI = ScriptStringAnalyse(device_context_handle, AdjPtr(memI, 28), countI, countI * 3 / 2 + 16, -1, flagsI, 0, 0, 0, 0, 0, 0, memI)
   analysisI = PeekLong(memI)
   if statusI <> 0 or not analysisI
     if analysisI
       ScriptStringFree(memI)
     endif
+    ue_hindi_release(memI)
     VirtualFree(memI, 0, 0x8000)
     return(0)
   endif
   extentI = ScriptString_pSize(analysisI)
   if not extentI
     ScriptStringFree(memI)
+    ue_hindi_release(memI)
     VirtualFree(memI, 0, 0x8000)
     return(0)
   endif
@@ -1721,6 +1834,7 @@ integer proc ue_rtl_analyse(integer rawI)
   endif
   if statusI <> 0
     ScriptStringFree(memI)
+    ue_hindi_release(memI)
     VirtualFree(memI, 0, 0x8000)
     return(0)
   endif
@@ -1730,6 +1844,7 @@ end
 proc ue_rtl_free(integer memI)
   if memI
     ScriptStringFree(memI)
+    ue_hindi_release(memI)
     VirtualFree(memI, 0, 0x8000)
   endif
 end
@@ -1737,6 +1852,9 @@ end
 // Right-anchor all RTL lines, including long lines. A negative viewport
 // scrolls toward their logical end, keeping insertions visually leftward.
 integer proc ue_rtl_origin(integer memI, integer widthI)
+  if not PeekLong(AdjPtr(memI, 12))
+    return(0)
+  endif
   return(widthI - 2 - PeekLong(AdjPtr(memI, 8)))
 end
 
@@ -1755,14 +1873,21 @@ proc ue_update_view(integer rawI, integer colsI)
   endif
   if rtlI
     caretI = ue_rtl_origin(rtlI, widthI) + PeekLong(AdjPtr(rtlI, 4))
-    if caretI < ue_rtl_viewGI
+    if not PeekLong(AdjPtr(rtlI, 12))
+      ue_rtl_viewGI = Max(0, ue_rtl_viewGI)
+      if caretI < ue_rtl_viewGI
+        ue_rtl_viewGI = Max(0, caretI - marginI)
+      elseif caretI >= ue_rtl_viewGI + widthI - 1
+        ue_rtl_viewGI = Max(0, caretI - widthI + marginI + 2)
+      endif
+    elseif caretI < ue_rtl_viewGI
       ue_rtl_viewGI = Min(0, caretI - marginI)
     elseif caretI >= ue_rtl_viewGI + widthI - 1
       ue_rtl_viewGI = Min(0, caretI - widthI + marginI + 2)
     endif
     // Non-RTL rows retain their ordinary left-aligned view.
     ue_view_leftGI = 0
-    SetGlobalInt('UNICODEEDITTSE:RtlCaretActive', TRUE)
+    SetGlobalInt('UNICODEEDITTSE:RtlCaretActive', PeekLong(AdjPtr(rtlI, 12)))
     SetGlobalInt('UNICODEEDITTSE:RtlWidthPixels', PeekLong(AdjPtr(rtlI, 8)))
     SetGlobalInt('UNICODEEDITTSE:VisualLeftPixels', ue_rtl_viewGI)
     ue_rtl_free(rtlI)
@@ -1837,7 +1962,7 @@ proc ue_long_row(integer xI, integer yI, integer colsI, integer baseI,
   endif
   if rtlI
     originI = ue_rtl_origin(rtlI, widthI)
-    rtlStatusI = ScriptStringOut(PeekLong(rtlI), leftI + originI - ue_rtl_viewGI, topI, 4, rectI, 0, 0, FALSE)
+    rtlStatusI = ScriptStringOut(PeekLong(rtlI), leftI + originI - ue_rtl_viewGI, topI + PeekLong(AdjPtr(rtlI, 24)), 4, rectI, 0, 0, FALSE)
     if rtlStatusI == 0
       if rawI > 0
         caretI = originI + PeekLong(AdjPtr(rtlI, 4)) - ue_rtl_viewGI
@@ -1944,6 +2069,7 @@ proc redisplay_window()
   integer ue_endI = 0
   integer ue_colorI = 0
   integer ue_jI = 0
+  ue_caret_heightGI = 0
   if isBlockInCurrFile() == _INCLUSIVE_
     ue_last_colI = ue_last_colI + 1
   endif
@@ -2205,6 +2331,14 @@ proc redisplay_window()
       DelGlobalVar(ue_row_keyS)
     endfor
   endif
+  SetGlobalInt('UNICODEEDITTSE:IMECaretBuffer', 0)
+  if ue_blink_eligibleB and ue_caret_heightGI > 0
+    SetGlobalInt('UNICODEEDITTSE:IMECaretX', ue_caret_xGI)
+    SetGlobalInt('UNICODEEDITTSE:IMECaretY', ue_caret_yGI + ue_caret_heightGI)
+    SetGlobalInt('UNICODEEDITTSE:IMECaretLine', CurrLine())
+    SetGlobalInt('UNICODEEDITTSE:IMECaretPos', CurrPos())
+    SetGlobalInt('UNICODEEDITTSE:IMECaretBuffer', GetBufferId())
+  endif
   ue_caret_bufferGI = GetBufferId()
   ue_caret_lineGI = CurrLine()
   ue_caret_posGI = CurrPos()
@@ -2226,7 +2360,7 @@ proc ue_restore_native_cursor()
 end
 
 proc ue_sync_native_cursor()
-  if ue_blink_eligibleB and GetGlobalInt('UNICODEEDITTSE:HideNativeCursor')
+  if ue_blink_eligibleB and GetGlobalInt('UNICODEEDITTSE:HideNativeCursor') and not GetGlobalInt('UNICODEEDITTSE:JapaneseNativeCaret')
     if not GetGlobalInt('UNICODEEDITTSE:NativeCursorHidden')
       SetGlobalInt('UNICODEEDITTSE:OldInsertCursor', Query(InsertCursorSize))
       SetGlobalInt('UNICODEEDITTSE:OldOverwriteCursor', Query(OverwriteCursorSize))

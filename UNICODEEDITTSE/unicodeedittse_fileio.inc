@@ -1,4 +1,4 @@
-// UNICODEEDITTSE 1.0.0.0.61 - content-copy loading and persistent UTF-16 identity.
+// UNICODEEDITTSE 1.0.0.0.77 - content-copy loading and persistent UTF-16 identity.
 // CopyFileW / MakeTempName / EditThisFile pattern informed by UniExplorer v19.
 // Live-session association and guarded save-back.
 string proc ufTempName(integer nameI)

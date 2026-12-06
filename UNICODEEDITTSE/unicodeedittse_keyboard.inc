@@ -1,4 +1,4 @@
-// UNICODEEDITTSE 1.0.0.0.61 - experimental Windows OSK integration.
+// UNICODEEDITTSE 1.0.0.0.82 - experimental Windows OSK integration.
 // Confirmed asynchronous installation of missing Windows input languages.
 integer ufPreviousLayoutGI = 0
 integer ufSelectedLayoutGI = 0
@@ -7,6 +7,86 @@ integer ufOskCheckGB = FALSE
 integer ufOskSeenGB = FALSE
 integer ufOskLastPollGI = 0
 integer ufOskMissingGB = FALSE
+integer ufOskLabelGI = 0
+integer ufOskLabelLayoutGI = 0
+
+proc ufCloseOskLabel()
+ if ufOskLabelGI
+  DestroyWindow(ufOskLabelGI)
+  ufOskLabelGI = 0
+ endif
+ ufOskLabelLayoutGI = 0
+end
+
+// Non-activating label; never attempt to modify protected OSK's title.
+proc ufUpdateOskLabel(integer oskI, integer layoutI)
+ integer memI = 0
+ integer iI = 0
+ integer langI = layoutI & 0xFFFF
+ integer xI = 0
+ integer yI = 0
+ integer widthI = 0
+ string nameS[120] = ''
+ if Lower(ufIni('oskshowlanguage', 'true', ufPickerIni())) <> 'true' or not oskI
+  ufCloseOskLabel()
+  return()
+ endif
+ if not IsWindowVisible(oskI)
+  if ufOskLabelGI
+   ShowWindow(ufOskLabelGI, 0)
+  endif
+  return()
+ endif
+ memI = VirtualAlloc(0, 256, 0x3000, 4)
+ if not memI
+  return()
+ endif
+ if layoutI <> ufOskLabelLayoutGI or not ufOskLabelGI
+  case langI
+   when 0x241A
+    nameS = 'Serbian (Latin)'
+   when 0x281A
+    nameS = 'Serbian (Cyrillic)'
+   otherwise
+    if GetLocaleInfoA(langI, 0x1001, AdjPtr(memI, 32), 120)
+     for iI = 0 to 118
+      if not PeekByte(AdjPtr(memI, 32 + iI))
+       break
+      endif
+      nameS = nameS + Chr(PeekByte(AdjPtr(memI, 32 + iI)))
+     endfor
+    endif
+  endcase
+  if nameS == ''
+   nameS = 'Unknown language'
+  endif
+  nameS = 'TSE: ' + nameS + ' (HKL ' + Str(layoutI, 16) + ')'
+  if not ufOskLabelGI
+   // WS_EX_NOACTIVATE | WS_EX_TOOLWINDOW | WS_EX_TOPMOST; WS_POPUP | WS_BORDER | SS_CENTER
+   ufOskLabelGI = CreateWindowExA(0x08000088, 'STATIC', nameS, 0x80800001, 0, 0, 340, 23, GetWinHandle(), 0, 0, 0)
+  endif
+  if ufOskLabelGI
+   SetWindowTextA(ufOskLabelGI, nameS)
+   ufOskLabelLayoutGI = layoutI
+   ufLog('INFO', 'OSK actual editor input: ' + nameS)
+  else
+   ufLog('WARN', 'OSK language label creation failed.')
+  endif
+ endif
+ if ufOskLabelGI and GetWindowRect(oskI, memI)
+  xI = PeekLong(memI)
+  yI = PeekLong(AdjPtr(memI, 4))
+  widthI = Min(340, Max(100, PeekLong(AdjPtr(memI, 8)) - xI))
+  // If OSK is at the top of the monitor, use its empty upper area.
+  if yI >= 24
+   yI = yI - 23
+  else
+   yI = yI + 32
+  endif
+  SetWindowPos(ufOskLabelGI, -1, xI, yI, widthI, 23, 0x50)
+ endif
+ VirtualFree(memI, 0, 0x8000)
+end
 integer ufRestorePendingGB = FALSE
 integer ufRestoreStartGI = 0
 integer ufRestoreLastGI = 0
@@ -61,6 +141,418 @@ integer proc ufEditorLayout()
  return(0)
 end
 
+// Japanese/Korean/Chinese native caret experiment. Diagnostic log never includes entered text.
+integer ufJapaneseProbeGB = FALSE
+integer ufIMELangGI = 0
+string ufIMELanguageGS[16] = 'japanese'
+integer ufJapaneseActivatePendingGB = FALSE
+string ufJapaneseLastGS[255] = ''
+
+// Japanese/Korean/Chinese optional native IME result bridge (32-bit GUI).
+integer ufIMEBridgeModuleGI = 0
+integer ufIMEBridgeProcGI = 0
+integer ufIMEBridgeWindowGI = 0
+integer ufIMEBridgeBufferGI = 0
+integer ufIMEBridgeBusyGB = FALSE
+integer ufIMEBridgeFailedGB = FALSE
+integer ufIMEBridgeLastFailuresGI = 0
+integer ufIMEBridgeLastPlacementsGI = 0
+integer ufIMEBridgeRetryGI = 0
+integer ufIMEBridgeRetryLineGI = 0
+integer ufIMEBridgeRetryPosGI = 0
+integer ufIMEBridgeRetryLengthGI = 0
+integer ufIMEBridgeRetryBlockedGB = FALSE
+integer ufIMETraceGB = TRUE
+string ufIMETraceLastGS[255] = ''
+string ufIMETraceCaretGS[255] = ''
+integer ufIMETraceSequenceGI = 0
+integer ufIMETraceCapturesGI = 0
+
+proc ufIMETraceState(string stateS)
+ if ufIMETraceGB and stateS <> ufIMETraceLastGS
+  ufIMETraceLastGS = stateS
+  ufLog('INFO', ufIMELanguageGS + ' IME state: ' + stateS)
+ endif
+end
+
+integer proc ufIMEBridgeCall(integer operationI, integer firstI, integer secondI)
+ if not ufIMEBridgeProcGI or not ufIMEBridgeWindowGI
+  return(0)
+ endif
+ return(CallWindowProcA(ufIMEBridgeProcGI, ufIMEBridgeWindowGI, 0x8000 + operationI, firstI, secondI))
+end
+
+proc ufIMEBridgeStop()
+ integer pendingI = 0
+ integer stoppedI = 1
+ if ufIMEBridgeWindowGI
+  pendingI = ufIMEBridgeCall(5, 0, 0)
+  if ufIMETraceGB
+   ufLog('INFO', Format(ufIMELanguageGS + ' IME detach context: buffer=', GetBufferId(); 'owner=', ufIMEBridgeBufferGI; 'focus=', GetFocus(); 'editstate=', QueryEditState(); 'layout=', ufEditorLayout()))
+  endif
+  stoppedI = ufIMEBridgeCall(2, 0, 0)
+  ufLog('INFO', Format(ufIMELanguageGS + ' IME bridge detach: result=', stoppedI; 'pending units=', pendingI))
+  if pendingI > 0
+   ufLog('WARN', ufIMELanguageGS + ' IME bridge discarded pending text on context change; re-enter it.')
+  endif
+ endif
+ ufIMETraceLastGS = ''
+ ufIMETraceCaretGS = ''
+ ufIMEBridgeWindowGI = 0
+ ufIMEBridgeBufferGI = 0
+ ufIMEBridgeRetryGI = 0
+ ufIMEBridgeRetryBlockedGB = FALSE
+ if ufIMEBridgeModuleGI
+  if stoppedI == 1
+   FreeLibrary(ufIMEBridgeModuleGI)
+  else
+   // A live native callback must never point to unloaded code.
+   ufLog('ERROR', ufIMELanguageGS + ' IME bridge detach failed; DLL retained until editor exit.')
+   ufIMEBridgeFailedGB = TRUE
+  endif
+ endif
+ ufIMEBridgeModuleGI = 0
+ ufIMEBridgeProcGI = 0
+end
+
+proc ufIMEBridgeStart(integer focusI)
+ string pathS[255] = ''
+ integer resultI = 0
+ integer errorI = 0
+ if ufIMEBridgeFailedGB or ufIMEBridgeWindowGI or not focusI
+  return()
+ endif
+ if Lower(ufIni(ufIMELanguageGS + 'imebridge', 'true', ufPickerIni())) <> 'true'
+  return()
+ endif
+ if GetCurrentThreadId() <> ufEditorThread()
+  ufLog('WARN', ufIMELanguageGS + ' IME bridge unavailable: SAL not on editor GUI thread.')
+  ufIMEBridgeFailedGB = TRUE
+  return()
+ endif
+ pathS = SplitPath(CurrMacroFilename(), _DRIVE_|_PATH_) + 'unicodeedittse_ime.dll'
+ if ufIMELanguageGS == 'romanian'
+  pathS = SplitPath(CurrMacroFilename(), _DRIVE_|_PATH_) + 'unicodeedittse_romanian.dll'
+ endif
+ // Search only the DLL directory and System32 for its dependencies.
+ ufIMEBridgeModuleGI = LoadLibraryExA(pathS, 0, 0x900)
+ if not ufIMEBridgeModuleGI
+  errorI = GetLastError()
+  ufLog('ERROR', Format(ufIMELanguageGS + ' IME DLL LoadLibraryExA failed: error=', errorI))
+  ufLog('INFO', 'IME DLL path: ' + pathS)
+ else
+  ufLog('INFO', ufIMELanguageGS + ' IME DLL loaded.')
+  ufIMEBridgeProcGI = GetProcAddress(ufIMEBridgeModuleGI, 'BridgeControl')
+  if not ufIMEBridgeProcGI
+   errorI = GetLastError()
+   ufLog('ERROR', Format(ufIMELanguageGS + ' IME DLL GetProcAddress failed: error=', errorI))
+  else
+   ufLog('INFO', ufIMELanguageGS + ' IME DLL BridgeControl resolved.')
+   ufIMEBridgeWindowGI = focusI
+   resultI = ufIMEBridgeCall(1, 0, 0)
+   errorI = GetLastError()
+  endif
+ endif
+ if resultI <> 1
+  ufLog('WARN', Format(ufIMELanguageGS + ' IME bridge unavailable: attach=', resultI; 'error=', errorI))
+  ufIMEBridgeWindowGI = 0
+  ufIMEBridgeStop()
+  ufIMEBridgeFailedGB = TRUE
+  return()
+ endif
+ ufIMETraceGB = Lower(ufIni('imetrace', 'true', ufPickerIni())) == 'true'
+ ufIMETraceCapturesGI = 0
+ ufIMETraceLastGS = ''
+ ufIMETraceCaretGS = ''
+ ufIMEBridgeBufferGI = GetBufferId()
+ ufIMEBridgeLastFailuresGI = 0
+ ufIMEBridgeLastPlacementsGI = 0
+ ufLog('INFO', Format(ufIMELanguageGS + ' IME bridge attached: hwnd=', focusI; 'buffer=', ufIMEBridgeBufferGI))
+end
+
+proc ufIMEBridgePoll()
+ integer memI = 0
+ integer unitsI = 0
+ integer resultI = 0
+ integer failureI = 0
+ integer placementI = 0
+ integer lineI = 0
+ integer posI = 0
+ integer lengthI = 0
+ integer pendingI = 0
+ integer capturesI = 0
+ integer ackI = 0
+ if not ufIMEBridgeWindowGI or ufIMEBridgeBusyGB
+  return()
+ endif
+ if ufIMELanguageGS == 'chinese' or ufIMELanguageGS == 'hindi'
+  if (ufEditorLayout() & 0xFFFF) <> ufIMELangGI
+   ufLog('INFO', ufIMELanguageGS + ' IME detach reason: layout changed')
+   ufIMEBridgeStop()
+   return()
+  endif
+  if ufIMETraceGB
+   capturesI = ufIMEBridgeCall(5, 1, 0)
+   if capturesI <> ufIMETraceCapturesGI
+    ufIMETraceCapturesGI = capturesI
+    ufLog('INFO', Format(ufIMELanguageGS + ' IME capture count=', capturesI; 'queued units=', ufIMEBridgeCall(5, 0, 0)))
+   endif
+  endif
+  // Temporary dialogs and candidate focus are not buffer changes.
+  if QueryEditState() or GetFocus() <> ufIMEBridgeWindowGI or GetForegroundWindow() <> GetWinHandle()
+   ufIMETraceState(Format('paused: editstate=', QueryEditState(); 'focus=', GetFocus(); 'foreground=', GetForegroundWindow()))
+   return()
+  endif
+  if not ufEditManaged() or GetBufferId() <> ufIMEBridgeBufferGI
+   ufLog('INFO', ufIMELanguageGS + ' IME detach reason: managed buffer changed')
+   ufIMEBridgeStop()
+   return()
+  endif
+  if ufIMEBridgeRetryBlockedGB
+   ufIMETraceState('retry blocked')
+   return()
+  endif
+  if ufIMEBridgeRetryGI
+   if CurrLine() <> ufIMEBridgeRetryLineGI or CurrPos() <> ufIMEBridgeRetryPosGI or CurrLineLen() <> ufIMEBridgeRetryLengthGI
+    ufIMEBridgeRetryBlockedGB = TRUE
+    ufLog('WARN', ufIMELanguageGS + ' IME retry stopped: insertion location changed; restart IME to clear pending input.')
+    return()
+   endif
+   if GetTickCount() - ufIMEBridgeRetryGI < 500
+    return()
+   endif
+  endif
+ else
+  if QueryEditState() or not ufEditManaged() or GetBufferId() <> ufIMEBridgeBufferGI or (ufEditorLayout() & 0xFFFF) <> ufIMELangGI or GetFocus() <> ufIMEBridgeWindowGI
+   ufIMEBridgeStop()
+   return()
+  endif
+ endif
+ ufIMETraceState('ready')
+ failureI = ufIMEBridgeCall(5, 2, 0)
+ placementI = ufIMEBridgeCall(5, 3, 0)
+ if failureI <> ufIMEBridgeLastFailuresGI or placementI <> ufIMEBridgeLastPlacementsGI
+  if ufIMELanguageGS == 'romanian'
+   ufLog('INFO', Format('romanian bridge counters: capture failures=', failureI; 'translated key captures=', placementI))
+  else
+  ufLog('INFO', Format(ufIMELanguageGS + ' IME bridge counters: capture failures=', failureI; 'caret placements=', placementI))
+  endif
+  ufIMEBridgeLastFailuresGI = failureI
+  ufIMEBridgeLastPlacementsGI = placementI
+ endif
+ pendingI = ufIMEBridgeCall(5, 0, 0)
+ if pendingI <= 0
+  return()
+ endif
+ memI = VirtualAlloc(0, 8192, 0x3000, 4)
+ if not memI
+  ufIMETraceState('snapshot allocation failed')
+  return()
+ endif
+ unitsI = ufIMEBridgeCall(3, 4096, memI)
+ if ufIMETraceGB and (unitsI <= 0 or unitsI >= 4096)
+  ufLog('WARN', Format('IME snapshot failed: pending=', pendingI; 'result=', unitsI))
+ endif
+ if unitsI > 0 and unitsI < 4096
+  ufIMEBridgeBusyGB = TRUE
+  lineI = CurrLine()
+  posI = CurrPos()
+  lengthI = CurrLineLen()
+  SetGlobalInt('UNICODEEDITTSE:ChineseIME', ufIMELanguageGS == 'chinese' or ufIMELanguageGS == 'hindi' or ufIMELanguageGS == 'romanian')
+  SetGlobalInt('UNICODEEDITTSE:IMEPastePtr', memI)
+  SetGlobalInt('UNICODEEDITTSE:IMEPasteBytes', (unitsI + 1) * 2)
+  SetGlobalInt('UNICODEEDITTSE:IMEPasteResult', FALSE)
+  SetGlobalInt('UNICODEEDITTSE:IMETraceStage', 0)
+  SetGlobalInt('UNICODEEDITTSE:IMETraceGap', 0)
+  if ufIMETraceGB
+   ufIMETraceSequenceGI = ufIMETraceSequenceGI + 1
+   ufLog('INFO', Format(ufIMELanguageGS + ' IME attempt=', ufIMETraceSequenceGI; 'units=', unitsI; 'buffer=', GetBufferId(); 'line=', lineI; 'pos=', posI; 'len=', lengthI; 'char=', CurrChar()))
+  endif
+  ExecMacro('unicode ueimepaste')
+  if ufIMETraceGB
+   ufLog('INFO', Format('IME insertion stage=', GetGlobalInt('UNICODEEDITTSE:IMETraceStage'); 'buffer=', GetBufferId(); 'line=', CurrLine(); 'pos=', CurrPos(); 'len=', CurrLineLen(); 'EOL gap=', GetGlobalInt('UNICODEEDITTSE:IMETraceGap')))
+  endif
+  resultI = GetGlobalInt('UNICODEEDITTSE:IMEPasteResult')
+  SetGlobalInt('UNICODEEDITTSE:IMEPastePtr', 0)
+  SetGlobalInt('UNICODEEDITTSE:IMEPasteBytes', 0)
+  SetGlobalInt('UNICODEEDITTSE:ChineseIME', FALSE)
+  if resultI or (ufIMELanguageGS <> 'chinese' and ufIMELanguageGS <> 'hindi')
+   ackI = ufIMEBridgeCall(4, unitsI, 0)
+   if ufIMETraceGB
+    ufLog('INFO', Format('IME acknowledge=', ackI; 'remaining units=', ufIMEBridgeCall(5, 0, 0)))
+   endif
+   ufIMEBridgeRetryGI = 0
+  else
+   if GetBufferId() == ufIMEBridgeBufferGI and CurrLine() == lineI and CurrLineLen() == lengthI and CurrPos() == posI
+    if GetGlobalInt('UNICODEEDITTSE:IMETraceStage') == 22 or GetGlobalInt('UNICODEEDITTSE:IMETraceStage') == 23 or GetGlobalInt('UNICODEEDITTSE:IMETraceStage') == 32
+     ufIMEBridgeRetryBlockedGB = TRUE
+    endif
+    ufIMEBridgeRetryGI = GetTickCount()
+    ufIMEBridgeRetryLineGI = lineI
+    ufIMEBridgeRetryPosGI = posI
+    ufIMEBridgeRetryLengthGI = lengthI
+   else
+    ufIMEBridgeRetryBlockedGB = TRUE
+   endif
+   ufLog('WARN', Format(ufIMELanguageGS + ' IME retained pending text: line=', lineI; 'pos=', posI; 'length=', lengthI; 'actual pos=', CurrPos(); 'actual length=', CurrLineLen(); 'retry blocked=', ufIMEBridgeRetryBlockedGB))
+  endif
+  ufIMEBridgeBusyGB = FALSE
+  ufLog('INFO', Format(ufIMELanguageGS + ' IME bridge committed: UTF16 units=', unitsI; 'insert result=', resultI))
+  if not resultI and (ufIMELanguageGS <> 'chinese' and ufIMELanguageGS <> 'hindi')
+   Message('UNICODEEDITTSE: IME insertion failed. Re-enter text; see log.')
+  endif
+ endif
+ VirtualFree(memI, 0, 0x8000)
+end
+
+proc ufJapaneseBridgeBeforeCommand()
+ if ufIMEBridgeBusyGB or not ufIMEBridgeWindowGI
+  return()
+ endif
+ ufIMEBridgePoll()
+ // Disarm before non-typing commands (menus, browser, buffer switches).
+ if not isTypeableKey(Query(Key))
+  // Composition keys must not tear down the Chinese IME subclass.
+  if ufIMELanguageGS == 'chinese' or ufIMELanguageGS == 'hindi'
+   case Query(Key)
+    when <Enter>, <GreyEnter>, <Tab>, <BackSpace>, <CursorLeft>, <GreyCursorLeft>, <CursorRight>, <GreyCursorRight>, <CursorUp>, <GreyCursorUp>, <CursorDown>, <GreyCursorDown>, <Escape>
+     return()
+   endcase
+   ufLog('INFO', Format(ufIMELanguageGS + ' IME detach reason: editor command key=', Query(Key)))
+  endif
+  ufIMEBridgeStop()
+ endif
+end
+
+proc ufJapaneseEnd()
+ if ufIMEBridgeWindowGI and ufIMETraceGB
+  ufLog('INFO', ufIMELanguageGS + ' IME detach reason: session end')
+ endif
+ ufIMEBridgeStop()
+ ufIMEBridgeFailedGB = FALSE
+ ufJapaneseActivatePendingGB = FALSE
+ if ufJapaneseProbeGB
+  ufJapaneseProbeGB = FALSE
+  ufIMELangGI = 0
+  ufJapaneseLastGS = ''
+  SetGlobalInt('UNICODEEDITTSE:JapaneseNativeCaret', FALSE)
+  SetGlobalInt('UNICODEEDITTSE:ViewRedraw', TRUE)
+  ufLog('INFO', ufIMELanguageGS + ' IME probe ended.')
+ endif
+end
+
+proc ufJapaneseProbe()
+ integer memI = 0
+ integer focusI = 0
+ integer caretI = 0
+ integer ctxI = 0
+ integer openI = -1
+ integer imeI = 0
+ integer unicodeI = 0
+ integer modeMemI = 0
+ integer modeI = -1
+ integer sentenceI = 0
+ integer openedB = 0
+ integer convertedB = 0
+ integer leftI = 0
+ integer topI = 0
+ integer rightI = 0
+ integer bottomI = 0
+ string detailS[255] = ''
+ if not ufJapaneseProbeGB
+  return()
+ endif
+ if QueryEditState() or GetForegroundWindow() <> GetWinHandle()
+  return()
+ endif
+ if (ufEditorLayout() & 0xFFFF) <> ufIMELangGI or not ufEditManaged()
+  ufJapaneseEnd()
+  return()
+ endif
+ memI = VirtualAlloc(0, 48, 0x3000, 4)
+ if not memI
+  return()
+ endif
+ PokeLong(memI, 48)
+ if GetGUIThreadInfo(ufEditorThread(), memI)
+  focusI = PeekLong(AdjPtr(memI, 12))
+  caretI = PeekLong(AdjPtr(memI, 28))
+  leftI = PeekLong(AdjPtr(memI, 32))
+  topI = PeekLong(AdjPtr(memI, 36))
+  rightI = PeekLong(AdjPtr(memI, 40))
+  bottomI = PeekLong(AdjPtr(memI, 44))
+ endif
+ VirtualFree(memI, 0, 0x8000)
+ if focusI and GetWindowThreadProcessId(focusI, 0) == ufEditorThread()
+  if (ufIMELanguageGS == 'chinese' or ufIMELanguageGS == 'hindi') and focusI <> ufIMEBridgeWindowGI and ufIMEBridgeWindowGI
+   return()
+  endif
+  ufIMEBridgeStart(focusI)
+  if ufIMELanguageGS == 'romanian'
+   return()
+  endif
+  if (ufIMELanguageGS == 'chinese' or ufIMELanguageGS == 'hindi') and GetGlobalInt('UNICODEEDITTSE:IMECaretBuffer') == GetBufferId() and GetGlobalInt('UNICODEEDITTSE:IMECaretLine') == CurrLine() and GetGlobalInt('UNICODEEDITTSE:IMECaretPos') == CurrPos()
+   ufIMEBridgeCall(7, GetGlobalInt('UNICODEEDITTSE:IMECaretX'), GetGlobalInt('UNICODEEDITTSE:IMECaretY'))
+   detailS = Format('x=', GetGlobalInt('UNICODEEDITTSE:IMECaretX'); 'y=', GetGlobalInt('UNICODEEDITTSE:IMECaretY'); 'line=', CurrLine(); 'pos=', CurrPos())
+   if ufIMETraceGB and detailS <> ufIMETraceCaretGS
+    ufIMETraceCaretGS = detailS
+    ufLog('INFO', ufIMELanguageGS + ' IME visual caret: ' + detailS)
+   endif
+  elseif ufIMELanguageGS == 'chinese' or ufIMELanguageGS == 'hindi'
+   ufIMEBridgeCall(7, -1, -1)
+   if ufIMETraceGB and ufIMETraceCaretGS <> 'invalid'
+    ufIMETraceCaretGS = 'invalid'
+    ufLog('INFO', ufIMELanguageGS + ' IME visual caret unavailable; native fallback')
+   endif
+  endif
+  unicodeI = IsWindowUnicode(focusI)
+  imeI = ImmGetDefaultIMEWnd(focusI)
+  ctxI = ImmGetContext(focusI)
+  if ctxI
+   openI = ImmGetOpenStatus(ctxI)
+   // One request per Ctrl F12, never override later manual mode changes.
+   if ufJapaneseActivatePendingGB
+    ufJapaneseActivatePendingGB = FALSE
+    if GetCurrentThreadId() == ufEditorThread()
+     openedB = ImmSetOpenStatus(ctxI, TRUE)
+     modeMemI = VirtualAlloc(0, 8, 0x3000, 4)
+     if modeMemI
+      if ImmGetConversionStatus(ctxI, modeMemI, AdjPtr(modeMemI, 4))
+       modeI = PeekLong(modeMemI)
+       sentenceI = PeekLong(AdjPtr(modeMemI, 4))
+       // NATIVE | FULLSHAPE, without KATAKANA; preserve other flags.
+       if ufIMELanguageGS == 'hindi'
+        // Hindi Phonetic: leave conversion flags under Windows control.
+        convertedB = FALSE
+       elseif ufIMELanguageGS == 'chinese'
+        // Request native Chinese input; preserve other conversion flags.
+        convertedB = ImmSetConversionStatus(ctxI, modeI | 1, sentenceI)
+       elseif ufIMELangGI == 0x0412
+        // Korean native Hangul, without Japanese full-shape/Katakana flags.
+        convertedB = ImmSetConversionStatus(ctxI, (modeI | 1) & ~10, sentenceI)
+       else
+        convertedB = ImmSetConversionStatus(ctxI, (modeI | 9) & ~2, sentenceI)
+       endif
+      endif
+      VirtualFree(modeMemI, 0, 0x8000)
+     endif
+     openI = ImmGetOpenStatus(ctxI)
+     ufLog('INFO', Format(ufIMELanguageGS + ' IME activation: setopen=', openedB; 'setconversion=', convertedB; 'prior mode=', modeI; 'open after=', openI))
+    else
+     ufLog('WARN', ufIMELanguageGS + ' IME activation skipped: SAL not on editor GUI thread.')
+    endif
+   endif
+   ImmReleaseContext(focusI, ctxI)
+  endif
+ endif
+ // Log state changes, not characters, and not every idle tick.
+ detailS = Format(ufIMELanguageGS + ' IME: focus=', focusI; 'unicode=', unicodeI; 'caret=', caretI; 'rect=', leftI, ',', topI, ',', rightI, ',', bottomI; 'ctx=', ctxI; 'open=', openI; 'ime=', imeI)
+ if detailS <> ufJapaneseLastGS
+  ufJapaneseLastGS = detailS
+  ufLog('INFO', detailS)
+ endif
+end
+
 proc ufRequestLayout(integer targetI, integer synchronousB)
  integer windowI = GetWinHandle()
  integer threadI = ufEditorThread()
@@ -100,6 +592,8 @@ proc ufApplyRestore()
 end
 
 proc ufClearKeyboardState()
+ ufCloseOskLabel()
+ ufJapaneseEnd()
  ufPreviousLayoutGI = 0
  ufSelectedLayoutGI = 0
  ufRestorePendingGB = FALSE
@@ -156,6 +650,8 @@ proc ufRestoreKeyboardIdle()
 end
 
 proc ufRestoreKeyboard()
+ ufCloseOskLabel()
+ ufJapaneseEnd()
  ufOskCheckGB = FALSE
  if ufPreviousLayoutGI and ufSelectedLayoutGI and Lower(ufIni('oskrestorepreviouslayout', 'true', ufPickerIni())) == 'true'
   if ufEditorLayout() == ufSelectedLayoutGI or ufEditorLayout() == ufPreviousLayoutGI or GetKeyboardLayout(0) == ufSelectedLayoutGI
@@ -189,6 +685,7 @@ string ufInstallIdsGS[255] = ''
 integer ufInstallBufferGI = 0
 integer ufInstallStartGI = 0
 integer ufInstallWarnedGB = FALSE
+integer ufHindiRegistrationNoticeGB = FALSE
 integer ufInstallRegisteredGB = FALSE
 integer ufInstallReadyStartGI = 0
 integer ufInstallReadyLastGI = 0
@@ -233,15 +730,20 @@ end
 // restoring on transient window recreation during a layout change.
 proc ufOskCheckIdle()
  integer nowI = GetTickCount()
+ integer oskI = 0
  if not ufOskCheckGB
   UnHook(ufOskCheckIdle)
   return()
  endif
+ ufIMEBridgePoll()
  if nowI - ufOskLastPollGI < 250
   return()
  endif
  ufOskLastPollGI = nowI
- if FindWindowA('OSKMainClass', 0)
+ ufJapaneseProbe()
+ oskI = FindWindowA('OSKMainClass', 0)
+ if oskI
+  ufUpdateOskLabel(oskI, ufEditorLayout())
   ufOskMissingGB = FALSE
   if not ufOskSeenGB
    ufOskSeenGB = TRUE
@@ -269,6 +771,7 @@ proc ufActivateKeyboard(string languageS, integer layoutI)
  integer oldI = 0
  integer resultI = 0
  integer attemptI = 0
+ ufJapaneseEnd()
  if windowsS == '' or Length(windowsS) > 220
   Warn('UNICODEEDITTSE: Cannot locate Windows directory.')
   return()
@@ -320,18 +823,35 @@ proc ufActivateKeyboard(string languageS, integer layoutI)
   endif
  endif
  // TSE is 32-bit; use native system directory on 64-bit Windows.
- resultI = ufLaunchOskCommand(windowsS + '\Sysnative\cmd.exe', windowsS + '\System32\osk.exe')
- if resultI <= 32
-  resultI = ufLaunchOskCommand(windowsS + '\System32\cmd.exe', 'osk.exe')
+ if FindWindowA('OSKMainClass', 0)
+  resultI = 33
+ else
+  resultI = ufLaunchOskCommand(windowsS + '\Sysnative\cmd.exe', windowsS + '\System32\osk.exe')
+  if resultI <= 32
+   resultI = ufLaunchOskCommand(windowsS + '\System32\cmd.exe', 'osk.exe')
+  endif
  endif
  ufLog('INFO', Format('OSK language=', languageS; 'old=', oldI; 'active=', GetKeyboardLayout(0); 'editor=', ufEditorLayout(); 'launch=', resultI))
- if languageS == 'chinese' or languageS == 'japanese' or languageS == 'korean'
+ if languageS == 'chinese' or languageS == 'japanese' or languageS == 'korean' or languageS == 'hindi'
   ufLog('INFO', 'OSK HKL matched; IME composition/readiness not verified. CtrlAlt F12 provides Unicode input dialog.')
  endif
  if resultI <= 32
   ufRestoreKeyboard()
   Warn('UNICODEEDITTSE: Cannot open Windows On-Screen Keyboard. Error ', resultI)
  else
+  if (languageS == 'japanese' or languageS == 'korean' or languageS == 'chinese' or languageS == 'hindi' or languageS == 'romanian') and Lower(ufIni(languageS + 'imeprobe', 'true', ufPickerIni())) == 'true'
+   ufIMELanguageGS = languageS
+   ufIMELangGI = layoutI & 0xFFFF
+   ufJapaneseProbeGB = TRUE
+   ufJapaneseActivatePendingGB = languageS <> 'romanian' and Lower(ufIni(languageS + 'imeactivate', 'true', ufPickerIni())) == 'true'
+   ufJapaneseLastGS = ''
+   if languageS <> 'romanian' and Lower(ufIni(languageS + 'nativecaret', 'true', ufPickerIni())) == 'true'
+    SetGlobalInt('UNICODEEDITTSE:JapaneseNativeCaret', TRUE)
+    ufRestoreNativeCursor()
+    SetGlobalInt('UNICODEEDITTSE:ViewRedraw', TRUE)
+   endif
+   ufLog('INFO', Format(ufIMELanguageGS + ' IME probe started: native caret=', GetGlobalInt('UNICODEEDITTSE:JapaneseNativeCaret')))
+  endif
   ufOskCheckStartGI = GetTickCount()
   ufOskLastPollGI = ufOskCheckStartGI
   ufOskSeenGB = FALSE
@@ -379,11 +899,22 @@ proc ufKeyboardInstallIdle()
   endif
   return()
  endif
+ if ufInstallLanguageGS == 'hindi' and not ufHindiRegistrationNoticeGB
+  if FileExists(ufInstallResultGS + '.registered')
+   ufHindiRegistrationNoticeGB = TRUE
+   ufLog('INFO', 'Hindi Phonetic registration confirmed; waiting for Basic typing servicing result.')
+   Message('UNICODEEDITTSE: Hindi registered. Basic typing pending; check servicing window.')
+  endif
+ endif
  if not FileExists(ufInstallResultGS)
   if not ufInstallWarnedGB and GetTickCount() - ufInstallStartGI > 120000
    ufInstallWarnedGB = TRUE
    ufLog('WARN', 'OSK installer still pending after two minutes.')
-   Message('UNICODEEDITTSE: Keyboard installation still pending.')
+   if ufInstallLanguageGS == 'hindi'
+    Message('UNICODEEDITTSE: Hindi setup pending. Check servicing window or Windows Language options.')
+   else
+    Message('UNICODEEDITTSE: Keyboard installation still pending.')
+   endif
   endif
   return()
  endif
@@ -395,13 +926,16 @@ proc ufKeyboardInstallIdle()
  ufLog('INFO', 'OSK installer result=' + statusS + ' ' + detailS)
  ufLog('INFO', 'OSK PowerShell diagnostics appended to daily log in macro directory.')
  EraseDiskFile(ufInstallResultGS)
+ if ufInstallLanguageGS == 'hindi' and FileExists(ufInstallResultGS + '.registered')
+  EraseDiskFile(ufInstallResultGS + '.registered')
+ endif
  if statusS <> 'ok'
   ufInstallResultGS = ''
   UnHook(ufKeyboardInstallIdle)
   Warn('UNICODEEDITTSE: Keyboard installation failed: ', detailS)
   return()
  endif
- if ufInstallLanguageGS == 'chinese' or ufInstallLanguageGS == 'japanese' or ufInstallLanguageGS == 'korean'
+ if ufInstallLanguageGS == 'chinese' or ufInstallLanguageGS == 'japanese' or ufInstallLanguageGS == 'korean' or ufInstallLanguageGS == 'hindi'
   if not Pos(' ' + ufInstallLanguageGS + ' ', ufBasicVerifiedGS)
    ufBasicVerifiedGS = ufBasicVerifiedGS + ufInstallLanguageGS + ' '
   endif
@@ -431,7 +965,7 @@ proc ufStartKeyboardInstall(string languageS, string idsS)
   return()
  endif
  // Always require explicit affirmative input, default Yes.
- if languageS == 'chinese' or languageS == 'japanese' or languageS == 'korean'
+ if languageS == 'chinese' or languageS == 'japanese' or languageS == 'korean' or languageS == 'hindi'
   if not Ask('Check/install ' + languageS + ' keyboard and Basic typing (admin)? [Y/n]', answerS, _EDIT_HISTORY_)
    return()
   endif
@@ -472,18 +1006,44 @@ proc ufStartKeyboardInstall(string languageS, string idsS)
  ufInstallBufferGI = GetBufferId()
  ufInstallStartGI = GetTickCount()
  ufInstallWarnedGB = FALSE
+ ufHindiRegistrationNoticeGB = FALSE
  ufInstallRegisteredGB = FALSE
  Hook(_IDLE_, ufKeyboardInstallIdle)
  ufLog('INFO', 'OSK confirmed installation started: ' + languageS + ' ' + tagS)
  Message('UNICODEEDITTSE: Installing ', languageS, ' keyboard...')
 end
 
+proc ufClosePalette()
+ if isMacroLoaded('unicodeedittse_math')
+  ExecMacro('unicodeedittse_math 0')
+ endif
+end
+proc ufOpenPalette(integer modeI)
+ string pathS[255] = SplitPath(CurrMacroFilename(), _DRIVE_|_PATH_) + 'unicodeedittse_math.mac'
+ if not isMacroLoaded('unicodeedittse_math')
+  LoadMacro(pathS)
+  ufOwnPaletteGB = isMacroLoaded('unicodeedittse_math')
+  if ufOwnPaletteGB
+   ufLog('INFO', 'Session owns dependency: unicodeedittse_math')
+  endif
+ endif
+ if isMacroLoaded('unicodeedittse_math')
+  ExecMacro('unicodeedittse_math ' + Str(modeI))
+  ufLog('INFO', Format('Unicode palette mode=', modeI; 'active=', GetGlobalInt('UNICODEEDITTSE:PaletteActive')))
+ else
+  Warn('UNICODEEDITTSE: Compile unicodeedittse_math.s first.')
+ endif
+end
 proc ufOpenKeyboard()
  string languageS[40] = ''
  string idsS[255] = ''
  integer layoutI = 0
  if ufInstallResultGS <> ''
-  Message('UNICODEEDITTSE: Keyboard installation pending.')
+  if ufInstallLanguageGS == 'hindi' and ufHindiRegistrationNoticeGB
+   Message('UNICODEEDITTSE: Hindi registered; Basic typing pending. Check servicing window.')
+  else
+   Message('UNICODEEDITTSE: Keyboard installation pending.')
+  endif
   return()
  endif
  if QueryEditState() or not ufEditManaged()
@@ -498,13 +1058,51 @@ proc ufOpenKeyboard()
  else
   languageS = Lower(ufIni('osklanguage', 'english', ufPickerIni()))
  endif
+ ufClosePalette()
+ if languageS == 'vietnamese' and Lower(ufIni('vietnamesenativekeyboard', 'false', ufPickerIni())) <> 'true'
+  ufRestoreKeyboard()
+  ufLog('INFO', 'Vietnamese: direct Unicode keyboard selected; native composition bypassed.')
+  ufOpenPalette(3)
+  return()
+ endif
+ if languageS == 'latin'
+  ufRestoreKeyboard()
+  ufOpenPalette(5)
+  return()
+ endif
+ if languageS == 'mathematics' or languageS == 'esperanto'
+  ufRestoreKeyboard()
+  if languageS == 'mathematics'
+   ufOpenPalette(1)
+  else
+   ufOpenPalette(2)
+  endif
+  return()
+ endif
  idsS = ufIni(languageS + 'keyboard', '', ufCharacterIni())
+ ufLog('INFO', 'OSK requested language=' + languageS + ' LANGIDs=' + idsS)
  if idsS == ''
   Warn('UNICODEEDITTSE: No keyboard for ', languageS, '. Select a natural language with Shift F12.')
   return()
  endif
- // Verify Basic typing even for profiles registered by earlier releases.
- if languageS == 'chinese' or languageS == 'japanese' or languageS == 'korean'
+ // Japanese/Korean/Chinese: an available HKL is sufficient to attempt activation.
+ // Do not require a fresh elevated Basic typing check on every session.
+ if languageS == 'japanese' or languageS == 'korean' or languageS == 'chinese' or languageS == 'hindi'
+  layoutI = ufFindKeyboard(idsS)
+  if languageS == 'hindi' and (ufEditorLayout() & 0xFFFF) == 0x0439
+   layoutI = ufEditorLayout()
+  endif
+  if layoutI
+   ufLog('INFO', Format(languageS + ' layout already available; skipping installer: HKL=', layoutI))
+   if languageS == 'hindi'
+    ufLog('INFO', 'Hindi HKL is not proof of Phonetic profile or dictionary readiness. Use Win Space to select Hindi Phonetic if needed.')
+   endif
+   ufActivateKeyboard(languageS, layoutI)
+   return()
+  endif
+ endif
+ // Preserve the existing verification path for other languages and missing layouts.
+ if languageS == 'chinese' or languageS == 'japanese' or languageS == 'korean' or languageS == 'hindi'
   if not Pos(' ' + languageS + ' ', ufBasicVerifiedGS)
    ufStartKeyboardInstall(languageS, idsS)
    return()

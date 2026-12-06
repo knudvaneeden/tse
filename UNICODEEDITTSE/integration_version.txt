@@ -1,4 +1,4 @@
-UNICODEEDITTSE 1.0.0.0.61
+UNICODEEDITTSE 1.0.0.0.77
 Unicode 2.8.3 (local save authorization and silent initialization patches)
 Uniview 1.1 (local idle redraw flag)
 Unicode data files unchanged from supplied archive.
@@ -163,3 +163,247 @@ Removed the explicit SetFont(oldNameS, oldSizeI, oldFlagsI) rollback in ufEnsure
 ## Version 1.0.0.0.61 - Startup regression correction
 
 Restore the version 59 WhenLoaded hook registration for the first session; retain version 60 ownership cleanup and Main reinitialization after cleanup. If automatic deferred dispatch fails, press CtrlAltShift F12 after the calling menu closes. Test first launch, cancellation, repeated launch and dependency purge on TSE 4.50.33. Runtime verification pending.
+
+## Version 1.0.0.0.62 - Japanese IME diagnostic experiment
+
+Based on tested 61. Japanese only: temporarily expose the native TSE caret
+while the Japanese OSK is active, and log the focused window, ANSI/Unicode
+window type, caret rectangle, IME context and IME open state. No input text
+is logged. The existing Unicode visual caret remains active for comparison.
+The original caret policy resumes on OSK close, layout change, or purge.
+This is a diagnostic experiment, not yet a committed-text IME bridge.
+No new external helper or separate input dialog is launched by this change.
+Chinese and Korean paths are unchanged.
+
+Settings: japaneseimeprobe=true; japanesenativecaret=true. Set the latter
+to false for a comparison run with the previous caret behavior.
+
+Test: restart TSE, compile *.s, open tests/files/japanese.txt, select Japanese
+via Shift F12 if necessary, press Ctrl F12, select Hiragana mode (taskbar),
+type nihon, Space, Enter. Note where composition appears and whether committed
+text enters TSE. Close OSK, then purge UNICODEEDITTSE and verify cleanup.
+Send the daily log and report whether the native caret or composition location
+changed. Do not use valuable documents for the experimental test.
+
+## Version 1.0.0.0.63 - Japanese activation and direct startup
+
+Main opens the browser synchronously instead of queuing the startup shortcut. The existing font guard is retained; custom menu font changes after return may still need recovery. Japanese skips the elevated installer when a matching HKL is already available; a missing HKL still follows the prior installation path. With japaneseimeactivate=true, the diagnostic probe requests IME open and native full-shape Hiragana once when TSE has focus and SAL runs on the editor GUI thread. Conversion status is best effort. No composition result interception or ANSI-to-Unicode IME bridge is implemented. Do not hide the Windows composition window: doing so could lose input. CtrlAlt F12 remains the separate Unicode input fallback. Other languages unchanged.
+
+Test: compile all four .s files, restart TSE, execute from the normal menu, confirm automatic browser opening and correct font, open japanese.txt, press Ctrl F12, check for unnecessary install dialog and A/IME mode, type nihon and convert with Space/Enter. Check activation log and whether text reaches TSE. Close OSK, verify prior layout, save/close files and purge macro; verify dependencies are gone. Windows compilation and runtime not verified here.
+
+## Version 1.0.0.0.64 - Japanese IME result bridge (experimental)
+
+Japanese only: retain version 63 startup, keyboard detection and activation.
+Load the supplied 32-bit unicodeedittse_japaneseime.dll from the macro directory
+only during a Japanese OSK session in a managed UTF buffer. It subclasses the
+focused TSE window on its owning GUI thread and reads committed GCS_RESULTSTR
+using ImmGetCompositionStringW. The result is delivered to the same staged
+UTF-16 decoder used by Unicode clipboard paste, without accessing or changing
+the Windows clipboard. Successfully captured results are not passed to the
+ANSI default handler. Capture failure passes through the original handler.
+Composition position is requested near the native caret via
+ImmSetCompositionWindow. Windows/TSF can ignore the request; this release does
+not implement full inline preedit rendering or suppress the default candidate UI.
+A separate box may still appear. The bridge disarms on non-typing commands,
+focus/buffer changes, OSK close, layout changes and session cleanup. Pending
+text at a context change is discarded and logged instead of inserting into the
+wrong file. If detach fails, the DLL is retained until editor exit rather than
+unloading a live callback. No typed text is written to the log. The DLL is
+32-bit x86 and built without a CRT; source and build instructions included.
+
+INI: japaneseimebridge=true (default). Set false to use the previous behavior.
+Keep japaneseimeprobe=true and japanesenativecaret=true for this experiment.
+The bridge inserts committed text as a paste (insert semantics, even in overwrite
+mode). Chinese and Korean activation code is unchanged. Normal clipboard import
+still uses the same decoder and clipboard acquisition path; regression test it.
+
+Install: close TSE, extract the complete ZIP into the macro directory including
+the DLL, compile the four .s files with sc32 *.s, restart TSE. No extra editor,
+installer or PowerShell is needed for the native bridge. Test only a disposable
+Japanese file. Activate using Ctrl F12, type nihon, Space, Enter. Expect Japanese
+text, not question marks. Check the log for bridge attached, caret placements,
+capture failures, UTF16 units and insert result. Repeat with multiple commits,
+Ctrl Z/Ctrl Y, Notepad clipboard paste, saving and reloading. Close OSK, save and
+close managed files, purge UNICODEEDITTSE, and check dependency cleanup. Test
+switching to an ordinary file and cancelling composition. If TSE behaves
+unexpectedly, restart it and set japaneseimebridge=false or restore version 63.
+Native DLL cross-compiled and PE import/export inspection passed; SAL compiler
+and Windows runtime not available here. No claim of successful IME capture or
+elimination of the separate composition box until tested on Windows.
+
+## Version 1.0.0.0.65 - Korean IME experiment
+
+Shared unicodeedittse_ime.dll supports Japanese (0411) and Korean (0412). Korean uses native Hangul mode rather than Japanese full-shape mode. Existing HKL skips repeated installation. Chinese unchanged. Close TSE, extract the package, compile sc32 *.s, open tests/files/korean.txt, press Ctrl F12, select Hangul and type gksrmf (expected Hangul text: U+D55C U+AE00). Verify commit, save/reopen, Undo/Redo, and repeat Japanese tests. Check logs for korean IME bridge attached and committed. Korean IME may commit differently; runtime testing required.
+
+The version 64 filename in the historical notes is obsolete for version 65; use unicodeedittse_ime.dll.
+
+## Version 1.0.0.0.66 - Chinese IME experiment
+
+Shared existing DLL filename retained. Chinese (Microsoft Pinyin, zh-CN) now uses the same committed UTF-16 bridge, native caret positioning and installed-layout detection as Japanese and Korean. Chinese requests native conversion mode without Japanese full-shape flags. Close TSE, extract the full package, compile sc32 *.s, open tests/files/chinese.txt, press Ctrl F12, select Chinese mode, type nihao and commit the candidate (U+4F60 U+597D). Check chinese IME bridge attached/committed logs, save/reload, Undo/Redo, and repeat Japanese/Korean regression tests. Chinese settings default true. Chinese runtime and SAL compilation not verified here.
+
+## Version 1.0.0.0.67 - generic IME bridge filename
+
+The shared Japanese/Korean/Chinese bridge is now unicodeedittse_ime.dll, with source unicodeedittse_ime.c and instructions unicodeedittse_ime_build.md. Historical filenames above apply only to earlier releases. Per-language INI options and BridgeControl export are unchanged. The native executable code is unchanged; only the embedded PE export module name was updated. Close TSE, extract into a clean directory, compile sc32 *.s, and retest all three languages. Physical-keyboard interruption remains unresolved; use the on-screen keyboard for the comparison test.
+
+## Version 1.0.0.0.68 - Chinese repeated IME commits
+
+Chinese short commits use direct token insertion without temporary buffers. Failed commits are not acknowledged; retries are throttled and blocked on location changes. Explicit context changes may still discard pending input; the log reports this. Temporary focus changes and common composition keys no longer intentionally detach the Chinese bridge. The DLL caches the rendered caret position for new Chinese compositions. Test repeated nihao candidate commits, physical/OSK switching, Backspace, Undo/Redo, save/reload and Japanese/Korean regression. Runtime and SAL compilation not verified here.
+
+## Version 1.0.0.0.69 - IME diagnostics
+
+Based on version 68. No native DLL changes; the supplied DLL and import library
+are byte-for-byte identical to version 68. `imetrace=true` (default) together
+with `log=true` enables state-transition, capture-count, insertion attempt,
+acknowledgement, detachment-context and rendered-caret diagnostics. No new
+logging of document text or committed characters. Set `imetrace=false` to
+suppress the added detailed trace; existing diagnostics remain.
+
+Insertion stages: 0 = macro did not set a stage; 10 = command entered but
+validation not yet passed; 11 = validation passed / normal paste path.
+Short Chinese path: 21 = browse mode; 22 = invalid position; 23 = empty or
+line too long; 24 = InsertText attempted; 25 = multiline fallback;
+26 = truncated surrogate; 27 = invalid low surrogate; 28 = isolated low
+surrogate; 29 = unsupported control; 30 = token length fallback;
+31 = missing terminator. A fallback stage remains visible if the normal
+paste routine is then called. The insertion result is logged separately.
+
+Test at least ten successive Pinyin commits and alternate physical and
+on-screen keyboards. Check caret position, save/reopen, Undo/Redo, and
+Japanese/Korean regression. Send the daily log if a commit fails.
+SAL compilation and Windows runtime validation remain outstanding.
+
+## Version 1.0.0.0.70 - IME virtual end-of-line insertion
+
+Based on version 69. CurrChar() distinguishes _AT_EOL_ and _BEYOND_EOL_.
+Short IME commits at virtual EOL are inserted from the stored EOL with the
+missing ASCII spaces and encoded Unicode tokens in one InsertText call.
+Japanese and Korean use this short path only at virtual EOL; ordinary
+commits retain their previous path. Larger IME results use the staged
+paste path with the space prefix added before the staged first line text.
+A virtual multiline result with an empty first line is refused rather than
+risk losing whitespace. Normal Windows clipboard paste is unchanged.
+CR/LF handling and global whitespace settings are unchanged.
+Trace records CurrChar and EOL gap; stage 32 is staged padding failure.
+Deterministic stages 22, 23 and 32 block automatic Chinese retries.
+The native DLL, import library and C source are unchanged.
+
+Test on disposable Chinese text: use only the OSK, type nihao and click
+candidate 1; click Space once, then type nihao and click candidate 1.
+Repeat with two and five spaces, no spaces, and in the middle of a line.
+Verify cursor, save/reopen, Undo/Redo, Japanese and Korean virtual EOL.
+SAL compilation and Windows runtime verification remain necessary.
+
+## Version 1.0.0.0.71 - Hindi Phonetic experiment
+
+Based on working version 70. Adds Hindi (hi-IN, LANGID 0439),
+Devanagari detection and F12 character lists, and the Microsoft Hindi
+Phonetic input profile to the installer. Hindi is LTR. The shared x86
+IME bridge is extended to Hindi and reuses the Chinese short commit,
+retry and visual caret path, including virtual EOL spaces. No separate DLL.
+Hindi leaves conversion flags under Windows control. If a traditional
+Hindi layout is already installed, select Hindi Phonetic using Win+Space
+before Ctrl F12; HKL alone cannot distinguish all profiles. If missing,
+add Hindi Phonetic in Windows language options. Basic typing may need
+a dictionary download. Test in Notepad first.
+Experimental Uniscribe LTR shaping for Devanagari rows uses the existing
+full-line analysis with RTL flag disabled. Selection, tabs and virtual
+EOL may still use the ordinary renderer; editing remains codepoint-based,
+not grapheme-cluster-aware. Complex shaping and IME compatibility need
+Windows verification.
+
+Test tests/files/hindi.txt, hindi_shaping.txt and the Hindi-named file.
+Use Shift F12 to choose Hindi if auto detection is inconclusive, Ctrl F12
+to start OSK, type namaste and select the intended Hindi candidate.
+Repeat with spaces at EOL; test bharat, hindi, pani, save/reopen, Ctrl V,
+Undo/Redo, cursor and combining marks. Retest Japanese, Korean, Chinese,
+Arabic and Hebrew. Keep log=true and imetrace=true. Disable hindiimebridge
+if necessary; version 70 is the fallback. Native DLL rebuilt, SAL and
+Windows runtime tests pending.
+Microsoft references:
+https://learn.microsoft.com/en-us/globalization/input/hindi-ime
+https://learn.microsoft.com/en-us/windows-hardware/manufacture/desktop/windows-language-pack-default-values
+
+## Version 1.0.0.0.72 - Hindi installation diagnostics
+
+Version 71 log confirms the Hindi Phonetic TIP was registered, but no final
+Basic typing result was received. Registration is not dictionary readiness.
+For Hindi only, the installer publishes a separate registration marker,
+uses a visible elevated PowerShell servicing console with explicit query,
+install and final state messages, and logs child PID and a 30-second heartbeat.
+The parent holds a per-user/session mutex against concurrent version 72 Hindi
+helpers; an older installer (including version 71) does not honor this lock.
+Do not restart setup while an earlier servicing operation is active. The
+editor remains asynchronous and does not kill a slow Windows servicing task.
+The final status still requires successful capability verification. HKL alone
+cannot distinguish Hindi Traditional from Hindi Phonetic. Select Hindi
+Phonetic explicitly with Win+Space if necessary. No change to other languages,
+DLL, C source, IME insertion or experimental shaping in this release.
+
+Windows Settings > Time & language > Language & region > Hindi > Language
+options: verify Hindi Phonetic is installed and Basic typing is Installed.
+Microsoft says the Phonetic dictionary downloads through Windows Update.
+Check from an elevated CMD/TCC session if needed:
+DISM /Online /Get-CapabilityInfo /CapabilityName:Language.Basic~~~hi-IN~0.0.1.0
+If Not Present and no servicing operation is active:
+DISM /Online /Add-Capability /CapabilityName:Language.Basic~~~hi-IN~0.0.1.0
+First test namaste in Notepad, selecting the Hindi candidate. Then open the
+existing Hindi sample in TSE, select Hindi Phonetic and press Ctrl F12.
+Inspect the daily log for registration, child PID, heartbeat, final result,
+IME bridge attachment and committed UTF-16 units. Rendering width and cluster
+navigation are separate issues still requiring testing. Version 70 is the
+stable pre-Hindi fallback. SAL and Windows PowerShell runtime not verified.
+Official reference:
+https://support.microsoft.com/en-us/windows/hardware/input-devices/set-up-and-use-indic-phonetic-keyboards
+
+
+## Version 1.0.0.0.73 - European language expansion
+
+Adds Polish, Czech, Slovak, Serbian (Cyrillic and Latin), Croatian,
+Lithuanian, Latvian, Estonian, Belarusian, Albanian, Bulgarian and Turkish.
+The existing Shift F12 List/eList selector reads one language per numbered
+INI key (language1 through language256, contiguous). No combined SAL string
+is required. Old custom INIs using languages= remain readable; merge custom
+entries into the new numbered list when upgrading. Default list is alphabetical.
+Each new entry has F12 character chunks, Windows language tag and keyboard
+LANGID; the installer uses Microsoft's documented default input profiles.
+The existing Ctrl F12 confirmation and activation path remains unchanged.
+Automatic language detection is heuristic: shared Latin or Cyrillic letters
+can be ambiguous. Select the language manually if needed, especially for
+Serbian Latin/Croatian and short Bulgarian/Belarusian samples.
+New UTF-8 CRLF samples in tests/files cover both Serbian scripts, upper/lower
+case alphabets and long lines. Hindi code and DLL remain unchanged; Hindi
+servicing troubleshooting is frozen. No additional elevated capability
+installation is introduced for the new European languages.
+Compile sc32 *.s; Windows SAL and keyboard input testing are pending.
+Test Shift F12, F12, Ctrl F12, both keyboard types, save/reopen and Undo/Redo.
+Check native ANSI keyboard conversion for characters outside CP1252.
+Reference: https://learn.microsoft.com/en-us/windows-hardware/manufacture/desktop/default-input-locales-for-windows-language-packs
+
+
+## Version 1.0.0.0.74 - IME DLL import correction
+
+Version 71 through 73 shipped a DLL with 13 decorated Win32 import names.
+Normalize these PE import names to the undecorated exports used in version 70.
+Native executable code, BridgeControl ABI and Hindi eligibility are unchanged.
+SAL now logs LoadLibraryExA, GetProcAddress and attachment separately.
+Close all TSE instances before replacing the DLL; compile sc32 *.s and restart.
+Test Hindi namaste, candidate selection, repeated commits and EOL spaces;
+retest Japanese, Korean and Chinese. Hindi may require TSF beyond IMM;
+candidate positioning and complex shaping remain unverified. No installer changes.
+PE inspection and ZIP integrity checked; Windows runtime and SAL compile pending.
+
+1.0.0.0.75: Accept manual font sizes; separate Hindi shaping font; original filename language priority; actual HKL OSK label; separate experimental Romanian Unicode bridge. Original IME binary unchanged. Full language inventory in readme. Windows SAL compile/runtime pending.
+
+1.0.0.0.76: Fix SAL type mismatch in original filename language detection by parenthesizing concatenated comparison operands. Compilation and runtime validation pending.
+
+1.0.0.0.77: Split language detection into an independent SAL macro to reduce the main compiled size; compile all five sources. Both DLLs unchanged. Runtime and SAL compilation pending.
+
+1.0.0.0.78: Romanian thread-local pre-translation bridge; onscreenkeyboardload=true default; reuse existing OSK. Windows runtime pending.
+
+1.0.0.0.79: Thai, Vietnamese, Esperanto, math palette; x86 C DLL built; SAL/Windows runtime pending.
+
+1.0.0.0.80: new-profile font sizing, monitor work area, palette cleanup, Vietnamese direct input; SAL/Windows runtime pending.
+
+1.0.0.0.81: five Latin-script profiles, font baseline alignment, palette lifecycle correction; SAL/Windows runtime pending.
+
+1.0.0.0.82: dedicated Latin palette mode 5, simplified Latin picker and examples.
