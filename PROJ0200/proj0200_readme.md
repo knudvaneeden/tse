@@ -1,8 +1,8 @@
-# PROJ0200 - 1.0.0.0.562
+# PROJ0200 - 1.0.0.0.566
 
-Updated: 2026-12-07 03:27:09
+Updated: 2026-12-07 04:10:23
 
-Version 1.0.0.0.562 removes PROJ0200-specific UniExplorer checks and keeps UnicodeEditTSE independent.
+Version 1.0.0.0.566 removes the 45 explicitly listed legacy Hello World files.
 
 Version 1.0.0.0.547 fixes GREPZIP prompts when editor history slots are exhausted.
 
@@ -1048,6 +1048,14 @@ Choose **Change projects > U: UnicodeEditTSE: Edit Unicode files...** to launch 
 UnicodeEditTSE uses its own Unicode filename browser and file I/O. UniExplorer, the separate Microsoft File Explorer integration, is not included, required, loaded or configured by PROJ0200. No AutoLoad or SingleInstance settings are changed. Version 562 removes the PROJ0200-specific UniExplorer startup guard and dependency retention. Existing independently installed UniExplorer may still report its own load-order warning; removing package integration does not modify that external macro. The startup-notice helper remains to reduce the main compiled macro size.
 
 ## HISTORY
+
+- Version 1.0.0.0.566: Removed the 45 legacy Hello World files listed by the user and obsolete catalog references. Retained all other examples unchanged. Replace the PROJ0200HELLOWORLD directory when upgrading; merging leaves deleted files behind.
+
+- Version 1.0.0.0.565: Corrected the confirmed directory-loader path bug: SAL ExpandPath appends \*.* for a directory, so the loader now extracts only _DRIVE_|_PATH_ before adding its search mask. Previously it searched a malformed path ending in \*.*\*.* and found zero files. Retains the 564 enumeration separation, result counts and empty Hello World cleanup. Windows SAL compilation/runtime testing pending.
+
+- Version 1.0.0.0.564: Directory non-binary loading now snapshots filenames using FFAttribute and closes the search before switching buffers, checking exclusions or opening files. Uses the documented all-attributes enumeration, accepts quoted paths and forward slashes, and reports found/loaded/excluded/failed counts plus the directory. Retains the 563 cleanup of 224 empty Hello World placeholders. Windows SAL compilation and runtime validation pending.
+
+- Version 1.0.0.0.563: Removed 224 zero-byte or whitespace-only files from PROJ0200HELLOWORLD and removed catalog rows targeting them. Retained all 131 nonempty files byte-for-byte. When upgrading an existing extraction, replace the PROJ0200HELLOWORLD directory rather than merging, otherwise obsolete files remain.
 
 - Version 1.0.0.0.562: Removed the PROJ0200-specific UniExplorer startup guard and dependency-retention branch. Discarded the unpublished UniExplorer integration; no UniExplorer source, build commands or save bridge is shipped. UnicodeEditTSE 88 uses its own browser/file I/O. Retained the 561 separately compiled notices and compatible preloaded Unicode support. No AutoLoad or SingleInstance changes. Windows compilation/runtime validation pending.
 
