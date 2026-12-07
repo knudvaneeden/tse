@@ -1,4 +1,4 @@
-/* UNICODEEDITTSE 1.0.0.0.82 - native x86 Unicode palette, no CRT. */
+/* UNICODEEDITTSE 1.0.0.0.84 - native x86 Unicode palette, no CRT. */
 #define API __declspec(dllimport)
 #define WINAPI __stdcall
 typedef void *H; typedef unsigned int U; typedef unsigned long D; typedef long L; typedef unsigned short W;
@@ -188,7 +188,18 @@ static const U latin[] = {
  0x34,0x35,0x36,0x37,0x38,0x39,0x2E,0x2C,0x3F,0x21,0x2D,0x7E,
  0x2F,0x3B,0x3A,
 };
+static const U urdu[] = {
+ 0x627,0x622,0x628,0x67E,0x62A,0x679,0x62B,0x62C,0x686,0x62D,0x62E,0x62F,
+ 0x688,0x630,0x631,0x691,0x632,0x698,0x633,0x634,0x635,0x636,0x637,0x638,
+ 0x639,0x63A,0x641,0x642,0x6A9,0x6AF,0x644,0x645,0x646,0x6BA,0x648,0x624,
+ 0x6C1,0x6BE,0x621,0x6CC,0x626,0x6D2,0x6D3,0x6C2,0x629,0x64B,0x64C,0x64D,
+ 0x64E,0x64F,0x650,0x651,0x652,0x653,0x654,0x655,0x670,0x60C,0x61B,0x61F,
+ 0x6D4,0x6F0,0x6F1,0x6F2,0x6F3,0x6F4,0x6F5,0x6F6,0x6F7,0x6F8,0x6F9,0x30,
+ 0x31,0x32,0x33,0x34,0x35,0x36,0x37,0x38,0x39,0x2E,0x2C,0x3F,
+ 0x21,0x2D,0x2F,0x200C,0x200D,
+};
 static const U *symbols(U *n){
+ if(mode==6){*n=N(urdu);return urdu;}
  if(mode==5){*n=N(latin);return latin;}
  if(mode==2){*n=N(esperanto);return esperanto;}
  if(mode==3){*n=N(vietnamese);return vietnamese;}
@@ -219,10 +230,10 @@ static L WINAPI wnd(H w,U msg,U wp,L lp){
  case 0xf:{PAINT ps;H dc=BeginPaint(w,&ps),old=0;
   GetClientRect(w,&r);FillRect(dc,&r,GetSysColorBrush(5));SetBkMode(dc,1);SetTextColor(dc,0);
   if(font)old=SelectObject(dc,font);
-  label(dc,mode==1?L"Mathematics":mode==2?L"Esperanto":mode==3?L"Vietnamese":mode==5?L"Latin":L"Thai",-1,0,0,COLS*CW,TOP);
+  label(dc,mode==1?L"Mathematics":mode==2?L"Esperanto":mode==3?L"Vietnamese":mode==5?L"Latin":mode==6?L"Urdu":L"Thai",-1,0,0,COLS*CW,TOP);
   for(i=0;i<PAGE;i++){idx=page*PAGE+i;if(idx>=n)break;x=(int)(i%COLS)*CW;y=TOP+(int)(i/COLS)*CH;
    r.left=x;r.top=y;r.right=x+CW;r.bottom=y+CH;FrameRect(dc,&r,GetSysColorBrush(16));
-   {int len=encode(a[idx],s);label(dc,s,len,x,y,CW,CH);}
+   {int len=encode(a[idx],s);if(mode==6 && (a[idx]==0x200c || a[idx]==0x200d))label(dc,a[idx]==0x200c?L"ZWNJ":L"ZWJ",-1,x,y,CW,CH);else label(dc,s,len,x,y,CW,CH);}
   }
   y=TOP+ROWS*CH;label(dc,L"Previous",-1,0,y,COLS*CW/3,CH);label(dc,L"Next",-1,COLS*CW/3,y,COLS*CW/3,CH);label(dc,L"Space",-1,2*COLS*CW/3,y,COLS*CW/3,CH);
   if(old)SelectObject(dc,old);EndPaint(w,&ps);return 0;}
@@ -244,7 +255,7 @@ L WINAPI PaletteControl(H h,U msg,U wp,L lp){
  if(op==5)return window!=0;
  if(op==3){if(!pending || wp<3 || !lp)return 0;return encode(pending,(W*)lp);}
  if(op==4){pending=0;return 1;}
- if(op!=1 || !h || wp<1 || wp>5 || GetWindowThreadProcessId(h,0)!=GetCurrentThreadId())return 0;
+ if(op!=1 || !h || wp<1 || wp>6 || GetWindowThreadProcessId(h,0)!=GetCurrentThreadId())return 0;
  if(window && owner==h && mode==wp){ShowWindow(window,4);return 1;}
  if(!stop())return 0;
  owner=h;mode=wp;page=0;instance=GetModuleHandleW(0);
@@ -265,6 +276,6 @@ L WINAPI PaletteControl(H h,U msg,U wp,L lp){
  if(x>work.right-wid)x=work.right-wid;if(x<work.left)x=work.left;
  if(y>work.bottom-hei)y=work.bottom-hei;if(y<work.top)y=work.top;
  font=CreateFontW(-(CH<32?CH-6:22),0,0,0,400,0,0,0,1,0,0,0,0,mode==1?L"Cambria Math":mode==4?L"Leelawadee UI":L"Segoe UI");
- window=CreateWindowExW(0x08000080,classname,mode==1?L"TSE Mathematics Keyboard":mode==2?L"TSE Esperanto Keyboard":mode==3?L"TSE Vietnamese Keyboard":mode==5?L"TSE Latin Keyboard":L"TSE Thai Keyboard",0x00c80000,x,y,wid,hei,h,0,instance,0);
+ window=CreateWindowExW(0x08000080,classname,mode==1?L"TSE Mathematics Keyboard":mode==2?L"TSE Esperanto Keyboard":mode==3?L"TSE Vietnamese Keyboard":mode==5?L"TSE Latin Keyboard":mode==6?L"TSE Urdu Keyboard":L"TSE Thai Keyboard",0x00c80000,x,y,wid,hei,h,0,instance,0);
  if(!window){stop();return 0;}ShowWindow(window,4);return 1;
 }

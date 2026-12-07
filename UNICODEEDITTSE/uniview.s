@@ -1700,6 +1700,8 @@ integer proc ue_rtl_analyse(integer rawI)
   integer hindiB = not rtlB and ue_hindi_line()
   string profileS[40] = GetBufferStr('UNICODEEDITTSE:PaletteLanguage')
   integer newScriptB = not rtlB and not hindiB and (profileS == 'thai' or profileS == 'vietnamese' or profileS == 'mathematics')
+  integer urduB = rtlB and profileS == 'urdu'
+  integer widthFontI = 0
   integer savedI = 0
   integer fontI = 0
   integer heightI = 0
@@ -1768,12 +1770,18 @@ integer proc ue_rtl_analyse(integer rawI)
       endif
     endif
   endif
-  if newScriptB
+  if newScriptB or urduB
     faceS = 'Segoe UI'
     if profileS == 'thai'
       faceS = 'Leelawadee UI'
     elseif profileS == 'mathematics'
       faceS = 'Cambria Math'
+    elseif urduB
+      faceS = GetGlobalStr('UNICODEEDITTSE:UrduFont')
+      if faceS == ''
+        faceS = 'Tahoma'
+      endif
+      widthFontI = GetGlobalInt('UNICODEEDITTSE:UrduFontWidth')
     endif
     // Use the measured TSE cell height, as in the tested Hindi branch.
     // Negative GDI height is glyph height; align to the original baseline
@@ -1783,18 +1791,39 @@ integer proc ue_rtl_analyse(integer rawI)
       if GetTextMetricsA(device_context_handle, metricsI)
         ascentI = PeekLong(AdjPtr(metricsI, 4))
         heightI = Max(1, font_height - PeekLong(AdjPtr(metricsI, 12)))
+        if urduB
+          scaleI = GetGlobalInt('UNICODEEDITTSE:UrduFontScale')
+          if scaleI < 50 or scaleI > 200
+            scaleI = 100
+          endif
+          heightI = Max(1, heightI * scaleI / 100)
+        endif
         savedI = SaveDC(device_context_handle)
         if savedI
-          fontI = CreateFontA(0 - heightI, 0, 0, 0, 400, 0, 0, 0, DEFAULT_CHARSET, 0, 0, 0, 0, faceS)
+          // Urdu uses the same negative GDI glyph-height request as the
+          // other compact fonts; only the Urdu branch has its own scale.
+          fontI = CreateFontA(0 - heightI, widthFontI, 0, 0, 400, 0, 0, 0, DEFAULT_CHARSET, 0, 0, 0, 0, faceS)
           if fontI
             SelectObject(device_context_handle, fontI)
             if GetTextMetricsA(device_context_handle, metricsI)
               heightActualI = PeekLong(metricsI)
               offsetI = ascentI - PeekLong(AdjPtr(metricsI, 4))
+              if urduB
+                // Center tall cells; clamp baseline when the font fits.
+                if heightActualI <= font_height
+                  offsetI = Max(0, Min(font_height - heightActualI, offsetI))
+                else
+                  offsetI = (font_height - heightActualI) / 2
+                endif
+              endif
               PokeLong(AdjPtr(memI, 24), offsetI)
               PokeLong(AdjPtr(memI, 16), savedI)
               PokeLong(AdjPtr(memI, 20), fontI)
+              if urduB
+                SetGlobalStr('UNICODEEDITTSE:NewFontMetrics', Format(profileS; faceS; 'cell=', font_height; 'requested=', heightI; 'actual=', heightActualI; 'ascent=', PeekLong(AdjPtr(metricsI, 4)); 'descent=', PeekLong(AdjPtr(metricsI, 8)); 'leading=', PeekLong(AdjPtr(metricsI, 12)); 'yoffset=', offsetI))
+              else
               SetGlobalStr('UNICODEEDITTSE:NewFontMetrics', Format(profileS; faceS; 'cell=', font_height; 'requested=', heightI; 'actual=', heightActualI; 'yoffset=', offsetI))
+              endif
             else
               RestoreDC(device_context_handle, savedI)
               DeleteObject(fontI)

@@ -1,4 +1,4 @@
-# UNICODEEDITTSE 1.0.0.0.79 - explicit current-user input profile installer
+# UNICODEEDITTSE 1.0.0.0.83 - explicit current-user input profile installer
 param([Parameter(Mandatory=$true)][string]$Tag,
       [Parameter(Mandatory=$true)][string]$Result)
 $ErrorActionPreference = 'Stop'
@@ -53,9 +53,10 @@ $profiles = @{
     'tr-TR'='041F:0000041F'
     'th-TH'='041E:0000041E'
     'vi-VN'='042A:0000042A'
+    'ur-PK'='0420:00000420'
 }
 try {
-    Write-Log INFO ('Installer 1.0.0.0.73 tag=' + $Tag)
+    Write-Log INFO ('Installer 1.0.0.0.83 tag=' + $Tag)
     Import-Module International -ErrorAction Stop
     if (-not $profiles.ContainsKey($Tag)) { throw 'Unsupported language tag' }
     # Serialize Hindi setup across version 72 helpers for this user/session.

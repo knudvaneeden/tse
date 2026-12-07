@@ -1,4 +1,4 @@
-// UNICODEEDITTSE - Version 1.0.0.0.82
+// UNICODEEDITTSE - Version 1.0.0.0.88
 // Stage 3: native UTF-16 browsing, loading and guarded save-back.
 // Inspired by Carlo Hogeveen's Unibrowse, Uniview and UniExplorer.
 #include ["unicodeedittse_winapi.inc"]
@@ -20,6 +20,9 @@ integer ufOriginalFontFlagsGI = 0
 string ufActiveFontGS[255] = ''
 integer ufActiveFontSizeGI = 0
 integer ufActiveFontFlagsGI = 0
+integer ufUrduSizeGI = 10
+integer ufUrduSizeActiveGB = FALSE
+integer ufBeforeUrduSizeGI = 0
 integer ufFontGuardBusyGB = FALSE
 integer ufDeferredStartGB = FALSE
 integer ufDeferredQueuedGB = FALSE
@@ -263,12 +266,19 @@ integer proc ufTryEditorFont(string requestedS, integer sizeI, integer flagsI)
  return(FALSE)
 end
 
+integer proc ufUrduSizeWanted()
+ return(not GetGlobalInt('UNICODEEDITTSE:BrowserActive') and GetBufferStr('UNICODEEDITTSE:PaletteLanguage') == 'urdu' and GetBufferStr('UNICODEEDITTSE:Identity') <> '')
+end
+
 integer proc ufEnsureEditorFont()
  string oldNameS[255] = ''
  integer oldSizeI = 0
  integer oldFlagsI = 0
  integer sizeI = 0
  integer flagsI = 0
+ integer urduB = ufUrduSizeWanted()
+ integer transitionB = FALSE
+ integer previousI = 0
  if Query(SpecialEffects) & (_USE_3D_CHARS_ | _USE_3D_BUTTONS_)
   ufDisable3D()
   ufLog('INFO', Format('3D effects corrected: active=', Query(SpecialEffects)))
@@ -288,7 +298,25 @@ integer proc ufEnsureEditorFont()
   endif
   flagsI = oldFlagsI & _FONT_BOLD_
  endif
+ if not GetGlobalInt('UNICODEEDITTSE:BrowserActive') and urduB <> ufUrduSizeActiveGB
+  transitionB = TRUE
+  previousI = sizeI
+  if urduB
+   sizeI = ufUrduSizeGI
+  elseif ufBeforeUrduSizeGI >= 6 and ufBeforeUrduSizeGI <= 72
+   sizeI = ufBeforeUrduSizeGI
+  endif
+ endif
  if ufTryEditorFont('Consolas', sizeI, flagsI)
+  if transitionB
+   ufUrduSizeActiveGB = urduB
+   if urduB
+    ufBeforeUrduSizeGI = previousI
+   else
+    ufBeforeUrduSizeGI = 0
+   endif
+   ufLog('INFO', Format('Urdu editor font transition: active=', urduB; 'previous=', previousI; 'size=', sizeI))
+  endif
   if ufActiveFontGS <> '' and ufActiveFontSizeGI <> sizeI
    ufLog('INFO', Format('Accepted editor font size=', sizeI; 'previous=', ufActiveFontSizeGI))
    ufActiveFontSizeGI = sizeI
@@ -337,7 +365,7 @@ proc ufTraceIdle()
    endif
   endif
   dependenciesB = isMacroLoaded('unicode') and (GetGlobalInt('UNICODEEDITTSE:ViewDisabled') or isMacroLoaded('uniview'))
-  needB = not dependenciesB or not ufFontMatches(ufActiveFontGS, ufActiveFontSizeGI, ufActiveFontFlagsGI) or (Query(SpecialEffects) & (_USE_3D_CHARS_ | _USE_3D_BUTTONS_)) <> 0
+  needB = not dependenciesB or not ufFontMatches(ufActiveFontGS, ufActiveFontSizeGI, ufActiveFontFlagsGI) or (Query(SpecialEffects) & (_USE_3D_CHARS_ | _USE_3D_BUTTONS_)) <> 0 or ufUrduSizeWanted() <> ufUrduSizeActiveGB
   if needB
    SetGlobalInt('UNICODEEDITTSE:FontBlocked', TRUE)
   else
@@ -525,6 +553,10 @@ proc ufRun(integer resumeB)
  SetGlobalStr('UNICODEEDITTSE:HindiFont', ufIni('hindifont', 'Nirmala UI', iniS))
  SetGlobalInt('UNICODEEDITTSE:HindiFontWidth', Max(0, Min(100, Val(ufIni('hindifontwidth', '0', iniS)))))
  SetGlobalInt('UNICODEEDITTSE:HindiFontScale', Max(50, Min(200, Val(ufIni('hindifontscale', '100', iniS)))))
+ ufUrduSizeGI = Max(6, Min(72, Val(ufIni('urdufontsize', '10', iniS))))
+ SetGlobalStr('UNICODEEDITTSE:UrduFont', ufIni('urdufont', 'Tahoma', iniS))
+ SetGlobalInt('UNICODEEDITTSE:UrduFontWidth', Max(0, Min(100, Val(ufIni('urdufontwidth', '0', iniS)))))
+ SetGlobalInt('UNICODEEDITTSE:UrduFontScale', Max(50, Min(200, Val(ufIni('urdufontscale', '100', iniS)))))
  SetGlobalInt('UNICODEEDITTSE:VisualCaret', Lower(ufIni('visualcaret', 'true', iniS)) == 'true' and ufCodepointEditGB)
  SetGlobalInt('UNICODEEDITTSE:HideNativeCursor', Lower(ufIni('hidenativecursor', 'true', iniS)) == 'true')
  SetGlobalInt('UNICODEEDITTSE:BlinkCaret', Lower(ufIni('blinkcaret', 'true', iniS)) == 'true')
@@ -890,7 +922,7 @@ integer proc ufKnownLanguage(string languageS)
  endwhile
  return(FALSE)
 end
-// Run the separately compiled detector only when the filename is inconclusive.
+// Run the separately compiled filename and content detector.
 string proc ufDetectLanguage()
  string pathS[255] = SplitPath(CurrMacroFilename(), _DRIVE_|_PATH_) + 'unicodeedittse_language.mac'
  string resultS[40] = ''
@@ -906,11 +938,13 @@ string proc ufDetectLanguage()
   ufLog('WARN', 'Cannot load language detector.')
   return('')
  endif
+ SetGlobalInt('UNICODEEDITTSE:DetectorAssoc', ufAssocHeadGI)
  SetGlobalStr('UNICODEEDITTSE:DetectorIni', ufCharacterIni())
  SetGlobalInt('UNICODEEDITTSE:DetectorLog', ufLogGB)
  SetGlobalStr('UNICODEEDITTSE:DetectorResult', '')
  ExecMacro('unicodeedittse_language')
  resultS = GetGlobalStr('UNICODEEDITTSE:DetectorResult')
+ SetGlobalInt('UNICODEEDITTSE:DetectorAssoc', 0)
  SetGlobalStr('UNICODEEDITTSE:DetectorIni', '')
  SetGlobalStr('UNICODEEDITTSE:DetectorResult', '')
  SetGlobalInt('UNICODEEDITTSE:DetectorLog', FALSE)
@@ -980,63 +1014,12 @@ proc ufChooseLanguage()
  AbandonFile(listI)
  SetGlobalInt('UNICODEEDITTSE:ViewRedraw', TRUE)
 end
-// Extract the original leaf, not the numeric temporary filename.
-string proc ufOriginalLanguage()
- integer recordI = ufAssocHeadGI
- integer pathI = 0
- integer iI = 0
- integer startI = 0
- integer unitI = 0
- integer jI = 0
- string leafS[255] = ''
- string itemS[40] = ''
- while recordI
-  if Lower(ufRecordPath(recordI)) == Lower(CurrFilename())
-   pathI = AdjPtr(recordI, 260)
-   break
-  endif
-  recordI = PeekLong(recordI)
- endwhile
- if not pathI
-  return('')
- endif
- for iI = 0 to ufWideLen(pathI, UF_PATH_UNITS) - 1
-  unitI = PeekWord(AdjPtr(pathI, iI * 2))
-  if unitI == 92 or unitI == 47
-   startI = iI + 1
-  endif
- endfor
- for iI = startI to Min(startI + 254, ufWideLen(pathI, UF_PATH_UNITS) - 1)
-  unitI = PeekWord(AdjPtr(pathI, iI * 2))
-  if unitI > 127
-   break
-  endif
-  leafS = leafS + Chr(unitI)
- endfor
- leafS = Lower(leafS)
- for jI = 1 to 256
-  itemS = ufLanguageAt(jI)
-  if itemS == ''
-   break
-  endif
-  if itemS == 'mathematics' or itemS == 'esperanto' or ufIni(itemS + 'keyboard', '', ufCharacterIni()) <> ''
-   if leafS == itemS or SubStr(leafS, 1, Length(itemS) + 1) == (itemS + '.') or SubStr(leafS, 1, Length(itemS) + 1) == (itemS + '_') or SubStr(leafS, 1, Length(itemS) + 1) == (itemS + '-')
-    ufLog('INFO', 'Language from original filename: ' + itemS)
-    return(itemS)
-   endif
-  endif
- endfor
- return('')
-end
 string proc ufResolveLanguage()
  string languageS[40] = ''
  languageS = Lower(ufIni('language', 'auto', ufPickerIni()))
  if languageS == 'auto'
   if Lower(ufIni('autodetectlanguage', 'true', ufPickerIni())) == 'true'
-   languageS = ufOriginalLanguage()
-   if languageS == ''
-    languageS = ufDetectLanguage()
-   endif
+   languageS = ufDetectLanguage()
   else
    languageS = ''
   endif
@@ -1113,6 +1096,11 @@ proc ufRunKeyboard(integer resumeB)
   ufOpenKeyboard()
  elseif ufOpenedForKeyboardGB
   ufResolveLanguage()
+ endif
+ if ufOpenedForKeyboardGB and (ufUrduSizeWanted() or ufUrduSizeActiveGB)
+  if ufEnsureEditorFont()
+   SetGlobalInt('UNICODEEDITTSE:ViewRedraw', TRUE)
+  endif
  endif
 end
 // A normal editor key command runs after the calling menu has unwound.
@@ -1265,6 +1253,8 @@ proc ufSessionEnd(string reasonS)
  SetGlobalInt('UNICODEEDITTSE:UnicodeReady', FALSE)
  SetGlobalStr('UNICODEEDITTSE:NewFontMetrics', '')
  ufActiveFontGS = ''
+ ufUrduSizeActiveGB = FALSE
+ ufBeforeUrduSizeGI = 0
  ufRestoreOriginalFont()
  UpdateDisplay(_ALL_WINDOWS_REFRESH_)
  ufLog('INFO', 'Session cleanup complete; restoring original 3D effects.')

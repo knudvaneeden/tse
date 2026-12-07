@@ -1,4 +1,8 @@
-# UNICODEEDITTSE 1.0.0.0.82 - mathematical Unicode keyboard
+# UNICODEEDITTSE 1.0.0.0.84 - mathematical Unicode keyboard
+
+## Version 1.0.0.0.84
+
+Urdu defaults to the dedicated direct Unicode keyboard (mode 6), including Urdu letters, marks, digits and punctuation. Ctrl F12 or onscreenkeyboardload=true opens the palette. Set urdunativekeyboard=true to retain the native Windows layout. Existing modes 1-5 and RTL rendering unchanged. Physical keyboard remains available; custom keyboard does not change Windows layout. Compile all six SAL sources. Windows testing required.
 
 ## Version 1.0.0.0.82
 

@@ -1,4 +1,4 @@
-// UNICODEEDITTSE 1.0.0.0.82 - experimental Windows OSK integration.
+// UNICODEEDITTSE 1.0.0.0.84 - experimental Windows OSK integration.
 // Confirmed asynchronous installation of missing Windows input languages.
 integer ufPreviousLayoutGI = 0
 integer ufSelectedLayoutGI = 0
@@ -1063,6 +1063,12 @@ proc ufOpenKeyboard()
   ufRestoreKeyboard()
   ufLog('INFO', 'Vietnamese: direct Unicode keyboard selected; native composition bypassed.')
   ufOpenPalette(3)
+  return()
+ endif
+ if languageS == 'urdu' and Lower(ufIni('urdunativekeyboard', 'false', ufPickerIni())) <> 'true'
+  ufRestoreKeyboard()
+  ufLog('INFO', 'Urdu: direct Unicode keyboard selected.')
+  ufOpenPalette(6)
   return()
  endif
  if languageS == 'latin'

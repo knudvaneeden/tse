@@ -1,4 +1,4 @@
-// UNICODEEDITTSE 1.0.0.0.82 - independent Unicode keyboard palette.
+// UNICODEEDITTSE 1.0.0.0.84 - independent Unicode keyboard palette.
 dll "<kernel32.dll>"
  integer proc LoadLibraryExA(string nameS:cstrval, integer fileI, integer flagsI)
  integer proc GetProcAddress(integer moduleI, string nameS:cstrval)
@@ -90,7 +90,7 @@ proc Main()
  integer modeI = Val(Query(MacroCmdLine))
  string pathS[255] = SplitPath(CurrMacroFilename(), _DRIVE_|_PATH_) + 'unicodeedittse_math.dll'
  paletteClose()
- if modeI < 1 or modeI > 5 or paletteFailedGB
+ if modeI < 1 or modeI > 6 or paletteFailedGB
   return()
  endif
  paletteModuleGI = LoadLibraryExA(pathS, 0, 0x900)

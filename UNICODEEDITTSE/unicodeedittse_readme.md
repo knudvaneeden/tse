@@ -1,4 +1,28 @@
-# UNICODEEDITTSE 1.0.0.0.82 - Unicode content integration preview
+# UNICODEEDITTSE 1.0.0.0.88 - Unicode content integration preview
+
+## Version 1.0.0.0.88 - Compact Urdu font
+
+Urdu-only default returns to 10 points and Tahoma, with negative GDI glyph-height sizing based on the editor height minus internal leading, natural width and existing baseline alignment. Urdu Typesetting remains an optional INI face. Logs include ascent, descent and internal leading (font metrics, not actual glyph ink bounds). Manual size changes and restoration retained. All DLLs and other language paths unchanged. Compile all six SAL sources; Windows rendering and compilation pending.
+
+## Version 1.0.0.0.87 - SAL macro size
+
+Moves original UTF-16 filename language detection into the existing separately compiled language helper to reduce main SAL macro size. Filename priority and content fallback preserved; association pointer is borrowed synchronously and cleared immediately after return. Urdu font handling from version 86 unchanged. All six SAL sources must be compiled again. Native SAL compilation and Windows runtime testing pending.
+
+## Version 1.0.0.0.86 - Urdu editor size
+
+Urdu-only initial editor size (urdufontsize=18, valid 6-72 points), applied on entry to an identified Urdu buffer. Manual sizes remain active until leaving Urdu; previous compatible size restored on exit from Urdu mode, original font restored on session cleanup. Urdu Typesetting now requests positive GDI cell height rather than negative glyph height; measured baseline is clamped when the font fits and centered otherwise. urdufontscale=100 targets the editor cell height; larger values may clip. Other rendering paths, DLLs and keyboard layouts unchanged. Compile all six SAL sources. Windows runtime and SAL compilation pending.
+
+## Version 1.0.0.0.85 - Urdu font correction
+
+Urdu-only RTL font selection using the version 81 measured glyph height and baseline alignment path. Defaults: urdufont=Urdu Typesetting, urdufontwidth=0 (natural width), urdufontscale=100 (50-200 percent). Recomputed from current editor metrics on redraw. Font metrics logged via existing NewFontMetrics diagnostics. Existing RTL row clipping remains; tall Nastaliq glyphs may require a larger editor font or a lower scale. Windows may substitute an unavailable font. Arabic, Hebrew, other language profiles and all DLLs unchanged. Compile all six SAL sources. Windows rendering and SAL compilation not verified.
+
+## Version 1.0.0.0.84
+
+Urdu defaults to the dedicated direct Unicode keyboard (mode 6), including Urdu letters, marks, digits and punctuation. Ctrl F12 or onscreenkeyboardload=true opens the palette. Set urdunativekeyboard=true to retain the native Windows layout. Existing modes 1-5 and RTL rendering unchanged. Physical keyboard remains available; custom keyboard does not change Windows layout. Compile all six SAL sources. Windows testing required.
+
+## Version 1.0.0.0.83 - Urdu
+
+Adds Urdu (اردو), RTL, Arabic-derived script. Total: 44 languages (41 LTR, 3 RTL), 45 language/script combinations, plus Mathematics. Native Windows Urdu keyboard `0420:00000420` (`ur-PK`); existing Urdu India layout `0820` also accepted. Existing automatic OSK, confirmation for missing layouts, code-page conversion and RTL shaping paths reused. F12 provides Urdu letters, marks, punctuation and digits. Filename detection takes precedence; content detection uses at least two Urdu-associated character occurrences on a scanned line, so ambiguous Arabic-script content may require Shift F12 manual selection. The existing Arabic/Hebrew renderer is unchanged; Urdu Nastaliq typography is not guaranteed. Some Urdu letters are not representable in Windows CP1256; native keyboard insertion may be lossy. Use F12 or CtrlAlt F12 for direct Unicode input if needed. No new DLL. Compile all six SAL files with `sc32 *.s`. Test `tests/files/urdu.txt` and `urdu_اردو.txt`, typing, spacing, cursor movement, save/reopen, keyboard restore and Arabic/Hebrew regressions. SAL compilation and Windows runtime testing remain pending.
 
 ## Version 1.0.0.0.82
 
@@ -735,3 +759,5 @@ Test Hindi namaste, candidate selection, repeated commits and EOL spaces;
 retest Japanese, Korean and Chinese. Hindi may require TSF beyond IMM;
 candidate positioning and complex shaping remain unverified. No installer changes.
 PE inspection and ZIP integrity checked; Windows runtime and SAL compile pending.
+
+1.0.0.0.88: Urdu-only default returns to 10 points and Tahoma, with negative GDI glyph-height sizing based on the editor height minus internal leading, natural width and existing baseline alignment. Urdu Typesetting remains an optional INI face. Logs include ascent, descent and internal leading (font metrics, not actual glyph ink bounds). Manual size changes and restoration retained. All DLLs and other language paths unchanged. Compile all six SAL sources; Windows rendering and compilation pending.

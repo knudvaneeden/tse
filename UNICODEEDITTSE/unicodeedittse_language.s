@@ -1,4 +1,4 @@
-// UNICODEEDITTSE 1.0.0.0.79 - separately compiled language detector.
+// UNICODEEDITTSE 1.0.0.0.87 - separately compiled language detector.
 // Runs in the current editor buffer; no hooks or key bindings.
 dll "<kernel32.dll>"
  integer proc VirtualAlloc(integer addressI, integer sizeI, integer typeI, integer protectI)
@@ -158,6 +158,7 @@ string proc ufDetectLine()
  integer hangulI = 0
  integer hebI = 0
  integer arabI = 0
+ integer urduI = 0
  integer mathI = 0
  integer jI = 0
  integer kI = 0
@@ -180,6 +181,11 @@ string proc ufDetectLine()
     esperantoI = esperantoI + 1
    when 0x01A0, 0x01A1, 0x01AF, 0x01B0, 0x1EA0 .. 0x1EF9
     vietnameseI = vietnameseI + 1
+  endcase
+  // Urdu-specific evidence within the shared Arabic script.
+  case cpI
+   when 0x0679, 0x0688, 0x0691, 0x06BA, 0x06BE, 0x06D2, 0x06D3
+    urduI = urduI + 1
   endcase
   // Additional language hints; vocabulary resolves shared Latin letters.
   case cpI
@@ -311,6 +317,9 @@ string proc ufDetectLine()
   return('hebrew')
  endif
  if arabI >= 2
+  if urduI >= 2
+   return('urdu')
+  endif
   return('arabic')
  endif
  if mathI >= 2
@@ -403,10 +412,81 @@ string proc ufDetectLanguage()
  endif
  return('')
 end
+#define UF_PATH_UNITS 2048
+integer proc ufWideLen(integer addressI, integer limitI)
+ integer nI = 0
+ while nI < limitI
+  if not PeekWord(AdjPtr(addressI, nI * 2))
+   break
+  endif
+  nI = nI + 1
+ endwhile
+ return(nI)
+end
+string proc ufRecordPath(integer recordI)
+ string resultS[255] = ''
+ integer iI = 0
+ while iI < 255 and PeekByte(AdjPtr(recordI, 4 + iI))
+  resultS = resultS + Chr(PeekByte(AdjPtr(recordI, 4 + iI)))
+  iI = iI + 1
+ endwhile
+ return(resultS)
+end
+// Extract the original leaf, not the numeric temporary filename.
+string proc ufOriginalLanguage()
+ integer recordI = GetGlobalInt('UNICODEEDITTSE:DetectorAssoc')
+ integer pathI = 0
+ integer iI = 0
+ integer startI = 0
+ integer unitI = 0
+ integer jI = 0
+ string leafS[255] = ''
+ string itemS[40] = ''
+ while recordI
+  if Lower(ufRecordPath(recordI)) == Lower(CurrFilename())
+   pathI = AdjPtr(recordI, 260)
+   break
+  endif
+  recordI = PeekLong(recordI)
+ endwhile
+ if not pathI
+  return('')
+ endif
+ for iI = 0 to ufWideLen(pathI, UF_PATH_UNITS) - 1
+  unitI = PeekWord(AdjPtr(pathI, iI * 2))
+  if unitI == 92 or unitI == 47
+   startI = iI + 1
+  endif
+ endfor
+ for iI = startI to Min(startI + 254, ufWideLen(pathI, UF_PATH_UNITS) - 1)
+  unitI = PeekWord(AdjPtr(pathI, iI * 2))
+  if unitI > 127
+   break
+  endif
+  leafS = leafS + Chr(unitI)
+ endfor
+ leafS = Lower(leafS)
+ for jI = 1 to 256
+  itemS = ufLanguageAt(jI)
+  if itemS == ''
+   break
+  endif
+  if itemS == 'mathematics' or itemS == 'esperanto' or ufIni(itemS + 'keyboard', '', ufCharacterIni()) <> ''
+   if leafS == itemS or SubStr(leafS, 1, Length(itemS) + 1) == (itemS + '.') or SubStr(leafS, 1, Length(itemS) + 1) == (itemS + '_') or SubStr(leafS, 1, Length(itemS) + 1) == (itemS + '-')
+    ufLog('INFO', 'Language from original filename: ' + itemS)
+    return(itemS)
+   endif
+  endif
+ endfor
+ return('')
+end
 proc Main()
  SetGlobalStr('UNICODEEDITTSE:DetectorResult', '')
  ufLogGB = GetGlobalInt('UNICODEEDITTSE:DetectorLog')
  if GetGlobalStr('UNICODEEDITTSE:DetectorIni') <> ''
-  SetGlobalStr('UNICODEEDITTSE:DetectorResult', ufDetectLanguage())
+  SetGlobalStr('UNICODEEDITTSE:DetectorResult', ufOriginalLanguage())
+  if GetGlobalStr('UNICODEEDITTSE:DetectorResult') == ''
+   SetGlobalStr('UNICODEEDITTSE:DetectorResult', ufDetectLanguage())
+  endif
  endif
 end
