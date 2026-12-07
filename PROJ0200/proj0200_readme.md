@@ -1,8 +1,8 @@
-# PROJ0200 - 1.0.0.0.559
+# PROJ0200 - 1.0.0.0.562
 
-Updated: 2026-12-06 03:49:40
+Updated: 2026-12-07 03:27:09
 
-Version 1.0.0.0.559 adds Unicode-before-UniExplorer startup checks for bundled UnicodeEditTSE 1.0.0.0.82.
+Version 1.0.0.0.562 removes PROJ0200-specific UniExplorer checks and keeps UnicodeEditTSE independent.
 
 Version 1.0.0.0.547 fixes GREPZIP prompts when editor history slots are exhausted.
 
@@ -1040,14 +1040,21 @@ Rebuild all macros and restart TSE to replace older resident key maps.
 
 ## Unicode editing
 
-Choose **Change projects > U: UnicodeEditTSE: Edit Unicode files...** to launch bundled UnicodeEditTSE **1.0.0.0.82**. `build.bat` compiles all six SAL macros in `UNICODEEDITTSE`, including the language detector and keyboard palette helper. Keep that entire directory, its three native x86 DLLs, INI files and resources together. The main macro loads its bundled dependencies automatically and opens its browser directly. Use Windows GUI TSE; see [UnicodeEditTSE instructions](UNICODEEDITTSE/unicodeedittse_readme.md) for supported languages, input methods, font restoration and limitations. Ctrl+S saves, Ctrl+Z undoes, Ctrl+Y redoes, Shift+F12 selects the language, F12 opens its character list, and Ctrl+F12 opens the Windows keyboard or dedicated palette. Close all TSE instances before replacing the native DLLs, rebuild, and restart TSE.
+Choose **Change projects > U: UnicodeEditTSE: Edit Unicode files...** to launch bundled UnicodeEditTSE **1.0.0.0.88**. `build.bat` compiles the six UnicodeEditTSE SAL macros plus the PROJ0200 startup-notice helper in `UNICODEEDITTSE`, including the language detector and keyboard palette helper. Keep that entire directory, its three native x86 DLLs, INI files and resources together. The main macro loads its bundled dependencies automatically and opens its browser directly. Use Windows GUI TSE; see [UnicodeEditTSE instructions](UNICODEEDITTSE/unicodeedittse_readme.md) for supported languages, input methods, font restoration and limitations. Ctrl+S saves, Ctrl+Z undoes, Ctrl+Y redoes, Shift+F12 selects the language, F12 opens its character list, and Ctrl+F12 opens the Windows keyboard or dedicated palette. Close all TSE instances before replacing the native DLLs, rebuild, and restart TSE.
 
 
-### UniExplorer load order
+### Independent Unicode editing
 
-Version 559 does not add or modify AutoLoad entries. If UniExplorer is already resident without Unicode, UnicodeEditTSE stops before loading its converter or opening a file. In a fresh TSE session, load the bundled `UNICODEEDITTSE\unicode.mac` before loading UniExplorer, then launch UnicodeEditTSE from Change projects. If UniExplorer is already in your AutoLoad list, a manual adjustment of that startup sequence is still needed; this release does not rearrange running macros. The compatible preloaded Unicode stays resident when UnicodeEditTSE exits so UniExplorer retains its dependency. A foreign or incompatible Unicode/Uniview is still rejected. The original UniExplorer order check remains intact. Windows hook ordering and runtime compatibility require testing.
+UnicodeEditTSE uses its own Unicode filename browser and file I/O. UniExplorer, the separate Microsoft File Explorer integration, is not included, required, loaded or configured by PROJ0200. No AutoLoad or SingleInstance settings are changed. Version 562 removes the PROJ0200-specific UniExplorer startup guard and dependency retention. Existing independently installed UniExplorer may still report its own load-order warning; removing package integration does not modify that external macro. The startup-notice helper remains to reduce the main compiled macro size.
 
 ## HISTORY
+
+- Version 1.0.0.0.562: Removed the PROJ0200-specific UniExplorer startup guard and dependency-retention branch. Discarded the unpublished UniExplorer integration; no UniExplorer source, build commands or save bridge is shipped. UnicodeEditTSE 88 uses its own browser/file I/O. Retained the 561 separately compiled notices and compatible preloaded Unicode support. No AutoLoad or SingleInstance changes. Windows compilation/runtime validation pending.
+
+- Version 1.0.0.0.561: Addressed Error 2332 (Macro too long) reported in the bundled main UnicodeEditTSE macro. Moved nine startup notices and the UniExplorer load-order warning into independently compiled projunicodestart.s. build.bat now compiles this seventh SAL source. Input DLLs, language behavior and startup safeguards are unchanged; no AutoLoad edits. Rebuild before testing. SAL compilation and Windows runtime validation remain pending.
+
+- Version 1.0.0.0.560: Updated the complete bundled UnicodeEditTSE package to version 1.0.0.0.88, including Urdu input/palette and compact 10-point Urdu font changes. Retained the PROJ0200 559 lifecycle/startup guard without AutoLoad edits. All six SAL sources must be rebuilt. Windows compilation and PROJ0200 runtime validation remain pending.
+
 
 - Version 1.0.0.0.559: Added a startup guard for UniExplorer loaded without Unicode. Accept and preserve a compatible preloaded Unicode instead of rejecting it or purging it on exit. Keep UniExplorer and its filename mappings untouched. No AutoLoad edits or setup macros. UnicodeEditTSE remains based on version 82 with these PROJ0200 lifecycle changes; Windows compilation and runtime validation remain pending.
 
