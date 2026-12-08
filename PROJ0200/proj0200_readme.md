@@ -1,8 +1,8 @@
-# PROJ0200 - 1.0.0.0.566
+# PROJ0200 - 1.0.0.0.568
 
-Updated: 2026-12-07 04:10:23
+Updated: 2026-12-08 20:38:22
 
-Version 1.0.0.0.566 removes the 45 explicitly listed legacy Hello World files.
+Version 1.0.0.0.568 adds SEDREPLACE beneath Replace projects.
 
 Version 1.0.0.0.547 fixes GREPZIP prompts when editor history slots are exhausted.
 
@@ -1047,7 +1047,17 @@ Choose **Change projects > U: UnicodeEditTSE: Edit Unicode files...** to launch 
 
 UnicodeEditTSE uses its own Unicode filename browser and file I/O. UniExplorer, the separate Microsoft File Explorer integration, is not included, required, loaded or configured by PROJ0200. No AutoLoad or SingleInstance settings are changed. Version 562 removes the PROJ0200-specific UniExplorer startup guard and dependency retention. Existing independently installed UniExplorer may still report its own load-order warning; removing package integration does not modify that external macro. The startup-notice helper remains to reduce the main compiled macro size.
 
+### Replace projects
+
+Choose **P: Replace projects > G: GREPZIPREPLACE: Replace text on disk (+ archives)...**. The bundled version is **1.0.0.0.7**. `build.bat` compiles its SAL source in `GREPZIPREPLACE`; retain that folder's INI and PowerShell scripts. The menu opens the standalone package prompts, where you choose operation, search/replacement text, options, paths and archive settings. Its search and replacement modes use different regex engines; see [GREPZIPREPLACE instructions](GREPZIPREPLACE/grepzipreplace_readme.md). Replacement supports staged updates/backups for the documented formats. This integration does not automatically select or replace the current project's files. No replacements are performed by package installation or building.
+
+Choose **Replace projects > S: SEDREPLACE: Replace text on disk (+ archives)...** for the bundled standalone **1.0.0.0.3**. The root `build.bat` compiles it in `SEDREPLACE`; retain its INI and both PowerShell scripts beside the macro. Configure `SedExecutable` in `SEDREPLACE/sedreplace.ini` (default `G:\CYGWIN\bin\sed.exe`). Its prompts select operands, options, paths and archive settings. Replacement uses GNU sed, with backups; archive replacement is off by default. See [SEDREPLACE instructions](SEDREPLACE/sedreplace_readme.md). No AutoLoad entries are added.
+
 ## HISTORY
+
+- Version 1.0.0.0.568: Added SEDREPLACE 1.0.0.0.3 as a second Replace projects submenu option, with deferred launch, in-place compilation and menu help. Preserved all standalone files unchanged. Static/package checks passed; Windows SAL compilation and runtime validation pending.
+
+- Version 1.0.0.0.567: Added the alphabetically placed Replace projects main menu and GREPZIPREPLACE submenu. Bundled the complete standalone GREPZIPREPLACE 1.0.0.0.7 package in its own directory and added its SAL build step. Launch uses the existing deferred session-action router; native prompts, options, backups and archive behavior remain those of the standalone package. No AutoLoad changes. Windows compilation and menu/runtime validation pending.
 
 - Version 1.0.0.0.566: Removed the 45 legacy Hello World files listed by the user and obsolete catalog references. Retained all other examples unchanged. Replace the PROJ0200HELLOWORLD directory when upgrading; merging leaves deleted files behind.
 
