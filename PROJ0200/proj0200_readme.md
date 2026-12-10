@@ -1,8 +1,11 @@
-# PROJ0200 - 1.0.0.0.568
+# PROJ0200 - 1.0.0.0.588
 
-Updated: 2026-12-08 20:38:22
+Updated: 2026-12-10 02:58:23
 
-Version 1.0.0.0.568 adds SEDREPLACE beneath Replace projects.
+Version 1.0.0.0.588 includes proj0200readmeshort.txt in the ZIP root, with the
+email-ready feature overview and complete compiler and Unicode category lists.
+
+Version 1.0.0.0.587 fixes the sorting input parser string parameter assignment.
 
 Version 1.0.0.0.547 fixes GREPZIP prompts when editor history slots are exhausted.
 
@@ -1053,7 +1056,61 @@ Choose **P: Replace projects > G: GREPZIPREPLACE: Replace text on disk (+ archiv
 
 Choose **Replace projects > S: SEDREPLACE: Replace text on disk (+ archives)...** for the bundled standalone **1.0.0.0.3**. The root `build.bat` compiles it in `SEDREPLACE`; retain its INI and both PowerShell scripts beside the macro. Configure `SedExecutable` in `SEDREPLACE/sedreplace.ini` (default `G:\CYGWIN\bin\sed.exe`). Its prompts select operands, options, paths and archive settings. Replacement uses GNU sed, with backups; archive replacement is off by default. See [SEDREPLACE instructions](SEDREPLACE/sedreplace_readme.md). No AutoLoad entries are added.
 
+## Data structure projects
+
+Choose **1: Data structure projects >** to run Binary tree, B-tree, Dijkstra shortest path, Double linked list, Graph, Hashing, Huffman tree, Integer array, Linked list or Trie. Each attached package is version 1.0.0.0.1 and is retained in `DATASTRUCTURES` with its sample INI and readme. The root `build.bat` compiles the ten executable sources in place (Trie uses `.si`; the integer array `.si` is an include). Trie defaults to the INI beside its macro. No AutoLoad entries are required.
+
+## Browser diagrams for data structures
+
+Binary tree, B-tree, Double linked list, Graph and Linked list open an additional offline browser diagram when their text view is requested. Huffman tree and Trie open it after processing their input. Integer array opens it after its final demo operations. Existing TSE text output remains available.
+
+Trees show parent-child arrows; Binary tree labels L/R and Huffman labels 0/1. B-tree groups its keys per node. Linked lists show next links, and Double linked list also shows prev links. Trie marks terminal nodes with *. Graph shows directed adjacency (an undirected edge has arrows in both directions). Integer array shows its 1-based indices and values as cells. Drag nodes to rearrange; scroll larger diagrams; Reset layout restores the initial arrangement. Empty structures show an empty status. Diagram labels are limited to 24 characters; full values remain in TSE.
+
+Keep `structure_browser.inc` (build time) and `structure_browser_template.html` (runtime) in `DATASTRUCTURES`. Each macro saves its own `<macro>_graph.html` there and opens it using the default browser. No internet or additional graph renderer is needed. Browser diagrams are snapshots; repeat the text/view action after editing to refresh them. No AutoLoad changes.
+
+## Sorting animations
+
+Choose **Data structure projects >** and one of **Bubble sort, Heap sort, Insertion sort, Merge sort, Quick sort, Radix sort or Selection sort animation**. SAL asks for 1 to 32 integers (-999 through 999), executes the selected algorithm and records its steps. TSE opens the complete text trace and the default browser automatically opens an offline bar animation. Play/Pause, Back, Step, Restart, speed and position controls are included. Input samples and initial speed come from `DATASTRUCTURES/sortanimations.ini`. Keep the template HTML beside the macro. See [sorting documentation](DATASTRUCTURES/sortanimations_readme.md).
+
 ## HISTORY
+
+- Version 1.0.0.0.588: Fixed SAL error 2338 in SALoad by trimming the constant source string parameter into a local input string. Sorting algorithms and validation behavior are unchanged. Windows compilation remains unverified.
+
+- Version 1.0.0.0.586: Added seven sorting animation menu entries in the external data structure menu, backed by a separate SAL .si macro. Includes sample INI, complete TSE text traces, offline browser replay and playback controls. Algorithms support signed values and duplicates. Logic tests: 1092 algorithm cases and playback DOM tests passed. Windows SAL compilation and browser launch remain unverified.
+
+- Version 1.0.0.0.585: Added Hashing V=view and automatic viewing after R=sample. TSE shows all slots, states, home indices, keys and values. Browser shows 31 slot cells, entry nodes, and home-to-stored-slot links for displaced entries. Empty slots and tombstones remain visible. Windows SAL/runtime validation pending.
+
+- Version 1.0.0.0.584: Separated heading escaping (40 characters) from node-label escaping (24 characters). All current diagram titles now fit in full, including Graph (arrows show adjacency) and Double linked list (prev / next). Windows export verification pending.
+
+- Version 1.0.0.0.583: Replaced Double linked list line-based node reads/writes with per-node buffer variables for values, previous links and next links. This removes line-position dependencies that caused traversal/export to stop at the head. The existing display and graph traversal now use the same stable storage. Windows runtime validation pending.
+
+- Version 1.0.0.0.582: Added current-data offline SVG browser diagrams for Binary tree, B-tree, Double linked list, Graph, Huffman tree, Linked list, Trie and Integer array. Shared SAL exporter and HTML viewer retain existing TSE output. Renderer DOM tests passed for trees, empty data, lists, graphs, 1000 array cells and dragging. Browser executable was unavailable locally; Windows SAL compilation and visual/runtime verification remain pending.
+
+- Version 1.0.0.0.581: Dijkstra now generates an HTML/SVG graph and opens it automatically in the default browser. Includes draggable nodes, edge weights, directed arrowheads, start/target colors and shortest-path highlighting. Undirected graphs retain connections without directional arrows. No internet, DLL or external graph renderer is required. Text results remain in TSE. Windows SAL/browser launch validation pending.
+
+- Version 1.0.0.0.580: Added a complete adjacency view to Dijkstra output before the distance/path results. Lists every node, each outgoing neighbor, edge weight and original edge number. Undirected edges appear at both endpoints; isolated nodes remain visible. Shortest-path computation is unchanged. Windows runtime validation pending.
+
+- Version 1.0.0.0.579: Replaced Binary tree temporary-buffer node records with session integer variables for keys and left/right links. This removes cursor/line-position dependency behind zero-valued report nodes. Reset and exit remove allocated node variables. The results viewer is retained. Windows runtime validation pending.
+
+- Version 1.0.0.0.578: Added a blocking scrollable lList viewer for Binary tree report options 1-4 before returning to the input prompt. Reports still save to datastructurebinarytree_output.txt, with save failure reported. Added report buffer allocation check and cleanup. Windows runtime validation pending.
+
+- Version 1.0.0.0.577: Changed the Data structure projects launcher from DontClose to CloseAllBefore. This lets the main menu return so its queued external submenu launch executes. Activity logs confirmed the handler was selected but the parent menu remained open. Windows runtime validation pending.
+
+- Version 1.0.0.0.576: Extracted the ten-entry data structure menu and its selection dispatch into projdatastructures.s to reduce proj.mac size. Main menu queues the external menu through the existing deferred session router. Added compilation and MAC copy steps. All ten demonstrations remain available. Windows SAL compilation remains unverified.
+
+- Version 1.0.0.0.575: Reduced four Trie node arrays from 4096 to 1024 integer slots each, updating reset and insertion bounds. Original arrays alone occupied 64 KiB. Documented the reduced capacity (1022 character nodes plus root) and retained overflow rejection. Windows SAL compilation remains unverified.
+
+- Version 1.0.0.0.574: Added an explicit fallback return(0) after the loop in Huffman BuildTreeI(), satisfying compiler return-path analysis and removing warning 1104. Existing loop return values remain unchanged. Windows compilation remains unverified.
+
+- Version 1.0.0.0.573: Replaced undefined EmptyFile() with EmptyBuffer() in the Double linked list view refresh. Checked all bundled data structure sources for additional EmptyFile calls; none remain. Windows SAL compilation remains unverified.
+
+- Version 1.0.0.0.572: Corrected 30 equality comparisons in Binary tree from assignment syntax (=) to comparison syntax (==), preserving assignments and quoted prompts. Checked the other bundled data structure sources for this pattern. Changed the shared component build failure message so it no longer misidentifies failures as UnicodeEditTSE. Windows SAL compilation remains unverified.
+
+- Version 1.0.0.0.571: Fixed numeric-expression compilation errors by replacing string-valued #define declarations with global string variables in Binary tree, B-tree, Linked list and Dijkstra. Windows compilation remains to be verified.
+
+- Version 1.0.0.0.570: Added Data structure projects and ten deferred demonstration launches, sample data, component documentation and build steps. Adjusted Trie default INI path for portable menu launch. Static/package verification only; Windows SAL compilation and runtime validation pending.
+
+- Version 1.0.0.0.569: Added a divider between GREPZIPREPLACE and SEDREPLACE in Replace projects.
 
 - Version 1.0.0.0.568: Added SEDREPLACE 1.0.0.0.3 as a second Replace projects submenu option, with deferred launch, in-place compilation and menu help. Preserved all standalone files unchanged. Static/package checks passed; Windows SAL compilation and runtime validation pending.
 
