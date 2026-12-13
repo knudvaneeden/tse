@@ -1,8 +1,60 @@
-# PROJ0200 - 1.0.0.0.588
+# PROJ0200 - 1.0.0.0.598
 
-Updated: 2026-12-10 02:58:23
+Version 1.0.0.0.598 reuses an already loaded Image macro for Newton-Raphson.
+The bundled Image is loaded only if no Image macro is loaded.
 
-Version 1.0.0.0.588 includes proj0200readmeshort.txt in the ZIP root, with the
+Version 1.0.0.0.597 adds Newton-Raphson version 12 under Calculate projects.
+
+Newton-Raphson root finding (newtonraphsongetstnon version 1.0.0.0.12)
+is bundled in NEWTONRAPHSON. Choose Calculate projects > Numerical analysis:
+Root finding: Newton-Raphson... . The original five package files are retained
+unchanged, with remote-server mode off. Enter a function, derivative, initial
+guess and maximum iterations; for example x*x-2, 2*x, 3, 10.
+PowerShell displays the calculation table and pauses before TSE displays the
+graph. The root is copied to the Windows clipboard after the image display.
+The launcher loads the bundled Image macro only when needed and keeps it loaded;
+no AutoLoad entries are added. An already loaded Image macro is reused without
+purging or reloading it. Its own temporary-file settings remain in effect. PowerShell and IrfanView are required.
+Generated scripts, logs, plots and temporary image files use the macro directory,
+which must be writable. See NEWTONRAPHSON/getstnon_readme.md for details.
+
+Version 1.0.0.0.596 moves the Calculate projects menu and calculator launcher
+out of proj.mac into a separate worker to reduce compiled macro size.
+
+Version 1.0.0.0.595 adds bundled SAINT symbolic integration to Calculate projects.
+
+SAINT symbolic integration is available under Calculate projects > Calculus: Integration: Saint....
+All six files from saint_tse_sal1.0.0.0.9.zip are bundled in SAINT.
+The integrated source resolves its rules beside saint.mac, without fixed drive paths.
+The supplied engine identifies itself as 1.0.0.1.63 COMMUTATIVE; the ZIP
+package version is 1.0.0.0.9. build.bat compiles SAINT beside its rules.
+Run without a selection to enter an integral such as int x dx. Select a block
+of integral expressions to process them in a batch into SAINT_Result.
+The launcher temporarily uses the SAINT directory for the rules file and
+restores the previous working directory. No AutoLoad entries are added.
+See SAINT/saint_readme.md and SAINT/saint_examples.txt for usage and examples.
+
+Version 1.0.0.0.594 adds Parser projects > between Open and Replace projects.
+The submenu is reserved for parser tools; none have been added yet.
+
+Version 1.0.0.0.593 adds eulerproject0311.si and its picker entry, completing
+the 313 numbered solutions.
+
+Version 1.0.0.0.592 adds all Project Euler problem titles 1-313 to both readmes.
+
+Version 1.0.0.0.591 moves PROJECT EULER to Calculate projects and removes
+the Mathematics projects menu. The Euler worker is now projeuler.mac.
+
+Version 1.0.0.0.590 fixes the Project Euler compiler invocation: use the
+installed compile.mac through LoadMacro/ExecMacro instead of undefined Compile().
+
+Project Euler: Calculate projects > PROJECT EULER provides source loading
+and standard TSE compilation/optional execution for all 313 solutions.
+See PROJECTEULER/projecteuler_readme.txt. No AutoLoad changes.
+
+Updated: 2026-12-11 (Europe/Amsterdam)
+
+Version 1.0.0.0.598 includes proj0200readmeshort.txt in the ZIP root, with the
 email-ready feature overview and complete compiler and Unicode category lists.
 
 Version 1.0.0.0.587 fixes the sorting input parser string parameter assignment.
@@ -1074,7 +1126,7 @@ Choose **Data structure projects >** and one of **Bubble sort, Heap sort, Insert
 
 ## HISTORY
 
-- Version 1.0.0.0.588: Fixed SAL error 2338 in SALoad by trimming the constant source string parameter into a local input string. Sorting algorithms and validation behavior are unchanged. Windows compilation remains unverified.
+- Version 1.0.0.0.598: Fixed SAL error 2338 in SALoad by trimming the constant source string parameter into a local input string. Sorting algorithms and validation behavior are unchanged. Windows compilation remains unverified.
 
 - Version 1.0.0.0.586: Added seven sorting animation menu entries in the external data structure menu, backed by a separate SAL .si macro. Includes sample INI, complete TSE text traces, offline browser replay and playback controls. Algorithms support signed values and duplicates. Logic tests: 1092 algorithm cases and playback DOM tests passed. Windows SAL compilation and browser launch remain unverified.
 
@@ -3869,3 +3921,332 @@ Each trace entry identifies the receiving macro in brackets, for example
 [projstart]. Global lookup lines include the exact macro-scoped key, such as
 CmdLineParameter:projstart:1. With a full-path -e invocation, the exact supplied
 macro path is part of the key, following the capture macro's documented format.
+
+## Project Euler problems 1-313
+
+Problem numbers and titles from the [Project Euler archives](https://projecteuler.net/archives),
+retrieved 11 December 2026. Titles serve as short problem descriptions.
+
+Access: **Calculate projects > PROJECT EULER >**. All 313 solution sources are included,
+including the separately supplied problem 311. All 313 problem titles are
+listed below for reference.
+
+| Problem | Description |
+| --- | --- |
+| 1 | Multiples of 3 or 5 |
+| 2 | Even Fibonacci Numbers |
+| 3 | Largest Prime Factor |
+| 4 | Largest Palindrome Product |
+| 5 | Smallest Multiple |
+| 6 | Sum Square Difference |
+| 7 | 10 001st Prime |
+| 8 | Largest Product in a Series |
+| 9 | Special Pythagorean Triplet |
+| 10 | Summation of Primes |
+| 11 | Largest Product in a Grid |
+| 12 | Highly Divisible Triangular Number |
+| 13 | Large Sum |
+| 14 | Longest Collatz Sequence |
+| 15 | Lattice Paths |
+| 16 | Power Digit Sum |
+| 17 | Number Letter Counts |
+| 18 | Maximum Path Sum I |
+| 19 | Counting Sundays |
+| 20 | Factorial Digit Sum |
+| 21 | Amicable Numbers |
+| 22 | Names Scores |
+| 23 | Non-Abundant Sums |
+| 24 | Lexicographic Permutations |
+| 25 | 1000-digit Fibonacci Number |
+| 26 | Reciprocal Cycles |
+| 27 | Quadratic Primes |
+| 28 | Number Spiral Diagonals |
+| 29 | Distinct Powers |
+| 30 | Digit Fifth Powers |
+| 31 | Coin Sums |
+| 32 | Pandigital Products |
+| 33 | Digit Cancelling Fractions |
+| 34 | Digit Factorials |
+| 35 | Circular Primes |
+| 36 | Double-base Palindromes |
+| 37 | Truncatable Primes |
+| 38 | Pandigital Multiples |
+| 39 | Integer Right Triangles |
+| 40 | Champernowne's Constant |
+| 41 | Pandigital Prime |
+| 42 | Coded Triangle Numbers |
+| 43 | Sub-string Divisibility |
+| 44 | Pentagon Numbers |
+| 45 | Triangular, Pentagonal, and Hexagonal |
+| 46 | Goldbach's Other Conjecture |
+| 47 | Distinct Primes Factors |
+| 48 | Self Powers |
+| 49 | Prime Permutations |
+| 50 | Consecutive Prime Sum |
+| 51 | Prime Digit Replacements |
+| 52 | Permuted Multiples |
+| 53 | Combinatoric Selections |
+| 54 | Poker Hands |
+| 55 | Lychrel Numbers |
+| 56 | Powerful Digit Sum |
+| 57 | Square Root Convergents |
+| 58 | Spiral Primes |
+| 59 | XOR Decryption |
+| 60 | Prime Pair Sets |
+| 61 | Cyclical Figurate Numbers |
+| 62 | Cubic Permutations |
+| 63 | Powerful Digit Counts |
+| 64 | Odd Period Square Roots |
+| 65 | Convergents of e |
+| 66 | Diophantine Equation |
+| 67 | Maximum Path Sum II |
+| 68 | Magic 5-gon Ring |
+| 69 | Totient Maximum |
+| 70 | Totient Permutation |
+| 71 | Ordered Fractions |
+| 72 | Counting Fractions |
+| 73 | Counting Fractions in a Range |
+| 74 | Digit Factorial Chains |
+| 75 | Singular Integer Right Triangles |
+| 76 | Counting Summations |
+| 77 | Prime Summations |
+| 78 | Coin Partitions |
+| 79 | Passcode Derivation |
+| 80 | Square Root Digital Expansion |
+| 81 | Path Sum: Two Ways |
+| 82 | Path Sum: Three Ways |
+| 83 | Path Sum: Four Ways |
+| 84 | Monopoly Odds |
+| 85 | Counting Rectangles |
+| 86 | Cuboid Route |
+| 87 | Prime Power Triples |
+| 88 | Product-sum Numbers |
+| 89 | Roman Numerals |
+| 90 | Cube Digit Pairs |
+| 91 | Right Triangles with Integer Coordinates |
+| 92 | Square Digit Chains |
+| 93 | Arithmetic Expressions |
+| 94 | Almost Equilateral Triangles |
+| 95 | Amicable Chains |
+| 96 | Su Doku |
+| 97 | Large Non-Mersenne Prime |
+| 98 | Anagramic Squares |
+| 99 | Largest Exponential |
+| 100 | Arranged Probability |
+| 101 | Optimum Polynomial |
+| 102 | Triangle Containment |
+| 103 | Special Subset Sums: Optimum |
+| 104 | Pandigital Fibonacci Ends |
+| 105 | Special Subset Sums: Testing |
+| 106 | Special Subset Sums: Meta-testing |
+| 107 | Minimal Network |
+| 108 | Diophantine Reciprocals I |
+| 109 | Darts |
+| 110 | Diophantine Reciprocals II |
+| 111 | Primes with Runs |
+| 112 | Bouncy Numbers |
+| 113 | Non-bouncy Numbers |
+| 114 | Counting Block Combinations I |
+| 115 | Counting Block Combinations II |
+| 116 | Red, Green or Blue Tiles |
+| 117 | Red, Green, and Blue Tiles |
+| 118 | Pandigital Prime Sets |
+| 119 | Digit Power Sum |
+| 120 | Square Remainders |
+| 121 | Disc Game Prize Fund |
+| 122 | Efficient Exponentiation |
+| 123 | Prime Square Remainders |
+| 124 | Ordered Radicals |
+| 125 | Palindromic Sums |
+| 126 | Cuboid Layers |
+| 127 | abc-hits |
+| 128 | Hexagonal Tile Differences |
+| 129 | Repunit Divisibility |
+| 130 | Composites with Prime Repunit Property |
+| 131 | Prime Cube Partnership |
+| 132 | Large Repunit Factors |
+| 133 | Repunit Nonfactors |
+| 134 | Prime Pair Connection |
+| 135 | Same Differences |
+| 136 | Singleton Difference |
+| 137 | Fibonacci Golden Nuggets |
+| 138 | Special Isosceles Triangles |
+| 139 | Pythagorean Tiles |
+| 140 | Modified Fibonacci Golden Nuggets |
+| 141 | Square Progressive Numbers |
+| 142 | Perfect Square Collection |
+| 143 | Torricelli Triangles |
+| 144 | Laser Beam Reflections  |
+| 145 | Reversible Numbers |
+| 146 | Investigating a Prime Pattern  |
+| 147 | Rectangles in Cross-hatched Grids |
+| 148 | Exploring Pascal's Triangle |
+| 149 | Maximum-sum Subsequence |
+| 150 | Sub-triangle Sums |
+| 151 | A Preference for A5 |
+| 152 | Sums of Square Reciprocals |
+| 153 | Investigating Gaussian Integers |
+| 154 | Exploring Pascal's Pyramid |
+| 155 | Counting Capacitor Circuits |
+| 156 | Counting Digits |
+| 157 | Base-10 Diophantine Reciprocal |
+| 158 | Lexicographical Neighbours |
+| 159 | Digital Root Sums of Factorisations |
+| 160 | Factorial Trailing Digits |
+| 161 | Triominoes |
+| 162 | Hexadecimal Numbers |
+| 163 | Cross-hatched Triangles |
+| 164 | Three Consecutive Digital Sum Limit |
+| 165 | Intersections |
+| 166 | Criss Cross |
+| 167 | Investigating Ulam Sequences |
+| 168 | Number Rotations |
+| 169 | Sums of Powers of Two |
+| 170 | Pandigital Concatenating Products |
+| 171 | Square Sum of the Digital Squares |
+| 172 | Few Repeated Digits |
+| 173 | Hollow Square Laminae I |
+| 174 | Hollow Square Laminae II |
+| 175 | Fractions and Sum of Powers of Two |
+| 176 | Common Cathetus Right-angled Triangles |
+| 177 | Integer Angled Quadrilaterals |
+| 178 | Step Numbers |
+| 179 | Consecutive Positive Divisors |
+| 180 | Golden Triplets |
+| 181 | Grouping Two Different Coloured Objects |
+| 182 | RSA Encryption |
+| 183 | Maximum Product of Parts |
+| 184 | Triangles Containing the Origin |
+| 185 | Number Mind |
+| 186 | Connectedness of a Network |
+| 187 | Semiprimes |
+| 188 | Hyperexponentiation |
+| 189 | Tri-colouring a Triangular Grid |
+| 190 | Maximising a Weighted Product |
+| 191 | Prize Strings |
+| 192 | Best Approximations |
+| 193 | Squarefree Numbers |
+| 194 | Coloured Configurations |
+| 195 | 60-degree Triangle Inscribed Circles |
+| 196 | Prime Triplets |
+| 197 | A Recursively Defined Sequence |
+| 198 | Ambiguous Numbers |
+| 199 | Iterative Circle Packing |
+| 200 | Prime-proof Squbes |
+| 201 | Subsets with a Unique Sum |
+| 202 | Laserbeam |
+| 203 | Squarefree Binomial Coefficients |
+| 204 | Generalised Hamming Numbers |
+| 205 | Dice Game |
+| 206 | Concealed Square |
+| 207 | Integer Partition Equations |
+| 208 | Robot Walks |
+| 209 | Circular Logic |
+| 210 | Obtuse Angled Triangles |
+| 211 | Divisor Square Sum |
+| 212 | Combined Volume of Cuboids |
+| 213 | Flea Circus |
+| 214 | Totient Chains |
+| 215 | Crack-free Walls |
+| 216 | The Primality of 2n^2 - 1 |
+| 217 | Balanced Numbers |
+| 218 | Perfect Right-angled Triangles |
+| 219 | Skew-cost Coding |
+| 220 | Heighway Dragon |
+| 221 | Alexandrian Integers |
+| 222 | Sphere Packing |
+| 223 | Almost Right-angled Triangles I |
+| 224 | Almost Right-angled Triangles II |
+| 225 | Tribonacci Non-divisors |
+| 226 | A Scoop of Blancmange |
+| 227 | The Chase |
+| 228 | Minkowski Sums |
+| 229 | Four Representations Using Squares |
+| 230 | Fibonacci Words |
+| 231 | Prime Factorisation of Binomial Coefficients |
+| 232 | The Race |
+| 233 | Lattice Points on a Circle |
+| 234 | Semidivisible Numbers |
+| 235 | An Arithmetic Geometric Sequence |
+| 236 | Luxury Hampers |
+| 237 | Tours on a 4 \times N Playing Board |
+| 238 | Infinite String Tour |
+| 239 | Twenty-two Foolish Primes |
+| 240 | Top Dice |
+| 241 | Perfection Quotients |
+| 242 | Odd Triplets |
+| 243 | Resilience |
+| 244 | Sliders |
+| 245 | Coresilience |
+| 246 | Tangents to an Ellipse |
+| 247 | Squares Under a Hyperbola |
+| 248 | Euler's Totient Function Equals 13! |
+| 249 | Prime Subset Sums |
+| 250 | 250250 |
+| 251 | Cardano Triplets |
+| 252 | Convex Holes |
+| 253 | Tidying Up A |
+| 254 | Sums of Digit Factorials |
+| 255 | Rounded Square Roots |
+| 256 | Tatami-Free Rooms |
+| 257 | Angular Bisectors |
+| 258 | A Lagged Fibonacci Sequence |
+| 259 | Reachable Numbers |
+| 260 | Stone Game |
+| 261 | Pivotal Square Sums |
+| 262 | Mountain Range |
+| 263 | An Engineers' Dream Come True |
+| 264 | Triangle Centres |
+| 265 | Binary Circles |
+| 266 | Pseudo Square Root |
+| 267 | Billionaire |
+| 268 | At Least Four Distinct Prime Factors Less Than 100 |
+| 269 | Polynomials with at Least One Integer Root |
+| 270 | Cutting Squares |
+| 271 | Modular Cubes, Part 1 |
+| 272 | Modular Cubes, Part 2 |
+| 273 | Sum of Squares |
+| 274 | Divisibility Multipliers |
+| 275 | Balanced Sculptures |
+| 276 | Primitive Triangles |
+| 277 | A Modified Collatz Sequence |
+| 278 | Linear Combinations of Semiprimes |
+| 279 | Triangles with Integral Sides and an Integral Angle  |
+| 280 | Ant and Seeds |
+| 281 | Pizza Toppings |
+| 282 | The Ackermann Function |
+| 283 | Integer Sided Triangles with Integral Area/perimeter Ratio |
+| 284 | Steady Squares |
+| 285 | Pythagorean Odds |
+| 286 | Scoring Probabilities |
+| 287 | Quadtree Encoding (a Simple Compression Algorithm) |
+| 288 | An Enormous Factorial |
+| 289 | Eulerian Cycles |
+| 290 | Digital Signature |
+| 291 | Panaitopol Primes |
+| 292 | Pythagorean Polygons |
+| 293 | Pseudo-Fortunate Numbers |
+| 294 | Sum of Digits - Experience #23 |
+| 295 | Lenticular Holes |
+| 296 | Angular Bisector and Tangent |
+| 297 | Zeckendorf Representation |
+| 298 | Selective Amnesia |
+| 299 | Three Similar Triangles |
+| 300 | Protein Folding |
+| 301 | Nim |
+| 302 | Strong Achilles Numbers |
+| 303 | Multiples with Small Digits |
+| 304 | Primonacci |
+| 305 | Reflexive Position |
+| 306 | Paper-strip Game |
+| 307 | Chip Defects |
+| 308 | An Amazing Prime-generating Automaton |
+| 309 | Integer Ladders |
+| 310 | Nim Square |
+| 311 | Biclinic Integral Quadrilaterals |
+| 312 | Cyclic Paths on Sierpiński Graphs |
+| 313 | Sliding Game |
+
+SAINT input history uses GetFreeHistory("SAINT:integral"). If dedicated history
+slots are exhausted, the prompt falls back to _EDIT_HISTORY_. Existing HistRepair
+installations can reclaim unused slots on exit; no AutoLoad entries are added.
