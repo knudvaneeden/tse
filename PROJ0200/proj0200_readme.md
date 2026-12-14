@@ -1,4 +1,35 @@
-# PROJ0200 - 1.0.0.0.599
+# PROJ0200 - 1.0.0.0.602
+
+Version 1.0.0.0.602 adds a LISP source-file prompt with a bundled default example.
+
+Version 1.0.0.0.601 returns to the main Project menu after parser cancellation,
+completion or errors. Result buffers remain open.
+
+Version 1.0.0.0.600 adds four parser packages under Parse projects.
+
+Parse projects > contains four alphabetically sorted parser packages:
+BNFPARSER 1.0.0.0.14: validate BNF/EBNF grammar and generate a SAL recognizer.
+FORTHPARSER 1.0.0.0.5: lexical scan, syntax parsing and integer execution.
+LISPPARSER 1.0.0.0.3: parse, lex, token table, syntax tree and integer evaluator.
+LOGOPARSER 1.0.0.0.1: parse and interpret the supported Logo subset.
+
+Each package has its own directory, INI, readme, grammar and examples.
+BNF, Forth and Logo prompt for input files; bundled samples are defaults.
+LISP prompts for its source file, defaulting to example_evaluate.lisp beside
+lispparser.mac. Change [Parser] Input in lispparser.ini to choose another default.
+Accept the example, then choose P to parse or E to evaluate square(5), yielding 25. For Logo, use LOGOPARSER/example.logo;
+for Forth, FORTHPARSER/example.fth; for BNF, BNFPARSER/example.ebnf.
+BNFPARSER-generated sources must be compiled separately before execution.
+The generic and arithmetic runtime/semantics templates are included.
+
+build.bat compiles all four parser entry points in their own directories.
+Paths are resolved from each executing macro; the launcher leaves CurrDir alone.
+Fixed Ask history IDs were replaced with GetFreeHistory names and a fallback to
+_EDIT_HISTORY_ when exhausted. FORTHPARSER now has the same fallback. Generated
+BNF recognizers use a named input history too. Existing HistRepair installations
+can reclaim unused slots on exit. No AutoLoad entries are added.
+REGEXENGINE was intentionally omitted from this menu at the user's request;
+its existing Search projects integration is unchanged.
 
 Version 1.0.0.0.599 integrates Goose (.goose), using COMGOOSE version 13.
 
@@ -76,7 +107,7 @@ See PROJECTEULER/projecteuler_readme.txt. No AutoLoad changes.
 
 Updated: 2026-12-11 (Europe/Amsterdam)
 
-Version 1.0.0.0.599 includes proj0200readmeshort.txt in the ZIP root, with the
+Version 1.0.0.0.602 includes proj0200readmeshort.txt in the ZIP root, with the
 email-ready feature overview and complete compiler and Unicode category lists.
 
 Version 1.0.0.0.587 fixes the sorting input parser string parameter assignment.
@@ -1148,7 +1179,7 @@ Choose **Data structure projects >** and one of **Bubble sort, Heap sort, Insert
 
 ## HISTORY
 
-- Version 1.0.0.0.599: Fixed SAL error 2338 in SALoad by trimming the constant source string parameter into a local input string. Sorting algorithms and validation behavior are unchanged. Windows compilation remains unverified.
+- Version 1.0.0.0.602: Fixed SAL error 2338 in SALoad by trimming the constant source string parameter into a local input string. Sorting algorithms and validation behavior are unchanged. Windows compilation remains unverified.
 
 - Version 1.0.0.0.586: Added seven sorting animation menu entries in the external data structure menu, backed by a separate SAL .si macro. Includes sample INI, complete TSE text traces, offline browser replay and playback controls. Algorithms support signed values and duplicates. Logic tests: 1092 algorithm cases and playback DOM tests passed. Windows SAL compilation and browser launch remain unverified.
 
