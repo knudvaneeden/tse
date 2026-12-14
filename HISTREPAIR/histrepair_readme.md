@@ -1,15 +1,15 @@
 # HistRepair
 
-**README version:** 1.0.0.0.0  
+**README version:** 1.0.0.0.18  
 **HistRepair source version:** 1.1 (12 September 2026)  
-**Last updated:** Saturday 12 September 2026, 15:30:42 CEST  
+**Last updated:** 14 December 2026, 23:45 CET  
 **Session:** Create HISTREPAIR MarkDown Readme
 
 ## Description
 
 HistRepair is a TSE SAL macro by Carlo Hogeveen that checks, repairs, and optimizes The SemWare Editor's history lists. TSE stores these lists between sessions in `tsehist.dat` in the TSE load directory.
 
-The macro can also display the existing history lists and their values. A selected macro-created history list can be deleted manually.
+The macro can also display history lists and their values. Press Del on a macro-created history name row to remove it from the live history immediately.
 
 HistRepair performs its automatic repair work only when all of the following conditions are true:
 
@@ -55,13 +55,17 @@ TSE provides only 127 numbers, 1 through 127, for macro-created history lists. T
 
 ## Safety and backup files
 
+Put `histrepair.ini` beside the loaded macro. Settings are read when the macro loads. `Backup=false` (default) skips permanent manual Del backups; the temporary reload file is removed after use. Set `Backup=true` to retain manual snapshots and the disk backup. Automatic shutdown repair still requires backups. `Log=false` (default) writes no new entries and leaves existing logs intact. Set `Log=true` to resume logging. If upgrading, update the setting in your installed INI or use the bundled one.
+
 Before changing the history data, HistRepair requires successful backups of the relevant `tsehist.dat` and history-buffer states. It also records a description of its changes in:
 
 ```text
 tsehist_HistRepair.log
 ```
 
-The log is stored in the TSE load directory. If repairs or optimizations were made, an AutoLoaded HistRepair can offer to open this log during a later TSE session.
+The log is stored beside the loaded `HistRepair.mac`. Compile `HistRepair.s` in that same directory to keep the log beside the source as well. The log directory must be writable. Backups and `tsehist.dat` remain in the TSE load directory.
+
+New log entries use `YYYY-MM-DD HH:MM:SS - filename (linenumber, columnnumber) INFO|WARN|ERROR <message>`. When the file is absent or the event does not refer to a specific file position, the coordinates are shown as `(n/a, n/a)`. The filename still identifies the file the event concerns. Existing log entries are not rewritten.
 
 For additional safety:
 
@@ -88,7 +92,7 @@ The source itself recommends compiling the macro in TSE's `mac` directory.
 5. Close TSE normally.
 6. HistRepair checks, repairs, and optimizes the histories while TSE is closing.
 7. Start TSE again.
-8. Inspect `tsehist_HistRepair.log` in the TSE load directory, or execute/load HistRepair again so it can offer a link to the log when changes were recorded.
+8. Inspect `tsehist_HistRepair.log` beside `HistRepair.mac`.
 
 If another TSE session is running when this session closes, HistRepair deliberately does no repair work.
 
@@ -113,7 +117,7 @@ An actual check can add approximately one second to TSE's closing time. Selectin
 
 ### View history lists
 
-Displays the known history lists and their values. A macro-created list can be selected and deleted manually. Manually deleting a list automatically enables a one-time repair/optimization check so that high history numbers can be reclaimed when TSE closes.
+Displays history lists and their values. Highlight a macro-created name row and press Del. HistRepair saves snapshots, verifies the live history count, and writes the edited history to tsehist.dat immediately. A 0 or -1 name row is removed individually. For a unique valid ID, its values are removed as well. Shared positive IDs and built-in histories are protected. Use one editor per history file to prevent a second editor from overwriting the updated file later.
 
 ### Check for errors every
 
@@ -153,7 +157,7 @@ Confirm that:
 - TSE was closed normally;
 - `tsehist.dat` exists in the TSE load directory.
 
-The log primarily records actual repairs and optimizations, so a clean history may produce no new repair report.
+Turning on the one-time check writes a request entry immediately. Del in the viewer is separate and logs a successful live removal.
 
 ### Unknown history signature
 
@@ -174,10 +178,90 @@ A history check can add about one second to the closing time. Change the recurri
 | `HistRepair.s` | TSE SAL source code. |
 | `HistRepair.mac` | Compiled macro created by TSE. |
 | `tsehist.dat` | TSE's persistent history data in the load directory. |
-| `tsehist_HistRepair.log` | Cumulative HistRepair report in the load directory. |
+| `tsehist_HistRepair.log` | Repair reports and one-time check diagnostics beside the loaded macro. |
 | HistRepair backup files | Safety copies created before applicable changes. |
 
 ## Version history
+
+### Package and README 1.0.0.0.18 - 15 December 2026
+
+- Renamed `<no synonym>` to `<unrecognized built-in ID>` in the viewer and its text export. These rows remain visible; history values are unchanged.
+
+### Package and README 1.0.0.0.17 - 14 December 2026
+
+- Ctrl+S opens an editable filename prompt prefilled with HistoryListFile. Escape cancels. Changing the prompt does not change the INI setting.
+- A row labeled <no synonym> is a built-in history ID with stored values but no matching name in HistRepair's lookup table.
+
+### Package and README 1.0.0.0.16 - 14 December 2026
+
+- Press Ctrl+S in the history list to save the complete displayed summary (headings, IDs, names and counts) as plain text, then return to the list. This does not export the individual stored values or change TSE history.
+- Set HistoryListFile in the [HistRepair] section of histrepair.ini. The bundled Windows default is c:\temp\historylist.txt; on Linux, set it to /tmp/historylist.txt. The destination directory must already exist. Reload the macro after changing the INI.
+- Logging remains off by default.
+
+### Package and README 1.0.0.0.15 - 14 December 2026
+
+- Logging defaults to off in both the bundled INI and the macro's fallback. History repair and backup settings are unchanged.
+
+### Package and README 1.0.0.0.14 - 14 December 2026
+
+- Looks up built-in history names by literal numeric ID instead of regular expressions. Custom IDs bypass this lookup. Logging stays enabled for testing.
+
+### Package and README 1.0.0.0.13 - 14 December 2026
+
+- Builds one summary row per built-in or nameless custom ID from value counts. Opening the viewer does not delete history values. Logging stays enabled for testing.
+
+### Package and README 1.0.0.0.12 - 14 December 2026, 23:32 CET
+
+- Labels value-only IDs 1 through 127 as nameless custom histories. Del removes their values only after confirming the ID has no name record. Logging stays on for this test.
+
+### Package and README 1.0.0.0.11 - 14 December 2026, 23:27 CET
+
+- Removed unused process-name collection and skipped the manual backup filename check when backups are off. Kept the automatic repair session guard and manual write verification.
+- Test defaults: `Backup=false`, `Log=true`.
+
+### Package and README 1.0.0.0.10
+
+- Added optional manual deletion backups and logging in `histrepair.ini`, and enabled overwriting the existing history file on a successful manual removal.
+
+### Package and README 1.0.0.0.9 - 14 December 2026, 23:18 CET
+
+- Removed the process-count gate from manual deletion. HistRepair backs up the existing on-disk history, reloads the edited history, then writes it to tsehist.dat immediately if the live count is correct. The automatic shutdown check is unchanged. Use only one editor per history file to avoid another editor overwriting it later.
+
+### Package and README 1.0.0.0.8 - 14 December 2026, 23:17 CET
+
+- Logs the process count and matched Windows executable names when Del checks whether it is safe to remove a history entry. The warning distinguishes zero matches from multiple matches. The safety check and deletion behavior are unchanged.
+
+### Package and README 1.0.0.0.7 - 14 December 2026, 23:08 CET
+
+- Replaced the numeric placeholder with `(n/a, n/a)` in new log entries. Immediate history removal is unchanged.
+
+### Package and README 1.0.0.0.6 - 14 December 2026, 23:06 CET
+
+- Del now removes the selected macro-created history name from a backed-up copy and reloads the live history immediately, without using the native deletion call.
+
+### Package and README 1.0.0.0.5 - 14 December 2026, 23:00 CET
+
+- Logs shutdown-hook registration and identifies HistRepair's own unload paths. An unload without a self-unload reason does not identify which external action unloaded the macro.
+- Keeps the repair logic unchanged.
+
+### Package and README 1.0.0.0.4 - 14 December 2026, 22:54 CET
+
+- Removed the native deletion call. Invalid rows are handled by HistRepair's existing backup-and-repair path.
+- Added diagnostics for shutdown-hook entry, the pending flag at shutdown, and unloading with a repair pending.
+
+### Package and README 1.0.0.0.3 - 14 December 2026, 22:46 CET
+
+- Applied the standard timestamp, filename, position, and severity format to new log entries.
+
+### Package and README 1.0.0.0.2 - 14 December 2026, 22:36 CET
+
+- Moved the log beside the installed macro. Added diagnostics for one-time requests, skipped shutdown checks, and repair outcomes.
+
+### Package and README 1.0.0.0.1 - 14 December 2026, 22:24 CET
+
+- Pressing Del on a malformed -1 or 0 row in the history viewer schedules the normal backed-up repair, rather than passing an invalid ID to DelHistory.
+- Leave HistRepair loaded, close every other TSE session, then close the current one normally. Restart TSE and check the log and list again.
+- Blank name records no longer take part in the severe-corruption test. Invalid IDs derived from value records no longer appear in the built-in list.
 
 ### README 1.0.0.0.0 - 12 September 2026, 15:30:42 CEST
 
@@ -186,7 +270,7 @@ A history check can add about one second to the closing time. Change the recurri
 - Added installation, one-time use, AutoLoad setup, menu help, safety information, and troubleshooting.
 - Clarified that repairs occur while the only TSE session is closing.
 
-Future README revisions should continue as `1.0.0.0.1`, `1.0.0.0.2`, and so on.
+Future README revisions should continue as `1.0.0.0.12` and so on.
 
 ## Credits
 
