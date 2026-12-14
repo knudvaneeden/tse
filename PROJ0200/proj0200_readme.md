@@ -1,4 +1,26 @@
-# PROJ0200 - 1.0.0.0.598
+# PROJ0200 - 1.0.0.0.599
+
+Version 1.0.0.0.599 integrates Goose (.goose), using COMGOOSE version 13.
+
+Goose (.goose) is integrated using the tested COMGOOSE 1.0.0.0.13 package:
+language recognition, computerlanguages.txt, compiler rule, batch runner,
+Hello World, five-error example, syntax definition and Ctags regex parser.
+Use Load projects to open each language example from a .goose buffer.
+Import PROJ0200COMPILERSETTINGS/comgoosebatcompilersetting_goose.txt into your
+TSE compile configuration. Put PROJ0200COMPILERS on PATH, or configure the full
+COMGOOSE.BAT path in the imported rule. Set COMGOOSE_EXE to your goose.exe path;
+the supplied batch default is G:\LANGUAGE\COMPUTER\GOOSE\goose.exe.
+COMGOOSE runs goose run. Native TCC formats primary JSON errors for TSE;
+CMD retains raw JSON. The original diagnostic stream is printed as well.
+The error fixture expects lines 5, 10, 15, 20, 25, each at column 18.
+Convert PROJ0200SYNTAXHIGHLIGHTS/goose.txt to goose.syn with the existing
+Change projects > syntax-highlight conversion commands. The listsynext.txt
+mapping associates .goose with goose. Syntax binaries require TSE compilation.
+Ctags uses the package-wide proj0200_ctags_languages.conf; the original
+Universal Ctags goose.ctags is also retained in CTAGSEXAMPLES for reference.
+The regex parser indexes single-line functions, structs, enums, constants and
+variables. It does not track lexical scope. Goose remains distinct from Go.
+Goose itself must be installed separately. No AutoLoad entries are added.
 
 Version 1.0.0.0.598 reuses an already loaded Image macro for Newton-Raphson.
 The bundled Image is loaded only if no Image macro is loaded.
@@ -54,7 +76,7 @@ See PROJECTEULER/projecteuler_readme.txt. No AutoLoad changes.
 
 Updated: 2026-12-11 (Europe/Amsterdam)
 
-Version 1.0.0.0.598 includes proj0200readmeshort.txt in the ZIP root, with the
+Version 1.0.0.0.599 includes proj0200readmeshort.txt in the ZIP root, with the
 email-ready feature overview and complete compiler and Unicode category lists.
 
 Version 1.0.0.0.587 fixes the sorting input parser string parameter assignment.
@@ -1126,7 +1148,7 @@ Choose **Data structure projects >** and one of **Bubble sort, Heap sort, Insert
 
 ## HISTORY
 
-- Version 1.0.0.0.598: Fixed SAL error 2338 in SALoad by trimming the constant source string parameter into a local input string. Sorting algorithms and validation behavior are unchanged. Windows compilation remains unverified.
+- Version 1.0.0.0.599: Fixed SAL error 2338 in SALoad by trimming the constant source string parameter into a local input string. Sorting algorithms and validation behavior are unchanged. Windows compilation remains unverified.
 
 - Version 1.0.0.0.586: Added seven sorting animation menu entries in the external data structure menu, backed by a separate SAL .si macro. Includes sample INI, complete TSE text traces, offline browser replay and playback controls. Algorithms support signed values and duplicates. Logic tests: 1092 algorithm cases and playback DOM tests passed. Windows SAL compilation and browser launch remain unverified.
 
