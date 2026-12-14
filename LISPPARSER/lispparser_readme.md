@@ -1,4 +1,4 @@
-# LISP Parser for TSE SAL — 1.0.0.0.3
+# LISP Parser for TSE SAL — 1.0.0.0.4
 
 Date: 2026-11-18
 
@@ -42,7 +42,7 @@ Open `example_evaluate.lisp` in TSE, run `lispparser`, enter `E`.
 Expected Evaluation buffer:
 
 ```text
-LISP Evaluation - version 1.0.0.0.3
+LISP Evaluation - version 1.0.0.0.4
 Integer Lisp evaluator (define/lambda, + - * /)
 Result 1: defined square
 Result 2: 25
@@ -72,6 +72,13 @@ This interpreter deliberately starts small. It is not a complete implementation 
 
 ## Version history
 
-- **1.0.0.0.3:** E mode (integer evaluator), define/lambda/function calls, arithmetic, separate evaluation test cases, K-mode summary fix.
+- **1.0.0.0.4:** E mode (integer evaluator), define/lambda/function calls, arithmetic, separate evaluation test cases, K-mode summary fix.
 - **1.0.0.0.2:** token listing K and syntax-tree T modes.
 - **1.0.0.0.1:** lexer, syntax parser, syntax-error positioning.
+
+
+## Version 1.0.0.0.4 - Default input filename (2026-12-14)
+
+The macro now prompts for an input filename, prefilled with the current TSE buffer's filename. Press Enter to use that file. A blank entry processes the current buffer, including unnamed files. Enter another existing filename to open that file in TSE and process it. Cancel leaves the editor unchanged. The prompt uses `_EDIT_HISTORY_` to avoid allocating another dedicated history slot. No external runtime is needed.
+
+The P/L/K/T/E modes, lexical analysis, syntax tree, and interpreter are otherwise unchanged.

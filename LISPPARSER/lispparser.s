@@ -1,6 +1,7 @@
 // lispparser.s - LISP lexer and recursive-descent parser for TSE SAL
-// Version 1.0.0.0.3 - 2026-11-18
-// Parses the CURRENT buffer. E mode interprets a small integer Lisp subset.
+// Version 1.0.0.0.4 - 2026-12-14
+// Default input: current buffer/file, with optional filename override.
+// E mode interprets a small integer Lisp subset.
 // Build: sc32 lispparser.s
 
 #define LP_EOF     0
@@ -120,7 +121,7 @@ integer proc LPOpenView(string viewname)
     if lpOutputBuffer == 0
         return (FALSE)
     endif
-    InsertText("LISP " + viewname + " - version 1.0.0.0.3", _INSERT_)
+    InsertText("LISP " + viewname + " - version 1.0.0.0.4", _INSERT_)
     GotoBufferId(lpSourceBuffer)
     return (TRUE)
 end
@@ -728,6 +729,8 @@ proc Main()
     string mode[8] = "P"
     string ini[255]
     string setting[20]
+    string inputFile[255]
+    string initialFile[255]
     integer parsed
     if NumFiles() == 0
         Warn("Open a LISP source file in TSE first")
@@ -739,6 +742,23 @@ proc Main()
     lpMaxDepth = Val(setting)
     if lpMaxDepth < 1
         lpMaxDepth = 128
+    endif
+    // Default to the current source file, as in the PROJ0200 input-file dialog.
+    // Blank input keeps the current buffer (including an unnamed buffer).
+    initialFile = CurrFilename()
+    inputFile = initialFile
+    if not Ask("LISP input file (blank = current buffer):", inputFile, _EDIT_HISTORY_)
+        return ()
+    endif
+    if Length(inputFile) > 0 and inputFile <> initialFile
+        if not FileExists(inputFile)
+            Warn("LISP input file does not exist: " + inputFile)
+            return ()
+        endif
+        if not EditThisFile(inputFile)
+            Warn("Could not load LISP input file: " + inputFile)
+            return ()
+        endif
     endif
     if not Ask("LISP: P=parse L=lex K=tokens T=tree E=eval:", mode, 91)
         return ()
