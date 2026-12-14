@@ -1,8 +1,8 @@
 # HistRepair
 
-**README version:** 1.0.0.0.18  
+**README version:** 1.0.0.0.19  
 **HistRepair source version:** 1.1 (12 September 2026)  
-**Last updated:** 14 December 2026, 23:45 CET  
+**Last updated:** 15 December 2026, 00:11 CET  
 **Session:** Create HISTREPAIR MarkDown Readme
 
 ## Description
@@ -55,9 +55,9 @@ TSE provides only 127 numbers, 1 through 127, for macro-created history lists. T
 
 ## Safety and backup files
 
-Put `histrepair.ini` beside the loaded macro. Settings are read when the macro loads. `Backup=false` (default) skips permanent manual Del backups; the temporary reload file is removed after use. Set `Backup=true` to retain manual snapshots and the disk backup. Automatic shutdown repair still requires backups. `Log=false` (default) writes no new entries and leaves existing logs intact. Set `Log=true` to resume logging. If upgrading, update the setting in your installed INI or use the bundled one.
+Put `histrepair.ini` beside the loaded macro. Settings are read when the macro loads. `Backup=false` (default) skips permanent manual Del backups. Set `Backup=true` to retain manual snapshots and the disk backup. Automatic shutdown repair no longer creates permanent snapshots; it removes its temporary reload file after use. Existing snapshots are left alone.
 
-Before changing the history data, HistRepair requires successful backups of the relevant `tsehist.dat` and history-buffer states. It also records a description of its changes in:
+With `Log=true`, HistRepair writes to one log only. With `Log=false` (default), it writes no new entries and leaves existing logs intact:
 
 ```text
 tsehist_HistRepair.log
@@ -182,6 +182,10 @@ A history check can add about one second to the closing time. Change the recurri
 | HistRepair backup files | Safety copies created before applicable changes. |
 
 ## Version history
+
+### Package and README 1.0.0.0.19 - 15 December 2026
+
+- Removed legacy shutdown repair snapshots. Automatic repair uses a temporary reload file, and optional logging still uses only the existing HistRepair log.
 
 ### Package and README 1.0.0.0.18 - 15 December 2026
 
