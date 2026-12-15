@@ -1,4 +1,23 @@
-# PROJ0200 - 1.0.0.0.606
+# PROJ0200 - 1.0.0.0.610
+
+Version 610 moves Troubleshoot and Replace submenu definitions into
+projtools.mac to reduce proj.mac size after compiler error 2332.
+The menu labels, replacement divider and bundled tools are retained.
+Rebuild the complete package with build.bat.
+
+
+Version 609 adds Troubleshoot projects > Histrepair... using HistRepair
+package 1.0.0.0.19. It opens the HistRepair menu to view history lists and
+configure checks. Repair checks normally run at normal TSE exit when this
+is the sole TSE session and a check is due. An already loaded HistRepair
+is reused; otherwise the bundled HISTREPAIR/HistRepair.mac is launched.
+No AutoLoad entry is added. Logging and backup remain off by default.
+The bundled export Ask uses a dedicated named GetFreeHistory history.
+Build with build.bat before running. Windows runtime testing is pending.
+
+
+Version 608 moves Data structure projects under Run projects.
+All existing data structures and sorting animations remain available there.
 
 Version 606 completes the Ask history migration across bundled sources.
 Each logical input uses a stable named GetFreeHistory() history. Previously
@@ -10,7 +29,7 @@ The BNF runtime template and bundled reference sources are included.
 Windows SAL compilation and runtime validation remain pending.
 
 
-Version 1.0.0.0.606 adds an interactive Folding action menu instead of only
+Version 1.0.0.0.610 adds an interactive Folding action menu instead of only
 loading shortcut keys. Mark lines before selecting Fold marked lines.
 
 Version 1.0.0.0.604 includes the supplied compiled goose.syn in
@@ -138,7 +157,7 @@ See PROJECTEULER/projecteuler_readme.txt. No AutoLoad changes.
 
 Updated: 2026-12-11 (Europe/Amsterdam)
 
-Version 1.0.0.0.606 includes proj0200readmeshort.txt in the ZIP root, with the
+Version 1.0.0.0.610 includes proj0200readmeshort.txt in the ZIP root, with the
 email-ready feature overview and complete compiler and Unicode category lists.
 
 Version 1.0.0.0.587 fixes the sorting input parser string parameter assignment.
@@ -1210,7 +1229,7 @@ Choose **Data structure projects >** and one of **Bubble sort, Heap sort, Insert
 
 ## HISTORY
 
-- Version 1.0.0.0.606: Fixed SAL error 2338 in SALoad by trimming the constant source string parameter into a local input string. Sorting algorithms and validation behavior are unchanged. Windows compilation remains unverified.
+- Version 1.0.0.0.610: Fixed SAL error 2338 in SALoad by trimming the constant source string parameter into a local input string. Sorting algorithms and validation behavior are unchanged. Windows compilation remains unverified.
 
 - Version 1.0.0.0.586: Added seven sorting animation menu entries in the external data structure menu, backed by a separate SAL .si macro. Includes sample INI, complete TSE text traces, offline browser replay and playback controls. Algorithms support signed values and duplicates. Logic tests: 1092 algorithm cases and playback DOM tests passed. Windows SAL compilation and browser launch remain unverified.
 
@@ -4334,3 +4353,31 @@ listed below for reference.
 SAINT input history uses GetFreeHistory("SAINT:integral"). If dedicated history
 slots are exhausted, the prompt falls back to _EDIT_HISTORY_. Existing HistRepair
 installations can reclaim unused slots on exit; no AutoLoad entries are added.
+
+
+PROJ0200 1.0.0.0.610 - Prolog computer language
+
+Integrated from prolog1.0.0.0.12.zip (GNU Prolog).
+Prolog is recognized for .pro and .prolog; .pro is in computerlanguages.txt.
+From a .pro buffer use Load projects for Hello World, compiler settings,
+multiple-error source, and Ctags example. No new main menu is needed.
+
+Import PROJ0200COMPILERSETTINGS/comprologbatcompilersetting_pro.txt into TSE
+compiler settings. Put PROJ0200COMPILERS on PATH, or edit the imported command
+to the full COMPROLOG.BAT path. GNU Prolog is installed separately.
+COMPROLOG.BAT retains the tested version 1.0.0.0.12 configuration:
+PROLOG_EXE=G:\language\computer\prolog\gnuprolog\bin\gplc.exe.
+Edit its user configuration for another installation. The compiler rule passes
+all six TSE arguments. The runner compiles once, captures diagnostics for
+TSE line/column navigation, and runs the program only after success.
+The error fixture expects errors at lines 5, 9 and 13 (columns may vary).
+
+The supplied prolog.txt and compiled prolog.syn are in
+PROJ0200SYNTAXHIGHLIGHTS; existing listsynext.txt mappings are retained.
+The package-wide proj0200_ctags_languages.conf has one ProjProlog definition,
+using the supplied case-sensitive predicate patterns. The original prolog.ctags
+is in CTAGSEXAMPLES. Regex tagging recognizes conventional unquoted predicate
+heads and may also match body goals; it is not a full Prolog parser.
+Use .pro rather than .pl, which retains its existing Perl meaning here.
+No AutoLoad entries were added; existing dedicated Ask histories are retained.
+Static integration checks passed. Windows/TCC/CMD runtime testing is pending.
