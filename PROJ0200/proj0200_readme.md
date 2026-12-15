@@ -1,4 +1,35 @@
-# PROJ0200 - 1.0.0.0.602
+# PROJ0200 - 1.0.0.0.606
+
+Version 606 completes the Ask history migration across bundled sources.
+Each logical input uses a stable named GetFreeHistory() history. Previously
+compliant names are retained; fixed IDs, shared histories and omitted histories
+are replaced. Allocation failure cancels the prompt with a warning instead of
+using another history. HistRepair can reclaim slots at normal TSE exit when
+already configured; this release adds no AutoLoad entry.
+The BNF runtime template and bundled reference sources are included.
+Windows SAL compilation and runtime validation remain pending.
+
+
+Version 1.0.0.0.606 adds an interactive Folding action menu instead of only
+loading shortcut keys. Mark lines before selecting Fold marked lines.
+
+Version 1.0.0.0.604 includes the supplied compiled goose.syn in
+PROJ0200SYNTAXHIGHLIGHTS. Goose syntax no longer needs initial conversion.
+
+Version 1.0.0.0.603 adds Folding under Delete projects.
+
+Delete projects > Folding... opens fold/unfold/save actions and usage help.
+The integrated source adds a -menu option to Folding 1.0.0.0.3; its INI is retained.
+No AutoLoad entry is added. After loading, the editor has these Folding keys:
+F11 fold the marked line block; Shift+F11 unfold at cursor; Ctrl+F11 unfold all.
+Shift+F12 unfold and save; Ctrl+Shift+F12 unfold and Save As;
+Alt+Shift+F12 save while preserving folds. These F12 combinations overlap with
+other packages' keys; key precedence depends on the loaded macros. Customize
+the Folding key definitions and recompile if needed.
+Folding replaces source lines with placeholders and stores their text in hidden
+buffers and .folding.N.dat sidecars. Keep the sidecars beside folded source files;
+use Folding's safe-save commands when saving conventional unfolded source.
+See FOLDING/folding_readme.md for persistence, nested folds and configuration.
 
 Version 1.0.0.0.602 adds a LISP source-file prompt with a bundled default example.
 
@@ -44,9 +75,9 @@ the supplied batch default is G:\LANGUAGE\COMPUTER\GOOSE\goose.exe.
 COMGOOSE runs goose run. Native TCC formats primary JSON errors for TSE;
 CMD retains raw JSON. The original diagnostic stream is printed as well.
 The error fixture expects lines 5, 10, 15, 20, 25, each at column 18.
-Convert PROJ0200SYNTAXHIGHLIGHTS/goose.txt to goose.syn with the existing
-Change projects > syntax-highlight conversion commands. The listsynext.txt
-mapping associates .goose with goose. Syntax binaries require TSE compilation.
+The supplied compiled PROJ0200SYNTAXHIGHLIGHTS/goose.syn is included alongside
+goose.txt. The listsynext.txt mapping associates .goose with goose. If editing
+the syntax text later, regenerate goose.syn using the syntax conversion commands.
 Ctags uses the package-wide proj0200_ctags_languages.conf; the original
 Universal Ctags goose.ctags is also retained in CTAGSEXAMPLES for reference.
 The regex parser indexes single-line functions, structs, enums, constants and
@@ -107,7 +138,7 @@ See PROJECTEULER/projecteuler_readme.txt. No AutoLoad changes.
 
 Updated: 2026-12-11 (Europe/Amsterdam)
 
-Version 1.0.0.0.602 includes proj0200readmeshort.txt in the ZIP root, with the
+Version 1.0.0.0.606 includes proj0200readmeshort.txt in the ZIP root, with the
 email-ready feature overview and complete compiler and Unicode category lists.
 
 Version 1.0.0.0.587 fixes the sorting input parser string parameter assignment.
@@ -1179,7 +1210,7 @@ Choose **Data structure projects >** and one of **Bubble sort, Heap sort, Insert
 
 ## HISTORY
 
-- Version 1.0.0.0.602: Fixed SAL error 2338 in SALoad by trimming the constant source string parameter into a local input string. Sorting algorithms and validation behavior are unchanged. Windows compilation remains unverified.
+- Version 1.0.0.0.606: Fixed SAL error 2338 in SALoad by trimming the constant source string parameter into a local input string. Sorting algorithms and validation behavior are unchanged. Windows compilation remains unverified.
 
 - Version 1.0.0.0.586: Added seven sorting animation menu entries in the external data structure menu, backed by a separate SAL .si macro. Includes sample INI, complete TSE text traces, offline browser replay and playback controls. Algorithms support signed values and duplicates. Logic tests: 1092 algorithm cases and playback DOM tests passed. Windows SAL compilation and browser launch remain unverified.
 
