@@ -1,0 +1,36 @@
+COMLEAN version 1.0.0.0.8
+Shell: TCC or CMD
+filename=f:\BBC\taal\mathproduct2integers5atend\mathproduct2integers5atend.lean
+CHECK: Lean leanprover/lean4:v4.34.1
+CHECK OK
+RUN:
+'square_ending_in_5' depends on axioms: [propext, Classical.choice, Quot.sound]
+'last_two_digits' depends on axioms: [propext, Classical.choice, Quot.sound]
+'consecutive_product_even' depends on axioms: [propext, Classical.choice, Quot.sound]
+'square_modulo_200' depends on axioms: [propext, Classical.choice, Quot.sound]
+'any_integer_ending_in_5' depends on axioms: [propext, Classical.choice, Quot.sound]
+Square ending in 5 - version 1.0.0.0.1
+======================================
+-85 * -85 = 7225
+-75 * -75 = 5625
+-65 * -65 = 4225
+-55 * -55 = 3025
+-45 * -45 = 2025
+-35 * -35 = 1225
+-25 * -25 = 625
+-15 * -15 = 225
+-5 * -5 = 25
+5 * 5 = 25
+15 * 15 = 225
+25 * 25 = 625
+35 * 35 = 1225
+45 * 45 = 2025
+55 * 55 = 3025
+65 * 65 = 4225
+75 * 75 = 5625
+85 * 85 = 7225
+95 * 95 = 9025
+
+All five mathematical theorems accepted.
+QED.
+Press any key when ready...
