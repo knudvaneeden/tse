@@ -1,4 +1,14 @@
-# PROJ0200 - 1.0.0.0.610
+# PROJ0200 - 1.0.0.0.613
+
+Version 613 adds Scratch 3 (.sb3), COMSCRATCH v8, compiler settings,
+GUI project examples and syntax files. Load projects launches .sb3 examples
+in Scratch Desktop. See DOCS/scratch_integration.txt.
+
+Version 612 adds Racket (.rkt): COMRACKET v7, compiler settings, examples,
+syntax highlighting and Ctags. See DOCS/racket_integration.txt.
+
+Version 611 adds Crystal (.cr): COMCRYSTAL v7, compiler settings, examples,
+syntax highlighting and Ctags support. See DOCS/crystal_integration.txt.
 
 Version 610 moves Troubleshoot and Replace submenu definitions into
 projtools.mac to reduce proj.mac size after compiler error 2332.
@@ -29,7 +39,7 @@ The BNF runtime template and bundled reference sources are included.
 Windows SAL compilation and runtime validation remain pending.
 
 
-Version 1.0.0.0.610 adds an interactive Folding action menu instead of only
+Version 1.0.0.0.613 adds an interactive Folding action menu instead of only
 loading shortcut keys. Mark lines before selecting Fold marked lines.
 
 Version 1.0.0.0.604 includes the supplied compiled goose.syn in
@@ -157,7 +167,7 @@ See PROJECTEULER/projecteuler_readme.txt. No AutoLoad changes.
 
 Updated: 2026-12-11 (Europe/Amsterdam)
 
-Version 1.0.0.0.610 includes proj0200readmeshort.txt in the ZIP root, with the
+Version 1.0.0.0.613 includes proj0200readmeshort.txt in the ZIP root, with the
 email-ready feature overview and complete compiler and Unicode category lists.
 
 Version 1.0.0.0.587 fixes the sorting input parser string parameter assignment.
@@ -1229,7 +1239,7 @@ Choose **Data structure projects >** and one of **Bubble sort, Heap sort, Insert
 
 ## HISTORY
 
-- Version 1.0.0.0.610: Fixed SAL error 2338 in SALoad by trimming the constant source string parameter into a local input string. Sorting algorithms and validation behavior are unchanged. Windows compilation remains unverified.
+- Version 1.0.0.0.613: Fixed SAL error 2338 in SALoad by trimming the constant source string parameter into a local input string. Sorting algorithms and validation behavior are unchanged. Windows compilation remains unverified.
 
 - Version 1.0.0.0.586: Added seven sorting animation menu entries in the external data structure menu, backed by a separate SAL .si macro. Includes sample INI, complete TSE text traces, offline browser replay and playback controls. Algorithms support signed values and duplicates. Logic tests: 1092 algorithm cases and playback DOM tests passed. Windows SAL compilation and browser launch remain unverified.
 
@@ -4355,7 +4365,7 @@ slots are exhausted, the prompt falls back to _EDIT_HISTORY_. Existing HistRepai
 installations can reclaim unused slots on exit; no AutoLoad entries are added.
 
 
-PROJ0200 1.0.0.0.610 - Prolog computer language
+PROJ0200 1.0.0.0.613 - Prolog computer language
 
 Integrated from prolog1.0.0.0.12.zip (GNU Prolog).
 Prolog is recognized for .pro and .prolog; .pro is in computerlanguages.txt.
@@ -4381,3 +4391,96 @@ heads and may also match body goals; it is not a full Prolog parser.
 Use .pro rather than .pl, which retains its existing Perl meaning here.
 No AutoLoad entries were added; existing dedicated Ask histories are retained.
 Static integration checks passed. Windows/TCC/CMD runtime testing is pending.
+
+
+CRYSTAL COMPUTER LANGUAGE - PROJ0200 1.0.0.0.613
+
+Crystal (.cr) is integrated using the tested COMCRYSTAL 1.0.0.0.7 package.
+Hello World, compiler settings, error source and Ctags examples can be opened
+from Load projects while editing a .cr file. The existing syntax mapping
+crystal -> cr crystal is retained; .cr is added to computerlanguages.txt.
+The uploaded crystal.txt and compiled crystal.syn are included unchanged.
+Crystal remains separate from Crystal Reports (.crp).
+
+Import PROJ0200COMPILERSETTINGS/comcrystalbatcompilersetting_cr.txt into TSE
+compiler settings. Put PROJ0200COMPILERS on PATH, or use the full COMCRYSTAL.BAT
+path in the rule. Edit only the batch user configuration if your installation
+differs. The supplied tested paths are:
+CRYSTAL_EXE=c:\users\knud_\scoop\shims\crystal.exe
+CRYSTAL_PATH_EXTRA=c:\users\knud_\scoop\shims
+The runner builds once in the source directory, captures diagnostics for
+TSE line/column navigation, and runs only after a successful compilation.
+Crystal normally stops at the first error; fix it and rerun the error example.
+The Crystal toolchain, linker and SDK must already be installed/configured.
+No separate Crystal build.bat or AutoLoad entry is added.
+
+Ctags uses ProjCrystal in proj0200_ctags_languages.conf. The standalone
+CTAGSEXAMPLES/crystal.ctags and ddd.cr fixture are also included. Case-sensitive
+regex rules index conventional type declarations, named methods, macros,
+aliases and constants. Operator methods, generated definitions and lexical
+scope are not fully parsed. Static integration checks are separate from
+Windows/TCC/CMD runtime testing of the combined package, which remains pending.
+
+
+RACKET COMPUTER LANGUAGE - PROJ0200 1.0.0.0.613
+
+Racket (.rkt) uses the tested COMRACKET 1.0.0.0.7 package. Its runner,
+compiler settings, Hello World, error example and syntax files are unchanged.
+The current computerlanguages.txt is preserved with .rkt merged in.
+Load projects can open each example/settings/Ctags file from a .rkt buffer.
+The existing syntax mapping racket -> rkt racket is retained.
+
+Import PROJ0200COMPILERSETTINGS/comracketbatcompilersetting_rkt.txt into
+TSE compiler settings. Put PROJ0200COMPILERS on PATH, or edit the imported
+command to the full COMRACKET.BAT path. Racket is installed separately.
+Default executable: G:\language\computer\racket\racket.exe.
+Override it with COMRACKET_EXE or edit the batch user configuration.
+COMRACKET_PAUSE=0 suppresses the final pause. The wrapper runs once directly;
+no separate build.bat or helper runtime is introduced.
+The error fixture has deliberate unbound identifiers at lines 5 and 7.
+Racket reports the first error; comment it out to check the second.
+See DOCS/racket_readme.md (renamed from the standalone readme.txt).
+
+Ctags uses ProjRacket in proj0200_ctags_languages.conf; the standalone
+CTAGSEXAMPLES/racket.ctags and ddd.rkt fixture are included. Case-sensitive
+regex rules index conventional single-line define, define-syntax,
+define-syntax-rule, struct and module declarations. They do not fully parse
+quoted/commented forms, nested scope or macro-generated definitions.
+Racket remains separate from Scheme and the integrated LISP parser.
+No AutoLoad entries were added. Static integration checks passed; the
+combined package still needs Windows/TCC/CMD runtime testing.
+
+
+SCRATCH COMPUTER LANGUAGE - PROJ0200 1.0.0.0.613
+
+Integrated from scratch1.0.0.0.8.zip. COMSCRATCH, compiler settings, both .sb3
+examples and both syntax files are unchanged. .sb3 is registered in the current
+computerlanguages.txt without replacing the existing language list.
+Scratch 3 projects are ZIP archives. Their Hello World and error-example
+Load projects actions launch PROJ0200COMPILERS/COMSCRATCH.BAT with the project
+path, instead of loading the binary archive as text in TSE. Select the Scratch
+language through the existing language/example picker, or use the supplied
+compiler-settings/BAT example as the current buffer for these loader actions.
+Settings, BAT and documentation examples still open normally as text in TSE.
+The non-binary directory loader excludes .sb3 files.
+
+Import PROJ0200COMPILERSETTINGS/comscratchbatcompilersetting_sb3.txt into
+TSE compiler settings. Put PROJ0200COMPILERS on PATH, or use the full BAT path
+in the imported command. Set COMSCRATCH_EXE or edit the batch configuration
+if the default G:\language\computer\scratch\scratch 3.exe differs locally.
+COMSCRATCH_PAUSE=0 disables the optional final pause. No build.bat or helper
+runtime is added. No AutoLoad entry is added.
+
+Scratch Desktop is a visual editor. If a command-line launch only opens it,
+use File > Load from your computer and select the .sb3 project. Click the green
+flag to run Hello World. A zero launcher exit code is not proof of loading or
+running the project. The error example deliberately contains malformed
+project.json and tests GUI project-load failure, not text compiler errors.
+There is no ordinary source line/column or jump from TSE to a visual block.
+
+Ctags cannot index compressed visual blocks as ordinary text declarations.
+The Ctags-example loader therefore opens this explanation; no fake Scratch
+Ctags parser is registered. Syntax files are for Scratch text descriptions,
+not for editing the .sb3 archives. See DOCS/scratch_readme.md for instructions.
+Static archive/integration checks are separate from combined Windows runtime
+testing, which remains pending.
