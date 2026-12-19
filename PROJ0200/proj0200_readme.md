@@ -1,4 +1,17 @@
-# PROJ0200 - 1.0.0.0.613
+# PROJ0200 - 1.0.0.0.616
+
+Version 616 adds Arduino (.ino), COMARDUINO v4, compiler settings,
+Hello World, errors, native syntax files and Ctags C++ mapping.
+See DOCS/arduino_integration.txt.
+
+Version 615 replaces solidity.syn with the native TSE-generated file
+from solidity1.0.0.0.10.zip. The installed binary is preserved byte-for-byte.
+Use native TSE/syncfg2 output for Solidity syntax compatibility.
+
+
+Version 614 adds Solidity (.sol), COMSOLIDITY v9, compiler settings,
+Hello World, error examples, syntax highlighting and Ctags.
+See DOCS/solidity_integration.txt.
 
 Version 613 adds Scratch 3 (.sb3), COMSCRATCH v8, compiler settings,
 GUI project examples and syntax files. Load projects launches .sb3 examples
@@ -39,7 +52,7 @@ The BNF runtime template and bundled reference sources are included.
 Windows SAL compilation and runtime validation remain pending.
 
 
-Version 1.0.0.0.613 adds an interactive Folding action menu instead of only
+Version 1.0.0.0.616 adds an interactive Folding action menu instead of only
 loading shortcut keys. Mark lines before selecting Fold marked lines.
 
 Version 1.0.0.0.604 includes the supplied compiled goose.syn in
@@ -167,7 +180,7 @@ See PROJECTEULER/projecteuler_readme.txt. No AutoLoad changes.
 
 Updated: 2026-12-11 (Europe/Amsterdam)
 
-Version 1.0.0.0.613 includes proj0200readmeshort.txt in the ZIP root, with the
+Version 1.0.0.0.616 includes proj0200readmeshort.txt in the ZIP root, with the
 email-ready feature overview and complete compiler and Unicode category lists.
 
 Version 1.0.0.0.587 fixes the sorting input parser string parameter assignment.
@@ -1239,7 +1252,7 @@ Choose **Data structure projects >** and one of **Bubble sort, Heap sort, Insert
 
 ## HISTORY
 
-- Version 1.0.0.0.613: Fixed SAL error 2338 in SALoad by trimming the constant source string parameter into a local input string. Sorting algorithms and validation behavior are unchanged. Windows compilation remains unverified.
+- Version 1.0.0.0.616: Fixed SAL error 2338 in SALoad by trimming the constant source string parameter into a local input string. Sorting algorithms and validation behavior are unchanged. Windows compilation remains unverified.
 
 - Version 1.0.0.0.586: Added seven sorting animation menu entries in the external data structure menu, backed by a separate SAL .si macro. Includes sample INI, complete TSE text traces, offline browser replay and playback controls. Algorithms support signed values and duplicates. Logic tests: 1092 algorithm cases and playback DOM tests passed. Windows SAL compilation and browser launch remain unverified.
 
@@ -4365,7 +4378,7 @@ slots are exhausted, the prompt falls back to _EDIT_HISTORY_. Existing HistRepai
 installations can reclaim unused slots on exit; no AutoLoad entries are added.
 
 
-PROJ0200 1.0.0.0.613 - Prolog computer language
+PROJ0200 1.0.0.0.616 - Prolog computer language
 
 Integrated from prolog1.0.0.0.12.zip (GNU Prolog).
 Prolog is recognized for .pro and .prolog; .pro is in computerlanguages.txt.
@@ -4393,7 +4406,7 @@ No AutoLoad entries were added; existing dedicated Ask histories are retained.
 Static integration checks passed. Windows/TCC/CMD runtime testing is pending.
 
 
-CRYSTAL COMPUTER LANGUAGE - PROJ0200 1.0.0.0.613
+CRYSTAL COMPUTER LANGUAGE - PROJ0200 1.0.0.0.616
 
 Crystal (.cr) is integrated using the tested COMCRYSTAL 1.0.0.0.7 package.
 Hello World, compiler settings, error source and Ctags examples can be opened
@@ -4422,7 +4435,7 @@ scope are not fully parsed. Static integration checks are separate from
 Windows/TCC/CMD runtime testing of the combined package, which remains pending.
 
 
-RACKET COMPUTER LANGUAGE - PROJ0200 1.0.0.0.613
+RACKET COMPUTER LANGUAGE - PROJ0200 1.0.0.0.616
 
 Racket (.rkt) uses the tested COMRACKET 1.0.0.0.7 package. Its runner,
 compiler settings, Hello World, error example and syntax files are unchanged.
@@ -4451,7 +4464,7 @@ No AutoLoad entries were added. Static integration checks passed; the
 combined package still needs Windows/TCC/CMD runtime testing.
 
 
-SCRATCH COMPUTER LANGUAGE - PROJ0200 1.0.0.0.613
+SCRATCH COMPUTER LANGUAGE - PROJ0200 1.0.0.0.616
 
 Integrated from scratch1.0.0.0.8.zip. COMSCRATCH, compiler settings, both .sb3
 examples and both syntax files are unchanged. .sb3 is registered in the current
@@ -4484,3 +4497,61 @@ Ctags parser is registered. Syntax files are for Scratch text descriptions,
 not for editing the .sb3 archives. See DOCS/scratch_readme.md for instructions.
 Static archive/integration checks are separate from combined Windows runtime
 testing, which remains pending.
+
+
+SOLIDITY COMPUTER LANGUAGE - PROJ0200 1.0.0.0.616
+
+Integrated from solidity1.0.0.0.9.zip. The compiler runner, TSE settings,
+Hello World, error example and syntax files are unchanged. .sol is merged
+into the current computerlanguages.txt; Solidity is recognized independently.
+The syntax mapping is solidity -> sol. From a .sol buffer, Load projects can
+open Hello World, the compiler BAT, compiler settings, error source and Ctags.
+
+Import PROJ0200COMPILERSETTINGS/comsoliditybatcompilersetting_sol.txt into TSE
+compiler settings. Put PROJ0200COMPILERS on PATH, or edit the imported command
+to the full COMSOLIDITY.BAT path. Install the compiler separately.
+Default: G:\LANGUAGE\COMPUTER\SOLIDITY\solc-windows.exe.
+COMSOLIDITY_EXE overrides the executable; COMSOLIDITY_PAUSE=0 skips the pause.
+The runner retains v9's TSE diagnostic formatting and line/column navigation.
+It compiles to EVM bytecode and ABI; it does not execute or deploy contracts.
+No separate build.bat or AutoLoad entry is added.
+See DOCS/solidity_readme.md for compiler setup and Windows shell tests.
+
+Ctags uses ProjSolidity in proj0200_ctags_languages.conf. The standalone
+CTAGSEXAMPLES/solidity.ctags and ddd.sol fixture are included. Case-sensitive
+regex patterns index conventional contracts, interfaces, libraries, named
+functions, events, errors, structures, enums, type aliases and modifiers.
+They do not fully parse nested scope, comments or declarations split across
+multiple lines. Static integration checks passed; combined Windows/TCC/CMD
+runtime testing remains pending.
+
+
+ARDUINO COMPUTER LANGUAGE - PROJ0200 1.0.0.0.616
+
+Integrated from arduino1.0.0.0.4.zip. The tested batch, compiler settings,
+Hello World, error source, native syntax files and Ctags fixtures are retained
+unchanged. .ino is merged into the current computerlanguages.txt. Existing
+arduino -> ino arduino pde syntax mapping is retained; .ino is not mapped to cpp.
+From a .ino buffer, Load projects opens Hello World, the compiler BAT,
+compiler settings, multiple-error source or Ctags example.
+
+Import PROJ0200COMPILERSETTINGS/comarduinobatcompilersetting_ino.txt into TSE
+compiler settings. Put PROJ0200COMPILERS on PATH, or use the full BAT path in
+the rule. Arduino CLI and the selected board core are installed separately.
+Default CLI: G:\LANGUAGE\COMPUTER\ARDUINO\arduino-cli.exe.
+COMARDUINO_EXE overrides the executable; COMARDUINO_FQBN chooses the board
+(default arduino:avr:uno); COMARDUINO_PAUSE=0 skips the final pause.
+The wrapper compiles only; it does not upload to or require a physical board.
+Standalone .ino sources are staged in temporary named sketch folders. Normal
+matching Arduino sketch directories compile in place. Original sources remain
+untouched, and formatted TSE diagnostics point to their original filenames.
+The error fixture expects errors at lines 4, 9 and 14.
+No PowerShell, external helper script, separate build.bat or AutoLoad entry
+is introduced. See DOCS/arduino_readme.md for installation and shell tests.
+
+Ctags maps .ino to the existing C++ parser using the supplied arduino.ctags
+rule in proj0200_ctags_languages.conf. The standalone rule and ddd.ino fixture
+are in CTAGSEXAMPLES. Native arduino.syn and arduino.txt are copied unchanged;
+use native TSE/syncfg2 to regenerate the binary after editing the syntax text.
+Static integration checks passed; combined Windows/TCC/CMD runtime testing
+remains pending.
