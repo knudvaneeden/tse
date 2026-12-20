@@ -1,4 +1,45 @@
-# PROJ0200 - 1.0.0.0.616
+# PROJ0200 - 1.0.0.0.622
+
+Version 622 returns to the main Project menu after either Save projects
+backup action: TSEHISTBACKUP or COMPILEDATBACKUP. Missing macros, backup
+errors and successful backups all resume the existing menu loop. The bundled
+backup macros and INI files are unchanged. Static checks passed; TSE runtime
+verification remains pending.
+
+
+Version 621 adds Save projects > COMPILEDATBACKUP: Back up compile.dat...
+using the supplied COMPILEDATBACKUP 1.0.0.0.1 package unchanged.
+The macro and its INI are bundled under COMPILEDATBACKUP and compiled by
+the main build.bat. BackupDirectory defaults to D:\; choose an existing
+absolute destination in COMPILEDATBACKUP/compiledatbackup.ini.
+ShowSuccess=1 displays a non-blocking success message. Timestamped backup
+names include seconds and collision suffixes. The macro copies the existing
+compile.dat on disk, without changing the source. It does not first save
+any unsaved live compiler-settings changes. No AutoLoad entry is added.
+Static menu/build checks passed; combined Windows runtime testing is pending.
+
+
+Version 620 adds Save projects > TSEHISTBACKUP: Back up tsehist.dat...
+using the supplied tsehistbackup1.0.0.0.6 package, retained unchanged under
+TSEHISTBACKUP. Build it with the main build.bat. Configuration remains beside
+the compiled macro: TSEHISTBACKUP/tsehistbackup.ini.
+Default destination is D:\; choose an existing absolute backup directory
+in BackupDirectory. ShowSuccess=1 displays a non-blocking success message.
+Backup names use YYYYMMDDHHMMSS, with suffixes for same-second collisions.
+The macro copies the existing tsehist.dat from the active TSE load directory;
+it does not first save live histories. It does not repair or modify that file.
+No AutoLoad entry or new Ask history is introduced.
+Static menu/build checks passed; combined Windows runtime testing is pending.
+
+
+Version 619 adds Io (.io), COMIO v9, compiler settings, Hello World,
+error examples, syntax highlighting and Ctags. See DOCS/io_integration.txt.
+
+Version 618 adds F# (.fs), COMFSHARP v8, compiler settings, Hello World,
+error examples, syntax highlighting and Ctags. See DOCS/fsharp_integration.txt.
+
+Version 617 adds D (.d), COMD v8, compiler settings, Hello World,
+error examples, syntax highlighting and Ctags. See DOCS/d_integration.txt.
 
 Version 616 adds Arduino (.ino), COMARDUINO v4, compiler settings,
 Hello World, errors, native syntax files and Ctags C++ mapping.
@@ -52,7 +93,7 @@ The BNF runtime template and bundled reference sources are included.
 Windows SAL compilation and runtime validation remain pending.
 
 
-Version 1.0.0.0.616 adds an interactive Folding action menu instead of only
+Version 1.0.0.0.622 adds an interactive Folding action menu instead of only
 loading shortcut keys. Mark lines before selecting Fold marked lines.
 
 Version 1.0.0.0.604 includes the supplied compiled goose.syn in
@@ -180,7 +221,7 @@ See PROJECTEULER/projecteuler_readme.txt. No AutoLoad changes.
 
 Updated: 2026-12-11 (Europe/Amsterdam)
 
-Version 1.0.0.0.616 includes proj0200readmeshort.txt in the ZIP root, with the
+Version 1.0.0.0.622 includes proj0200readmeshort.txt in the ZIP root, with the
 email-ready feature overview and complete compiler and Unicode category lists.
 
 Version 1.0.0.0.587 fixes the sorting input parser string parameter assignment.
@@ -1252,7 +1293,7 @@ Choose **Data structure projects >** and one of **Bubble sort, Heap sort, Insert
 
 ## HISTORY
 
-- Version 1.0.0.0.616: Fixed SAL error 2338 in SALoad by trimming the constant source string parameter into a local input string. Sorting algorithms and validation behavior are unchanged. Windows compilation remains unverified.
+- Version 1.0.0.0.622: Fixed SAL error 2338 in SALoad by trimming the constant source string parameter into a local input string. Sorting algorithms and validation behavior are unchanged. Windows compilation remains unverified.
 
 - Version 1.0.0.0.586: Added seven sorting animation menu entries in the external data structure menu, backed by a separate SAL .si macro. Includes sample INI, complete TSE text traces, offline browser replay and playback controls. Algorithms support signed values and duplicates. Logic tests: 1092 algorithm cases and playback DOM tests passed. Windows SAL compilation and browser launch remain unverified.
 
@@ -4378,7 +4419,7 @@ slots are exhausted, the prompt falls back to _EDIT_HISTORY_. Existing HistRepai
 installations can reclaim unused slots on exit; no AutoLoad entries are added.
 
 
-PROJ0200 1.0.0.0.616 - Prolog computer language
+PROJ0200 1.0.0.0.622 - Prolog computer language
 
 Integrated from prolog1.0.0.0.12.zip (GNU Prolog).
 Prolog is recognized for .pro and .prolog; .pro is in computerlanguages.txt.
@@ -4406,7 +4447,7 @@ No AutoLoad entries were added; existing dedicated Ask histories are retained.
 Static integration checks passed. Windows/TCC/CMD runtime testing is pending.
 
 
-CRYSTAL COMPUTER LANGUAGE - PROJ0200 1.0.0.0.616
+CRYSTAL COMPUTER LANGUAGE - PROJ0200 1.0.0.0.622
 
 Crystal (.cr) is integrated using the tested COMCRYSTAL 1.0.0.0.7 package.
 Hello World, compiler settings, error source and Ctags examples can be opened
@@ -4435,7 +4476,7 @@ scope are not fully parsed. Static integration checks are separate from
 Windows/TCC/CMD runtime testing of the combined package, which remains pending.
 
 
-RACKET COMPUTER LANGUAGE - PROJ0200 1.0.0.0.616
+RACKET COMPUTER LANGUAGE - PROJ0200 1.0.0.0.622
 
 Racket (.rkt) uses the tested COMRACKET 1.0.0.0.7 package. Its runner,
 compiler settings, Hello World, error example and syntax files are unchanged.
@@ -4464,7 +4505,7 @@ No AutoLoad entries were added. Static integration checks passed; the
 combined package still needs Windows/TCC/CMD runtime testing.
 
 
-SCRATCH COMPUTER LANGUAGE - PROJ0200 1.0.0.0.616
+SCRATCH COMPUTER LANGUAGE - PROJ0200 1.0.0.0.622
 
 Integrated from scratch1.0.0.0.8.zip. COMSCRATCH, compiler settings, both .sb3
 examples and both syntax files are unchanged. .sb3 is registered in the current
@@ -4499,7 +4540,7 @@ Static archive/integration checks are separate from combined Windows runtime
 testing, which remains pending.
 
 
-SOLIDITY COMPUTER LANGUAGE - PROJ0200 1.0.0.0.616
+SOLIDITY COMPUTER LANGUAGE - PROJ0200 1.0.0.0.622
 
 Integrated from solidity1.0.0.0.9.zip. The compiler runner, TSE settings,
 Hello World, error example and syntax files are unchanged. .sol is merged
@@ -4526,7 +4567,7 @@ multiple lines. Static integration checks passed; combined Windows/TCC/CMD
 runtime testing remains pending.
 
 
-ARDUINO COMPUTER LANGUAGE - PROJ0200 1.0.0.0.616
+ARDUINO COMPUTER LANGUAGE - PROJ0200 1.0.0.0.622
 
 Integrated from arduino1.0.0.0.4.zip. The tested batch, compiler settings,
 Hello World, error source, native syntax files and Ctags fixtures are retained
@@ -4553,5 +4594,86 @@ Ctags maps .ino to the existing C++ parser using the supplied arduino.ctags
 rule in proj0200_ctags_languages.conf. The standalone rule and ddd.ino fixture
 are in CTAGSEXAMPLES. Native arduino.syn and arduino.txt are copied unchanged;
 use native TSE/syncfg2 to regenerate the binary after editing the syntax text.
+Static integration checks passed; combined Windows/TCC/CMD runtime testing
+remains pending.
+
+
+D COMPUTER LANGUAGE - PROJ0200 1.0.0.0.622
+
+Integrated from d1.0.0.0.8.zip. COMD, compiler settings, Hello World,
+multiple-error source, both syntax files and the original readme are unchanged.
+.d is merged into the current computerlanguages.txt. Existing d -> d syntax
+mapping is retained. From a .d buffer, Load projects opens Hello World,
+compiler BAT, compiler settings, multiple-error source or Ctags example.
+
+Import PROJ0200COMPILERSETTINGS/comdbatcompilersetting_d.txt into TSE compiler
+settings. Put PROJ0200COMPILERS on PATH, or use the full COMD.BAT path in the
+imported rule. Edit only the batch user configuration if your compiler differs.
+Default DMD: g:\language\computer\d\dmd2\windows\bin64\dmd.exe.
+The tested v8 runner and diagnostic line/column tags are retained unchanged.
+DMD must be installed separately. See DOCS/d_readme.md for shell tests,
+configuration options and output handling. No separate build.bat or AutoLoad
+entry is added. No new history prompts are introduced.
+
+Ctags uses the case-sensitive ProjD regex parser, mapped only to .d; Dart
+remains separate. CTAGSEXAMPLES/d.ctags and ddd.d are included. Conventional
+single-line modules, named types/templates, functions/methods and assignment
+aliases are indexed. Complex templates, qualifiers, multiline declarations,
+comments and lexical scope are not fully parsed. Static integration checks
+passed; combined Windows/TCC/CMD runtime testing remains pending.
+
+
+F# COMPUTER LANGUAGE - PROJ0200 1.0.0.0.622
+
+Integrated from fsharp1.0.0.0.8.zip. COMFSHARP, compiler settings, Hello World,
+error source, both syntax files and the original readme are unchanged.
+.fs is merged into the current computerlanguages.txt. Existing fsharp syntax
+mapping for fs fsx fsharp is retained. From a .fs buffer, Load projects opens
+Hello World, compiler BAT, compiler settings, error source or Ctags example.
+
+Import PROJ0200COMPILERSETTINGS/comfsharpbatcompilersetting_fs.txt into TSE
+compiler settings. Put PROJ0200COMPILERS on PATH, or use its full BAT path in
+the imported rule. Check FSHARP_EXE in the batch user configuration; the
+original Visual Studio 2022 Professional fsc.exe path is retained. The wrapper
+uses fsc.exe directly; no dotnet.exe, .fsproj, PowerShell or other helper is
+introduced. Original v8 diagnostic tags and error navigation are preserved.
+See DOCS/fsharp_readme.md for setup and native shell tests. No separate
+build.bat or AutoLoad entry is added; no new history prompt is introduced.
+
+Ctags uses the case-sensitive ProjFSharp regex parser for conventional
+single-line modules/namespaces, types, let bindings and named instance/static
+members. CTAGSEXAMPLES/fsharp.ctags and ddd.fs are included. Complex patterns,
+backtick identifiers, multiline declarations, comments and lexical scope are
+not fully parsed. F# remains separate from Forth and Fortran.
+Static integration checks passed; combined Windows/TCC/CMD runtime testing
+remains pending.
+
+
+IO COMPUTER LANGUAGE - PROJ0200 1.0.0.0.622
+
+Integrated from io1.0.0.0.9.zip. COMIO, compiler settings, Hello World,
+error source, native syntax files and original readme are unchanged.
+.io is merged into the existing computerlanguages.txt. Existing io -> io
+syntax mapping is retained. From a .io buffer, Load projects opens Hello
+World, compiler BAT, compiler settings, error source or Ctags example.
+
+Import PROJ0200COMPILERSETTINGS/comiobatcompilersetting_io.txt into TSE
+compiler settings. Put PROJ0200COMPILERS on PATH, or use the full COMIO.BAT
+path in the imported rule. Io must be installed separately. Default:
+g:\language\computer\io\iolanguage\bin\io.exe.
+COMIO_EXE overrides the executable; COMIO_PAUSE=0 skips the pause.
+The interpreter runs once; combined stdout/stderr is captured unchanged.
+The v9 diagnostic rule retains native reported line numbers but deliberately
+leaves Column unset: Io's reported character offset is not a source column.
+Runtime exceptions without native location fields have no precise jump.
+Io stops at the first error; fix it and rerun to test the next. Some builds
+may return zero even after printing an exception. See DOCS/io_readme.md.
+No helper program, PowerShell, separate build.bat or AutoLoad entry is added.
+No new history prompts are introduced.
+
+Ctags uses case-sensitive ProjIo regex rules for conventional :=/::= slot
+and method assignments. CTAGSEXAMPLES/io.ctags and ddd.io are included.
+Dynamic setSlot calls, multiline assignment forms, comments and lexical
+scope are not fully parsed. Methods may also appear as slots.
 Static integration checks passed; combined Windows/TCC/CMD runtime testing
 remains pending.
