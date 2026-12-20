@@ -1,4 +1,109 @@
-# PROJ0200 - 1.0.0.0.622
+# PROJ0200 - 1.0.0.0.623
+
+## Current language and product inventory
+
+95 named language/product integrations are covered by 98 compiler/configuration
+rules. BBC BASIC Console, Fortran and HTML each have two entries. External
+compiler installations remain separate from package configuration. PJL and
+the bundled parser/data-structure tools are additional package facilities.
+
+- Ada
+- Apache Ant
+- APL (GNU APL)
+- Arduino
+- ASP
+- Assembly (NASM, Windows x64)
+- AutoHotkey v2
+- Awk
+- BBC BASIC Console (two rule entries)
+- Bison, with Borland C++
+- BrainF
+- C (Borland C)
+- C# (.NET)
+- C++ (Borland C++)
+- Clojure
+- CMD / Windows batch
+- COBOL (GnuCOBOL)
+- Common Lisp (CLISP)
+- Crystal
+- D
+- Dart
+- Delphi
+- DTD
+- Eiffel
+- Elixir
+- Emacs Lisp
+- Erlang
+- F#
+- FLEX, with Borland C++
+- Forth (Gforth)
+- Fortran (two extension entries)
+- Go
+- Goose
+- Graphviz DOT
+- Groovy
+- Haskell
+- HTML (two extension entries)
+- InterBase
+- Io
+- Java
+- JavaScript (including Node.js)
+- JSON
+- Julia
+- Kotlin
+- LaTeX (MiKTeX)
+- Lean
+- Logo (Berkeley Logo)
+- Lua
+- Make (Borland Make)
+- Maple (Maple V Student / Mint)
+- Markdown (Markdeep)
+- Mathematica
+- MATLAB
+- Mermaid
+- Microsoft Access
+- MongoDB (mongosh)
+- MySQL
+- Node.js (separate configuration)
+- OCaml
+- Octave
+- Oracle SQL / PL/SQL
+- Perl (Strawberry Perl)
+- PHP
+- PostgreSQL
+- PowerShell
+- Prolog (GNU Prolog)
+- Python
+- R
+- Racket
+- React JSX
+- Rocq
+- Ruby
+- Rust
+- Scala 3
+- Scheme (Chez Scheme)
+- Scratch 3
+- Slick-C
+- Solidity
+- SQL Server Transact-SQL (sqlcmd)
+- SQLite
+- Swift
+- TCC (JPSoft)
+- Tcl
+- TSE SAL
+- TypeScript
+- VBScript
+- Verilog
+- VHDL
+- Vimscript
+- Visual Basic .NET
+- XML
+- XSD
+- XSLT 1.0
+- YAML
+- Zig
+
+
 
 Version 622 returns to the main Project menu after either Save projects
 backup action: TSEHISTBACKUP or COMPILEDATBACKUP. Missing macros, backup
@@ -93,7 +198,7 @@ The BNF runtime template and bundled reference sources are included.
 Windows SAL compilation and runtime validation remain pending.
 
 
-Version 1.0.0.0.622 adds an interactive Folding action menu instead of only
+Version 1.0.0.0.623 adds an interactive Folding action menu instead of only
 loading shortcut keys. Mark lines before selecting Fold marked lines.
 
 Version 1.0.0.0.604 includes the supplied compiled goose.syn in
@@ -221,7 +326,7 @@ See PROJECTEULER/projecteuler_readme.txt. No AutoLoad changes.
 
 Updated: 2026-12-11 (Europe/Amsterdam)
 
-Version 1.0.0.0.622 includes proj0200readmeshort.txt in the ZIP root, with the
+Version 1.0.0.0.623 includes proj0200readmeshort.txt in the ZIP root, with the
 email-ready feature overview and complete compiler and Unicode category lists.
 
 Version 1.0.0.0.587 fixes the sorting input parser string parameter assignment.
@@ -1293,7 +1398,7 @@ Choose **Data structure projects >** and one of **Bubble sort, Heap sort, Insert
 
 ## HISTORY
 
-- Version 1.0.0.0.622: Fixed SAL error 2338 in SALoad by trimming the constant source string parameter into a local input string. Sorting algorithms and validation behavior are unchanged. Windows compilation remains unverified.
+- Version 1.0.0.0.623: Fixed SAL error 2338 in SALoad by trimming the constant source string parameter into a local input string. Sorting algorithms and validation behavior are unchanged. Windows compilation remains unverified.
 
 - Version 1.0.0.0.586: Added seven sorting animation menu entries in the external data structure menu, backed by a separate SAL .si macro. Includes sample INI, complete TSE text traces, offline browser replay and playback controls. Algorithms support signed values and duplicates. Logic tests: 1092 algorithm cases and playback DOM tests passed. Windows SAL compilation and browser launch remain unverified.
 
@@ -4419,7 +4524,7 @@ slots are exhausted, the prompt falls back to _EDIT_HISTORY_. Existing HistRepai
 installations can reclaim unused slots on exit; no AutoLoad entries are added.
 
 
-PROJ0200 1.0.0.0.622 - Prolog computer language
+PROJ0200 1.0.0.0.623 - Prolog computer language
 
 Integrated from prolog1.0.0.0.12.zip (GNU Prolog).
 Prolog is recognized for .pro and .prolog; .pro is in computerlanguages.txt.
@@ -4447,7 +4552,7 @@ No AutoLoad entries were added; existing dedicated Ask histories are retained.
 Static integration checks passed. Windows/TCC/CMD runtime testing is pending.
 
 
-CRYSTAL COMPUTER LANGUAGE - PROJ0200 1.0.0.0.622
+CRYSTAL COMPUTER LANGUAGE - PROJ0200 1.0.0.0.623
 
 Crystal (.cr) is integrated using the tested COMCRYSTAL 1.0.0.0.7 package.
 Hello World, compiler settings, error source and Ctags examples can be opened
@@ -4476,7 +4581,7 @@ scope are not fully parsed. Static integration checks are separate from
 Windows/TCC/CMD runtime testing of the combined package, which remains pending.
 
 
-RACKET COMPUTER LANGUAGE - PROJ0200 1.0.0.0.622
+RACKET COMPUTER LANGUAGE - PROJ0200 1.0.0.0.623
 
 Racket (.rkt) uses the tested COMRACKET 1.0.0.0.7 package. Its runner,
 compiler settings, Hello World, error example and syntax files are unchanged.
@@ -4505,7 +4610,7 @@ No AutoLoad entries were added. Static integration checks passed; the
 combined package still needs Windows/TCC/CMD runtime testing.
 
 
-SCRATCH COMPUTER LANGUAGE - PROJ0200 1.0.0.0.622
+SCRATCH COMPUTER LANGUAGE - PROJ0200 1.0.0.0.623
 
 Integrated from scratch1.0.0.0.8.zip. COMSCRATCH, compiler settings, both .sb3
 examples and both syntax files are unchanged. .sb3 is registered in the current
@@ -4540,7 +4645,7 @@ Static archive/integration checks are separate from combined Windows runtime
 testing, which remains pending.
 
 
-SOLIDITY COMPUTER LANGUAGE - PROJ0200 1.0.0.0.622
+SOLIDITY COMPUTER LANGUAGE - PROJ0200 1.0.0.0.623
 
 Integrated from solidity1.0.0.0.9.zip. The compiler runner, TSE settings,
 Hello World, error example and syntax files are unchanged. .sol is merged
@@ -4567,7 +4672,7 @@ multiple lines. Static integration checks passed; combined Windows/TCC/CMD
 runtime testing remains pending.
 
 
-ARDUINO COMPUTER LANGUAGE - PROJ0200 1.0.0.0.622
+ARDUINO COMPUTER LANGUAGE - PROJ0200 1.0.0.0.623
 
 Integrated from arduino1.0.0.0.4.zip. The tested batch, compiler settings,
 Hello World, error source, native syntax files and Ctags fixtures are retained
@@ -4598,7 +4703,7 @@ Static integration checks passed; combined Windows/TCC/CMD runtime testing
 remains pending.
 
 
-D COMPUTER LANGUAGE - PROJ0200 1.0.0.0.622
+D COMPUTER LANGUAGE - PROJ0200 1.0.0.0.623
 
 Integrated from d1.0.0.0.8.zip. COMD, compiler settings, Hello World,
 multiple-error source, both syntax files and the original readme are unchanged.
@@ -4623,7 +4728,7 @@ comments and lexical scope are not fully parsed. Static integration checks
 passed; combined Windows/TCC/CMD runtime testing remains pending.
 
 
-F# COMPUTER LANGUAGE - PROJ0200 1.0.0.0.622
+F# COMPUTER LANGUAGE - PROJ0200 1.0.0.0.623
 
 Integrated from fsharp1.0.0.0.8.zip. COMFSHARP, compiler settings, Hello World,
 error source, both syntax files and the original readme are unchanged.
@@ -4649,7 +4754,7 @@ Static integration checks passed; combined Windows/TCC/CMD runtime testing
 remains pending.
 
 
-IO COMPUTER LANGUAGE - PROJ0200 1.0.0.0.622
+IO COMPUTER LANGUAGE - PROJ0200 1.0.0.0.623
 
 Integrated from io1.0.0.0.9.zip. COMIO, compiler settings, Hello World,
 error source, native syntax files and original readme are unchanged.
