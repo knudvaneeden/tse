@@ -1,0 +1,13 @@
+01. First main item
+      01. First subitem
+      02. Second subitem
+
+02. Second main item
+    -Additional information (unchanged)
+      01. First subitem
+      02. Second subitem
+            001. First nested subitem
+            002. Second nested subitem
+      03. Third subitem
+
+03. Third main item
