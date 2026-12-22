@@ -1,0 +1,14 @@
+CHESSREPLAY 1.0.0.0.3 - pixel artwork
+
+   King     Queen      Rook     Bishop    Knight     Pawn   
+    ##      # ## #    ##  ##      ##        ##              
+   ####     ######    ######     #O##      #O##       ##    
+    ##       #OO#      #OO#      ##O#     #O#O#      #OO#   
+  ##OO##      ##       #OO#       ##      ###O#       ##    
+   #OO#      #OO#      #OO#      #OO#       #O#      #OO#   
+  #OOOO#    #OOOO#    #OOOO#    #OOOO#     #OOO#    #OOOO#  
+  ######    ######    ######    ######    ######    ######  
+                                                            
+
+# = outline; O = interior; spaces = board background.
+TSE draws these using solid OEM block halves, not # and O characters.
