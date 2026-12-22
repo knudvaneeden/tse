@@ -1,8 +1,8 @@
-# PROJ0200 - 1.0.0.0.626
+# PROJ0200 - 1.0.0.0.627
 
 ## Current language and product inventory
 
-98 named language/product integrations are covered by 101 compiler/configuration
+99 named language/product integrations are covered by 102 compiler/configuration
 rules. BBC BASIC Console, Fortran and HTML each have two entries. External
 compiler installations remain separate from package configuration. PJL and
 the bundled parser/data-structure tools are additional package facilities.
@@ -96,6 +96,7 @@ the bundled parser/data-structure tools are additional package facilities.
 - TSE SAL
 - TypeScript
 - VBScript
+- Vera (Alasdair Allan)
 - Verilog
 - VHDL
 - Vimscript
@@ -201,7 +202,7 @@ The BNF runtime template and bundled reference sources are included.
 Windows SAL compilation and runtime validation remain pending.
 
 
-Version 1.0.0.0.626 adds an interactive Folding action menu instead of only
+Version 1.0.0.0.627 adds an interactive Folding action menu instead of only
 loading shortcut keys. Mark lines before selecting Fold marked lines.
 
 Version 1.0.0.0.604 includes the supplied compiled goose.syn in
@@ -329,7 +330,7 @@ See PROJECTEULER/projecteuler_readme.txt. No AutoLoad changes.
 
 Updated: 2026-12-11 (Europe/Amsterdam)
 
-Version 1.0.0.0.626 includes proj0200readmeshort.txt in the ZIP root, with the
+Version 1.0.0.0.627 includes proj0200readmeshort.txt in the ZIP root, with the
 email-ready feature overview and complete compiler and Unicode category lists.
 
 Version 1.0.0.0.587 fixes the sorting input parser string parameter assignment.
@@ -1401,7 +1402,7 @@ Choose **Data structure projects >** and one of **Bubble sort, Heap sort, Insert
 
 ## HISTORY
 
-- Version 1.0.0.0.626: Fixed SAL error 2338 in SALoad by trimming the constant source string parameter into a local input string. Sorting algorithms and validation behavior are unchanged. Windows compilation remains unverified.
+- Version 1.0.0.0.627: Fixed SAL error 2338 in SALoad by trimming the constant source string parameter into a local input string. Sorting algorithms and validation behavior are unchanged. Windows compilation remains unverified.
 
 - Version 1.0.0.0.586: Added seven sorting animation menu entries in the external data structure menu, backed by a separate SAL .si macro. Includes sample INI, complete TSE text traces, offline browser replay and playback controls. Algorithms support signed values and duplicates. Logic tests: 1092 algorithm cases and playback DOM tests passed. Windows SAL compilation and browser launch remain unverified.
 
@@ -4527,7 +4528,7 @@ slots are exhausted, the prompt falls back to _EDIT_HISTORY_. Existing HistRepai
 installations can reclaim unused slots on exit; no AutoLoad entries are added.
 
 
-PROJ0200 1.0.0.0.626 - Prolog computer language
+PROJ0200 1.0.0.0.627 - Prolog computer language
 
 Integrated from prolog1.0.0.0.12.zip (GNU Prolog).
 Prolog is recognized for .pro and .prolog; .pro is in computerlanguages.txt.
@@ -4555,7 +4556,7 @@ No AutoLoad entries were added; existing dedicated Ask histories are retained.
 Static integration checks passed. Windows/TCC/CMD runtime testing is pending.
 
 
-CRYSTAL COMPUTER LANGUAGE - PROJ0200 1.0.0.0.626
+CRYSTAL COMPUTER LANGUAGE - PROJ0200 1.0.0.0.627
 
 Crystal (.cr) is integrated using the tested COMCRYSTAL 1.0.0.0.7 package.
 Hello World, compiler settings, error source and Ctags examples can be opened
@@ -4584,7 +4585,7 @@ scope are not fully parsed. Static integration checks are separate from
 Windows/TCC/CMD runtime testing of the combined package, which remains pending.
 
 
-RACKET COMPUTER LANGUAGE - PROJ0200 1.0.0.0.626
+RACKET COMPUTER LANGUAGE - PROJ0200 1.0.0.0.627
 
 Racket (.rkt) uses the tested COMRACKET 1.0.0.0.7 package. Its runner,
 compiler settings, Hello World, error example and syntax files are unchanged.
@@ -4613,7 +4614,7 @@ No AutoLoad entries were added. Static integration checks passed; the
 combined package still needs Windows/TCC/CMD runtime testing.
 
 
-SCRATCH COMPUTER LANGUAGE - PROJ0200 1.0.0.0.626
+SCRATCH COMPUTER LANGUAGE - PROJ0200 1.0.0.0.627
 
 Integrated from scratch1.0.0.0.8.zip. COMSCRATCH, compiler settings, both .sb3
 examples and both syntax files are unchanged. .sb3 is registered in the current
@@ -4648,7 +4649,7 @@ Static archive/integration checks are separate from combined Windows runtime
 testing, which remains pending.
 
 
-SOLIDITY COMPUTER LANGUAGE - PROJ0200 1.0.0.0.626
+SOLIDITY COMPUTER LANGUAGE - PROJ0200 1.0.0.0.627
 
 Integrated from solidity1.0.0.0.9.zip. The compiler runner, TSE settings,
 Hello World, error example and syntax files are unchanged. .sol is merged
@@ -4675,7 +4676,7 @@ multiple lines. Static integration checks passed; combined Windows/TCC/CMD
 runtime testing remains pending.
 
 
-ARDUINO COMPUTER LANGUAGE - PROJ0200 1.0.0.0.626
+ARDUINO COMPUTER LANGUAGE - PROJ0200 1.0.0.0.627
 
 Integrated from arduino1.0.0.0.4.zip. The tested batch, compiler settings,
 Hello World, error source, native syntax files and Ctags fixtures are retained
@@ -4706,7 +4707,7 @@ Static integration checks passed; combined Windows/TCC/CMD runtime testing
 remains pending.
 
 
-D COMPUTER LANGUAGE - PROJ0200 1.0.0.0.626
+D COMPUTER LANGUAGE - PROJ0200 1.0.0.0.627
 
 Integrated from d1.0.0.0.8.zip. COMD, compiler settings, Hello World,
 multiple-error source, both syntax files and the original readme are unchanged.
@@ -4731,7 +4732,7 @@ comments and lexical scope are not fully parsed. Static integration checks
 passed; combined Windows/TCC/CMD runtime testing remains pending.
 
 
-F# COMPUTER LANGUAGE - PROJ0200 1.0.0.0.626
+F# COMPUTER LANGUAGE - PROJ0200 1.0.0.0.627
 
 Integrated from fsharp1.0.0.0.8.zip. COMFSHARP, compiler settings, Hello World,
 error source, both syntax files and the original readme are unchanged.
@@ -4757,7 +4758,7 @@ Static integration checks passed; combined Windows/TCC/CMD runtime testing
 remains pending.
 
 
-IO COMPUTER LANGUAGE - PROJ0200 1.0.0.0.626
+IO COMPUTER LANGUAGE - PROJ0200 1.0.0.0.627
 
 Integrated from io1.0.0.0.9.zip. COMIO, compiler settings, Hello World,
 error source, native syntax files and original readme are unchanged.
@@ -4787,7 +4788,7 @@ Static integration checks passed; combined Windows/TCC/CMD runtime testing
 remains pending.
 
 
-ABAP COMPUTER LANGUAGE - PROJ0200 1.0.0.0.626
+ABAP COMPUTER LANGUAGE - PROJ0200 1.0.0.0.627
 
 Integrated from abap1.0.0.0.9.zip. The runner, compiler rule, examples,
 native syntax definition/binary and standalone readme are preserved unchanged.
@@ -4810,7 +4811,7 @@ Standalone Windows error jumping was confirmed by the user. Package wiring
 and source preservation are checked statically; combined TSE testing remains.
 
 
-GRAPHQL COMPUTER LANGUAGE - PROJ0200 1.0.0.0.626
+GRAPHQL COMPUTER LANGUAGE - PROJ0200 1.0.0.0.627
 
 Integrated from graphql1.0.0.0.7.zip. The tested runner, compiler rule,
 Hello World, error source, syntax definition and original readme are unchanged.
@@ -4834,7 +4835,7 @@ Standalone Windows operation and error jumping were confirmed by the user.
 Static package checks passed; combined PROJ0200 runtime testing remains pending.
 
 
-NIM COMPUTER LANGUAGE - PROJ0200 1.0.0.0.626
+NIM COMPUTER LANGUAGE - PROJ0200 1.0.0.0.627
 
 Integrated from nim1.0.0.0.11.zip. COMNIM, compiler rule, Hello World,
 error source, native nim.txt/nim.syn and standalone readme are unchanged.
@@ -4857,3 +4858,33 @@ backtick identifiers or declarations inside type/const/var sections.
 No AutoLoad entry, history prompt or helper script is added.
 Standalone compilation, highlighting and error jumping were confirmed by the
 user. Static integration checks passed; combined PROJ0200 testing remains.
+
+
+VERA (ALASDAIR ALLAN) - PROJ0200 1.0.0.0.627
+
+Integrated from vera1.0.0.0.8.zip. This is the modern language by Alasdair
+Allan, distinct from the existing Vera/OpenVera hardware verification support.
+Modern Vera uses .vera. The existing .vr/.vri/.vrh language mappings and
+CTAGSEXAMPLES/ddd.vr remain unchanged. No modern compiler rule targets .vr.
+
+COMVERA.BAT, native vera.txt/vera.syn and standalone vera_readme.md are
+preserved unchanged. The supplied .vr examples are renamed to .vera without
+content changes. The compiler rule is renamed to
+comverabatcompilersetting_vera.txt, with Extension=.vera and an explicit modern
+Vera description; its diagnostic expressions and tags remain unchanged.
+The original standalone readme describes .vr; use .vera paths in PROJ0200.
+
+Import PROJ0200COMPILERSETTINGS/comverabatcompilersetting_vera.txt into TSE.
+Put PROJ0200COMPILERS on PATH, or use the full COMVERA.BAT path in the rule.
+Default launcher: G:\LANGUAGE\COMPUTER\VERA\.venv\Scripts\vera.exe.
+Edit only Part 1 of the BAT for local paths. It checks first, then runs a
+successfully checked program through Vera's WebAssembly execution support.
+Vera must be installed separately. See DOCS/vera_readme.md for setup details.
+Load projects provides Hello World, BAT, settings, error and Ctags examples.
+The supplied native syntax is mapped only to .vera.
+
+ProjVeraModern Ctags regex rules cover simple fn/public fn declarations.
+They do not fully parse nested comments or the full language grammar.
+No AutoLoad entry, history prompt or helper script is added.
+Standalone Windows execution and error jumping were confirmed by the user.
+Static integration checks passed; combined PROJ0200 .vera testing remains.
