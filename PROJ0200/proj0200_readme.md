@@ -1,8 +1,8 @@
-PROJ0200 package inventory (1.0.0.0.642): 100 products, 103 compiler/configuration rules.
+PROJ0200 package inventory (1.0.0.0.643): 100 products, 103 compiler/configuration rules.
 
-Version 642 updates Chess Replay to 1.0.0.0.16: stockfishPath is set to
-G:\GAME\CHESS\stockfish\stockfish-windows-x86-64-universal.exe
-in chessreplay.ini. Stockfish is installed separately.
+Version 643 updates Chess Replay to 1.0.0.0.17: detailed contrasting pieces,
+a right-side White/Black move panel and Save PGN (Ctrl+S) for computer games.
+The basic locally installed opponent is explicitly named in the startup menu.
 
 Version 634 updates Chess Replay to 1.0.0.0.8 with 5,802 imported chess
 records, a player-name filter, alphabetical player list and game chooser.
@@ -32,7 +32,7 @@ C# where needed; no C/C++ compiler or Python is required.
 See DOCS/games_dependency_audit.md for all game versions and dependencies.
 The language inventory remains 100 products and 103 compiler rules.
 
-# PROJ0200 - 1.0.0.0.642
+# PROJ0200 - 1.0.0.0.643
 
 ## Current language and product inventory
 
@@ -237,7 +237,7 @@ The BNF runtime template and bundled reference sources are included.
 Windows SAL compilation and runtime validation remain pending.
 
 
-Version 1.0.0.0.642 adds an interactive Folding action menu instead of only
+Version 1.0.0.0.643 adds an interactive Folding action menu instead of only
 loading shortcut keys. Mark lines before selecting Fold marked lines.
 
 Version 1.0.0.0.604 includes the supplied compiled goose.syn in
@@ -365,7 +365,7 @@ See PROJECTEULER/projecteuler_readme.txt. No AutoLoad changes.
 
 Updated: 2026-12-11 (Europe/Amsterdam)
 
-Version 1.0.0.0.642 includes proj0200readmeshort.txt in the ZIP root, with the
+Version 1.0.0.0.643 includes proj0200readmeshort.txt in the ZIP root, with the
 email-ready feature overview and complete compiler and Unicode category lists.
 
 Version 1.0.0.0.587 fixes the sorting input parser string parameter assignment.
@@ -1437,7 +1437,7 @@ Choose **Data structure projects >** and one of **Bubble sort, Heap sort, Insert
 
 ## HISTORY
 
-- Version 1.0.0.0.642: Fixed SAL error 2338 in SALoad by trimming the constant source string parameter into a local input string. Sorting algorithms and validation behavior are unchanged. Windows compilation remains unverified.
+- Version 1.0.0.0.643: Fixed SAL error 2338 in SALoad by trimming the constant source string parameter into a local input string. Sorting algorithms and validation behavior are unchanged. Windows compilation remains unverified.
 
 - Version 1.0.0.0.586: Added seven sorting animation menu entries in the external data structure menu, backed by a separate SAL .si macro. Includes sample INI, complete TSE text traces, offline browser replay and playback controls. Algorithms support signed values and duplicates. Logic tests: 1092 algorithm cases and playback DOM tests passed. Windows SAL compilation and browser launch remain unverified.
 
@@ -4563,7 +4563,7 @@ slots are exhausted, the prompt falls back to _EDIT_HISTORY_. Existing HistRepai
 installations can reclaim unused slots on exit; no AutoLoad entries are added.
 
 
-PROJ0200 1.0.0.0.642 - Prolog computer language
+PROJ0200 1.0.0.0.643 - Prolog computer language
 
 Integrated from prolog1.0.0.0.12.zip (GNU Prolog).
 Prolog is recognized for .pro and .prolog; .pro is in computerlanguages.txt.
@@ -4591,7 +4591,7 @@ No AutoLoad entries were added; existing dedicated Ask histories are retained.
 Static integration checks passed. Windows/TCC/CMD runtime testing is pending.
 
 
-CRYSTAL COMPUTER LANGUAGE - PROJ0200 1.0.0.0.642
+CRYSTAL COMPUTER LANGUAGE - PROJ0200 1.0.0.0.643
 
 Crystal (.cr) is integrated using the tested COMCRYSTAL 1.0.0.0.7 package.
 Hello World, compiler settings, error source and Ctags examples can be opened
@@ -4620,7 +4620,7 @@ scope are not fully parsed. Static integration checks are separate from
 Windows/TCC/CMD runtime testing of the combined package, which remains pending.
 
 
-RACKET COMPUTER LANGUAGE - PROJ0200 1.0.0.0.642
+RACKET COMPUTER LANGUAGE - PROJ0200 1.0.0.0.643
 
 Racket (.rkt) uses the tested COMRACKET 1.0.0.0.7 package. Its runner,
 compiler settings, Hello World, error example and syntax files are unchanged.
@@ -4649,7 +4649,7 @@ No AutoLoad entries were added. Static integration checks passed; the
 combined package still needs Windows/TCC/CMD runtime testing.
 
 
-SCRATCH COMPUTER LANGUAGE - PROJ0200 1.0.0.0.642
+SCRATCH COMPUTER LANGUAGE - PROJ0200 1.0.0.0.643
 
 Integrated from scratch1.0.0.0.8.zip. COMSCRATCH, compiler settings, both .sb3
 examples and both syntax files are unchanged. .sb3 is registered in the current
@@ -4684,7 +4684,7 @@ Static archive/integration checks are separate from combined Windows runtime
 testing, which remains pending.
 
 
-SOLIDITY COMPUTER LANGUAGE - PROJ0200 1.0.0.0.642
+SOLIDITY COMPUTER LANGUAGE - PROJ0200 1.0.0.0.643
 
 Integrated from solidity1.0.0.0.9.zip. The compiler runner, TSE settings,
 Hello World, error example and syntax files are unchanged. .sol is merged
@@ -4711,7 +4711,7 @@ multiple lines. Static integration checks passed; combined Windows/TCC/CMD
 runtime testing remains pending.
 
 
-ARDUINO COMPUTER LANGUAGE - PROJ0200 1.0.0.0.642
+ARDUINO COMPUTER LANGUAGE - PROJ0200 1.0.0.0.643
 
 Integrated from arduino1.0.0.0.4.zip. The tested batch, compiler settings,
 Hello World, error source, native syntax files and Ctags fixtures are retained
@@ -4742,7 +4742,7 @@ Static integration checks passed; combined Windows/TCC/CMD runtime testing
 remains pending.
 
 
-D COMPUTER LANGUAGE - PROJ0200 1.0.0.0.642
+D COMPUTER LANGUAGE - PROJ0200 1.0.0.0.643
 
 Integrated from d1.0.0.0.8.zip. COMD, compiler settings, Hello World,
 multiple-error source, both syntax files and the original readme are unchanged.
@@ -4767,7 +4767,7 @@ comments and lexical scope are not fully parsed. Static integration checks
 passed; combined Windows/TCC/CMD runtime testing remains pending.
 
 
-F# COMPUTER LANGUAGE - PROJ0200 1.0.0.0.642
+F# COMPUTER LANGUAGE - PROJ0200 1.0.0.0.643
 
 Integrated from fsharp1.0.0.0.8.zip. COMFSHARP, compiler settings, Hello World,
 error source, both syntax files and the original readme are unchanged.
@@ -4793,7 +4793,7 @@ Static integration checks passed; combined Windows/TCC/CMD runtime testing
 remains pending.
 
 
-IO COMPUTER LANGUAGE - PROJ0200 1.0.0.0.642
+IO COMPUTER LANGUAGE - PROJ0200 1.0.0.0.643
 
 Integrated from io1.0.0.0.9.zip. COMIO, compiler settings, Hello World,
 error source, native syntax files and original readme are unchanged.
@@ -4823,7 +4823,7 @@ Static integration checks passed; combined Windows/TCC/CMD runtime testing
 remains pending.
 
 
-ABAP COMPUTER LANGUAGE - PROJ0200 1.0.0.0.642
+ABAP COMPUTER LANGUAGE - PROJ0200 1.0.0.0.643
 
 Integrated from abap1.0.0.0.9.zip. The runner, compiler rule, examples,
 native syntax definition/binary and standalone readme are preserved unchanged.
@@ -4846,7 +4846,7 @@ Standalone Windows error jumping was confirmed by the user. Package wiring
 and source preservation are checked statically; combined TSE testing remains.
 
 
-GRAPHQL COMPUTER LANGUAGE - PROJ0200 1.0.0.0.642
+GRAPHQL COMPUTER LANGUAGE - PROJ0200 1.0.0.0.643
 
 Integrated from graphql1.0.0.0.7.zip. The tested runner, compiler rule,
 Hello World, error source, syntax definition and original readme are unchanged.
@@ -4870,7 +4870,7 @@ Standalone Windows operation and error jumping were confirmed by the user.
 Static package checks passed; combined PROJ0200 runtime testing remains pending.
 
 
-NIM COMPUTER LANGUAGE - PROJ0200 1.0.0.0.642
+NIM COMPUTER LANGUAGE - PROJ0200 1.0.0.0.643
 
 Integrated from nim1.0.0.0.11.zip. COMNIM, compiler rule, Hello World,
 error source, native nim.txt/nim.syn and standalone readme are unchanged.
@@ -4895,7 +4895,7 @@ Standalone compilation, highlighting and error jumping were confirmed by the
 user. Static integration checks passed; combined PROJ0200 testing remains.
 
 
-VERA (ALASDAIR ALLAN) - PROJ0200 1.0.0.0.642
+VERA (ALASDAIR ALLAN) - PROJ0200 1.0.0.0.643
 
 Integrated from vera1.0.0.0.8.zip. This is the modern language by Alasdair
 Allan, distinct from the existing Vera/OpenVera hardware verification support.
@@ -4925,7 +4925,7 @@ Standalone Windows execution and error jumping were confirmed by the user.
 Static integration checks passed; combined PROJ0200 .vera testing remains.
 
 
-WEBASSEMBLY - PROJ0200 1.0.0.0.642
+WEBASSEMBLY - PROJ0200 1.0.0.0.643
 
 Integrated from webassembly1.0.0.0.8.zip. COMWEBASSEMBLY, compiler rule,
 Hello World, error source, native webassembly.txt/webassembly.syn and original
@@ -4958,7 +4958,7 @@ Backgammon - 1.0.0.0.2
 Battleship - 1.0.0.0.3
 Breakout - 1.0.0.0.3
 Checkers - 1.0.0.0.2
-Chess Replay - 1.0.0.0.16
+Chess Replay - 1.0.0.0.17
 City Trade (Monopoly-style) - 1.0.0.0.2
 Connect Four - 1.0.0.0.2
 FreeCell - 1.0.0.0.3
