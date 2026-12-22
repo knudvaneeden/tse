@@ -1,5 +1,153 @@
+Version 1.0.0.0.16 configures the supplied Stockfish location:
+G:\GAME\CHESS\stockfish\stockfish-windows-x86-64-universal.exe
+Edit stockfishPath if installing elsewhere. Engine is not bundled.
+
+STOCKFISH OPPONENT - Chess Replay 1.0.0.0.16
+
+1. Download Stockfish for Windows from https://stockfishchess.org/download/
+   and unzip it. Keep the downloaded engine files together. Stockfish itself
+   is not included in this package; no additional compiler is needed for it.
+2. Edit stockfishPath in chessreplay.ini to the actual executable filename:
+   stockfishPath=G:\LANGUAGE\COMPUTER\STOCKFISH\stockfish-windows-x86-64.exe
+   This is an example: use the filename you actually downloaded.
+   Alternatively put the engine beside chessplay.exe as stockfish.exe,
+   or use a relative path such as STOCKFISH\stockfish.exe. No PATH change.
+3. Run build.bat with your SAL compiler as usual.
+4. Start Chess Replay, choose S: Play Stockfish: I am White or
+   T: Play Stockfish: I am Black. Drag pieces or click source/destination.
+   The existing W/B choices retain the basic built-in opponent.
+
+INI options (section [chessreplay]):
+stockfishPath=G:\GAME\CHESS\stockfish\stockfish-windows-x86-64-universal.exe
+stockfishMoveTimeMs=1000
+stockfishSkillLevel=10
+stockfishThreads=1
+stockfishHashMB=32
+
+Time is clamped to 100..60000 ms, Skill Level to 0..20 (20 strongest),
+Threads to 1..16 and Hash to 1..512 MB. Restart the board after changing
+settings. The board heading identifies the selected opponent.
+
+The local engine speaks UCI over redirected pipes, with no console window.
+Each turn starts an isolated process, sends the complete move history and
+waits for bestmove. This sacrifices engine hash reuse between turns but
+simplifies isolation and cancellation. Handshake timeout: 10 seconds;
+search timeout: move time plus 10 seconds. Engine stderr is drained.
+Replies, including castling and promotion, must pass local legality checks.
+The UI stays responsive during search; N cancels and starts a new game,
+Escape closes and cancels. A stale search cannot alter a restarted game.
+Failures are reported explicitly; no silent switch to the basic opponent.
+N retries with a new game, or close and correct the INI path/settings.
+Existing simplified draw adjudication still applies to computer play.
+
+Validation: build.bat runs chess rules and UCI move parsing/formatting tests.
+For a live engine smoke test after building, run from CMD:
+  start "" /wait chessplay.exe --stockfish-selftest "G:\path\stockfish.exe"
+This checks eight engine plies against local move legality and reports the
+result. Test both human colors, New Game during search and Escape on Windows.
+No Windows compiler or Stockfish executable is available in this workspace;
+Windows build, live protocol smoke test and GUI testing remain pending.
+
+UCI reference: https://github.com/official-stockfish/Stockfish/blob/master/src/uci.cpp
+
+All Unicode computer-play pieces now use solid white or black silhouettes
+with thin contrasting borders. Rooks, knights, bishops, queens and kings
+match the pawn contrast; only small identification marks use the opposite
+color. Applies when stationary, dragging, flipped or promoted. PGN replay
+and character mode retain their existing renderers. Board colors unchanged.
+
+Pawn contrast update: Unicode computer-play pawns are now drawn as solid
+white or black silhouettes with thin contrasting borders, rather than font
+glyphs with internal cutouts. Stationary and dragged pawns use the same
+renderer. Other pieces and board colors are unchanged.
+
+Computer-play piece contrast: white pieces now have a solid white fill and
+a dark outline. Black pieces have a thin pale outline. This applies to both
+stationary and dragged pieces, including character mode. Square colors and
+INI overrides remain unchanged. Windows visual testing remains pending.
+
+Chess Replay 1.0.0.0.16 - board square colors
+
+Edit lightSquareColor and darkSquareColor in [chessreplay]. The default
+setting uses ivory #EEEED2 and green #769656 on both the Unicode replay
+and mouse-operated computer-play boards, matching the earlier replay board.
+Explicit overrides apply to both boards. Shared names and RGB hex
+examples are documented in the INI. Invalid colors retain safe defaults.
+Restart the replay or playing board to apply changes. Last-move/selection
+highlights still override the square colors while highlighted.
+
+The TSE character/artwork fallback has a limited palette. Configure its
+lightSquareTse and darkSquareTse values separately (0..15); it cannot show
+arbitrary RGB pastels. No engine, install path or external dependency changes.
+Windows compilation and visual testing remain pending.
+
+PLAY AGAINST THE COMPUTER
+
+Choose I am White or I am Black at startup. The independent chessplay.exe
+board supports mouse dragging and source/destination clicks, legal-move
+checking, castling, en passant, and a promotion chooser. F flips the board,
+N starts a new game, Escape closes. Unicode uses the existing INI font and
+pieceStyle setting. The basic opponent uses a shallow material/safety/centre
+evaluation; it is intended for casual practice, not engine-strength chess.
+The basic opponent needs no Stockfish, network or engine install.
+Stockfish is optional through the separate S/T choices described above. Build once with the
+Windows .NET Framework C# compiler using build.bat. Replay remains SAL.
+The board detects mate/stalemate, kings-only draws, and simple automatic
+50-move/threefold draws; it does not implement full FIDE draw-claim rules.
+C# self-tests cover starting move counts, mate, castling and promotion.
+Those tests and GUI execution require Windows and have not run here.
+
+Chess Replay 1.0.0.0.16 - large collection and player selection
+
+At startup choose Collection: choose by player. Enter part of a name such
+as Carlsen, Fischer or Kasparov (blank lists everyone), select a player from
+the alphabetical list, then select a game showing White, Black, date and
+event. Both White and Black appearances are included. Escape cancels. The
+player filter has its own persistent GetFreeHistory history. The small sample
+picker and external-file/current-buffer options remain available.
+
+EXAMPLES/COLLECTION contains all 5,802 imported records as separate PGN files.
+5,750 standard-chess records plus the eight previous examples are indexed.
+51 Fischer Random/Chess960-labelled records lack a starting FEN, and one
+record contains no moves; these 52 are retained but omitted from replay.
+The original collection is preserved byte-for-byte in
+EXAMPLES/SOURCE/gamechessall.original.pgn. Decorative headings are removed
+from split games, result tokens are appended from each Result tag, one
+nonstandard result and one draw-offer marker are normalized. Duplicate
+movetext records are retained. The complete import report is in EXAMPLES.
+Common Bobby/Robert Fischer and Kasparov name variants are grouped together;
+Carlsen, Henrik and Fischer, Gert remain separate players. Catalogs are
+ASCII text, with every row at most 255 characters for TSE SAL compatibility.
+Each selected game is loaded only when chosen; all 5,802 are not opened in
+the TSE ring. See games_catalog.txt and players_catalog.txt.
+
+Validation is structural/token/index checking, not complete chess move
+legality checking. Windows compilation and interactive replay remain pending.
+
+Version 1.0.0.0.16: startup input chooser
+
+Choose Example games, an external PGN/SAN filename, or explicitly replay
+the current buffer. Eight samples are included under EXAMPLES. Add further
+.pgn/.san files there to extend the picker. Selected disk games are read into
+a temporary buffer; your original buffer and cursor position are preserved.
+Escape cancels. The filename prompt has its own named GetFreeHistory history.
+PGN, not PNG, is the chess game text format. One game is read per input.
+
+Windows SAL compilation and runtime verification remain pending.
+
+Standalone update: 1.0.0.0.16
+
+This directory is an independent game package. Copy all its files together.
+Run build.bat from CMD, optionally passing the full sc32.exe path. The SAL
+launcher uses resources beside itself. No other game or PROJ0200 installation
+is required. C# helpers use Windows .NET Framework csc.exe, checked at build
+time; no Borland, C/C++, Python or separately installed SDK is required.
+Unicode remains the INI default. Native Windows build/runtime verification
+of this update remains pending. Earlier installation advice below is
+superseded by this standalone build procedure.
+
 # chessreplay
-Version: 1.0.0.0.5
+Version: 1.0.0.0.16
 Date: 2026-12-22
 
 ## Installation
@@ -140,7 +288,7 @@ https://ecarlo.nl/tse/files/TseHelp.html
 
 ## HISTORY
 
-- 1.0.0.0.5: explicitly initialise both 16-byte RECT buffers before taking
+- 1.0.0.0.16: explicitly initialise both 16-byte RECT buffers before taking
   their addresses to resolve SAL Compiler Error 2224.
 - 1.0.0.0.4: default Unicode chess figurines using Windows GDI, configurable
   Unicode font, cream/green palette and automatic pixel-art fallback. All

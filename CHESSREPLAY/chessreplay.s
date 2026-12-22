@@ -1,4 +1,4 @@
-// chessreplay 1.0.0.0.5
+// chessreplay 1.0.0.0.16
 // Native TSE SAL chess game viewer. Open a PGN or SAN buffer and run this macro.
 // Board order: a1..h1, a2..h2, ... a8..h8. Uppercase = White.
 // Native SAL replay engine. Unicode display uses Windows system DLLs only.
@@ -7,6 +7,7 @@ string cbBoard[64], cbError[255], cbWhite[80], cbBlack[80], cbResult[16]
 integer cbSide, cbEP, cbWK, cbWQ, cbBK, cbBQ
 integer cbFrom, cbTo, cbHist, cbFirst, cbCount, cbDone
 integer cbArtwork
+integer cbLightSquare, cbDarkSquare, cbLightTse, cbDarkTse
 
 // --- Windows Unicode display bridge ---------------------------------------
 // The TSE grid is ANSI/OEM. Draw UTF-16 chess glyphs on a GDI bitmap, then
@@ -676,12 +677,54 @@ string proc cbSnapshot(integer ply)
 end
 
 // Read local settings. No changes to the current working directory.
+// Windows COLORREF uses BGR; INI hexadecimal values use ordinary RRGGBB.
+integer proc cbSquareColor(string valueS, integer fallbackI)
+    string textS[40] = Lower(Trim(valueS))
+    integer ii, digitI, colorI
+    case textS
+        when "lightblue", "light blue" return(0x00E6D8AD)
+        when "lightgreen", "light green" return(0x0090EE90)
+        when "blue" return(0x00FF0000)
+        when "green" return(0x00008000)
+        when "white" return(0x00FFFFFF)
+        when "black" return(0)
+        when "ivory" return(0x00F0FFFF)
+        when "beige" return(0x00DCF5F5)
+        when "tan" return(0x008CB4D2)
+        when "brown" return(0x002A2AA5)
+        when "gray", "grey" return(0x00808080)
+        when "lightgray", "lightgrey", "light gray", "light grey" return(0x00D3D3D3)
+        when "yellow" return(0x0000FFFF)
+        when "cyan" return(0x00FFFF00)
+        when "red" return(0x000000FF)
+    endcase
+    if SubStr(textS, 1, 1) == "#"
+        textS = SubStr(textS, 2, Length(textS) - 1)
+    endif
+    if Length(textS) <> 6
+        return(fallbackI)
+    endif
+    colorI = 0
+    for ii = 1 to 6
+        digitI = Pos(SubStr(textS, ii, 1), "0123456789abcdef") - 1
+        if digitI < 0
+            return(fallbackI)
+        endif
+        colorI = colorI * 16 + digitI
+    endfor
+    return((colorI / 65536) + ((colorI / 256) mod 256) * 256 + (colorI mod 256) * 65536)
+end
+
 proc cbReadSettings()
     string iniS[255], macS[255], styleS[32]
+    cbLightSquare = 0x00D2EEEE
+    cbDarkSquare = 0x00569676
+    cbLightTse = 7
+    cbDarkTse = 3
     cbArtwork = 3 // 3 = Unicode, 2 = pixel art, 1 = outlines, 0 = characters
     cbUniFontName = "Segoe UI Symbol"
     cbUniError = ""
-    macS = SearchPath("chessreplay.mac", Query(TSEPath), "mac")
+    macS = CurrMacroFilename()
     iniS = ""
     if macS <> ""
         iniS = SplitPath(macS, _DRIVE_ | _PATH_) + "chessreplay.ini"
@@ -691,6 +734,10 @@ proc cbReadSettings()
     endif
     if iniS <> ""
         if FileExists(iniS)
+            cbLightSquare = cbSquareColor(GetProfileStr("chessreplay", "lightSquareColor", "default", iniS), cbLightSquare)
+            cbDarkSquare = cbSquareColor(GetProfileStr("chessreplay", "darkSquareColor", "default", iniS), cbDarkSquare)
+            cbLightTse = Max(0, Min(15, GetProfileInt("chessreplay", "lightSquareTse", 7, iniS)))
+            cbDarkTse = Max(0, Min(15, GetProfileInt("chessreplay", "darkSquareTse", 3, iniS)))
             styleS = GetProfileStr("chessreplay", "pieceStyle", "unicode", iniS)
             cbUniFontName = GetProfileStr("chessreplay", "unicodeFont", "Segoe UI Symbol", iniS)
             if EquiStr(styleS, "characters")
@@ -1160,10 +1207,10 @@ integer proc cbUnicodeRender(integer ply, integer reversed)
             endif
             sq = cbSquare(fileI, rankI)
             pc = cbAt(sq)
-            // COLORREF is 0x00BBGGRR: sage green / warm ivory.
-            rgbI = 0x00D2EEEE
+            // Configured light/dark square colors.
+            rgbI = cbLightSquare
             if (fileI + rankI) mod 2 == 0
-                rgbI = 0x00569676
+                rgbI = cbDarkSquare
             endif
             if sq == fromI
                 rgbI = 0x0080C880
@@ -1245,7 +1292,7 @@ proc cbDraw(integer ply, integer reversed, integer cellH, integer cellW)
     cbBoard = SubStr(stateS, 1, 64)
     fromI = cbReadSquare(SubStr(stateS, 65, 2))
     toI = cbReadSquare(SubStr(stateS, 67, 2))
-    PutStrXY(4, 1, "TSE CHESS REPLAY   /   1.0.0.0.5", textA)
+    PutStrXY(4, 1, "TSE CHESS REPLAY   /   1.0.0.0.16", textA)
     if cbArtwork == 3
         PutStrXY(42, 1, "UNICODE CHESS", markA)
     elseif cbUniError <> ""
@@ -1275,10 +1322,10 @@ proc cbDraw(integer ply, integer reversed, integer cellH, integer cellW)
             // Default TSE colour table: grey light squares, cyan dark squares.
             // White pieces use bright blue/white; Black pieces use black.
             if (fileI + rankI) mod 2 == 0
-                bg = 3
+                bg = cbDarkTse
                 fg = 15
             else
-                bg = 7
+                bg = cbLightTse
                 fg = 9
             endif
             if cbOwner(pc) == -1
@@ -1444,14 +1491,280 @@ proc cbViewer()
     endif
 end
 
+integer proc P606AskChessFile(string promptS, var string valueS, integer historyI)
+    if historyI < 1 or historyI > 127
+        Warn("chessreplay: cannot allocate input history.")
+        return(FALSE)
+    endif
+    return(Ask(promptS, valueS, historyI))
+end
+
+// Source selection is local to this standalone package.
+integer cbSourceChoice = 0
+proc cbChooseSource(integer choiceI)
+    cbSourceChoice = choiceI
+end
+menu cbSourceMenu()
+    title = "Chess Replay: choose game input"
+    "&W: Play computer: I am White...", cbChooseSource(5), CloseAllBefore
+    "&B: Play computer: I am Black...", cbChooseSource(6), CloseAllBefore
+    "&S: Play Stockfish: I am White...", cbChooseSource(7), CloseAllBefore
+    "&T: Play Stockfish: I am Black...", cbChooseSource(8), CloseAllBefore
+    "&P: Collection: choose by player...", cbChooseSource(4), CloseAllBefore
+    "&E: Small example games...", cbChooseSource(1), CloseAllBefore
+    "&F: Open a PGN or SAN file...", cbChooseSource(2), CloseAllBefore
+    "&C: Replay the current buffer...", cbChooseSource(3), CloseAllBefore
+end
+
+// Browse the large imported collection by either White or Black player.
+string proc cbCollectionGame(string rootS, integer originalI)
+    string filterS[100] = ""
+    string playerS[100] = ""
+    string rowS[255], filenameS[255]
+    integer historyI, sourceI, pickerI, acceptedI, countI
+    historyI = GetFreeHistory("chessreplay:playerfilter")
+    if historyI < 1 or historyI > 127
+        Warn("chessreplay: cannot allocate player filter history.")
+        return("")
+    endif
+    if NumHistoryItems(historyI) > 0
+        filterS = GetHistoryStr(historyI, 1)
+    endif
+    if not P606AskChessFile("Player name filter (Carlsen, Fischer, Kasparov; blank = all):", filterS, historyI)
+        return("")
+    endif
+    filterS = Trim(filterS)
+    if filterS <> ""
+        AddHistoryStr(filterS, historyI)
+    endif
+    sourceI = CreateTempBuffer()
+    if not sourceI
+        return("")
+    endif
+    if not InsertFile(QuotePath(rootS + "EXAMPLES\players_catalog.txt"), _DONT_PROMPT_)
+        AbandonFile(sourceI)
+        GotoBufferId(originalI)
+        Warn("chessreplay: players catalog missing from EXAMPLES.")
+        return("")
+    endif
+    pickerI = CreateTempBuffer()
+    if not pickerI
+        AbandonFile(sourceI)
+        GotoBufferId(originalI)
+        return("")
+    endif
+    countI = 0
+    if filterS == ""
+        AddLine("All players | All games", pickerI)
+        countI = 1
+    endif
+    GotoBufferId(sourceI)
+    BegFile()
+    repeat
+        rowS = GetText(1, 255)
+        if rowS <> "" and (filterS == "" or StrFind(filterS, rowS, "i") > 0)
+            if AddLine(rowS, pickerI)
+                countI = countI + 1
+            endif
+        endif
+    until not Down()
+    GotoBufferId(pickerI)
+    BegFile()
+    acceptedI = FALSE
+    if countI > 0
+        acceptedI = List("Choose player (alphabetical): Enter/select Esc/cancel", 78)
+        playerS = Trim(GetToken(GetText(1, 255), "|", 1))
+    endif
+    AbandonFile(pickerI)
+    AbandonFile(sourceI)
+    GotoBufferId(originalI)
+    if countI == 0
+        Warn("chessreplay: no players matched; try a shorter name.")
+    endif
+    if not acceptedI
+        return("")
+    endif
+    if playerS == "All players"
+        playerS = ""
+    endif
+    sourceI = CreateTempBuffer()
+    if not sourceI
+        return("")
+    endif
+    if not InsertFile(QuotePath(rootS + "EXAMPLES\games_catalog.txt"), _DONT_PROMPT_)
+        AbandonFile(sourceI)
+        GotoBufferId(originalI)
+        Warn("chessreplay: games catalog missing from EXAMPLES.")
+        return("")
+    endif
+    pickerI = CreateTempBuffer()
+    if not pickerI
+        AbandonFile(sourceI)
+        GotoBufferId(originalI)
+        return("")
+    endif
+    countI = 0
+    GotoBufferId(sourceI)
+    BegFile()
+    repeat
+        rowS = GetText(1, 255)
+        if rowS <> "" and (playerS == "" or Trim(GetToken(rowS, "|", 2)) == playerS or Trim(GetToken(rowS, "|", 3)) == playerS)
+            if AddLine(rowS, pickerI)
+                countI = countI + 1
+            endif
+        endif
+    until not Down()
+    GotoBufferId(pickerI)
+    BegFile()
+    acceptedI = FALSE
+    filenameS = ""
+    if countI > 0
+        acceptedI = List("Choose game: White | Black | date | event (" + Str(countI) + ")", 100)
+        filenameS = Trim(GetToken(GetText(1, 255), "|", 1))
+    endif
+    AbandonFile(pickerI)
+    AbandonFile(sourceI)
+    GotoBufferId(originalI)
+    if not acceptedI or filenameS == ""
+        return("")
+    endif
+    return(rootS + "EXAMPLES\" + filenameS)
+end
+
+integer proc cbPickInput(integer originalI)
+    string rootS[255] = SplitPath(CurrMacroFilename(), _DRIVE_|_PATH_)
+    string filenameS[255] = ""
+    string extensionS[16], patternS[255]
+    integer listI, acceptedI, handleI, passI, inputI, historyI
+    cbSourceChoice = 0
+    cbSourceMenu()
+    if cbSourceChoice == 0
+        return(0)
+    endif
+    if cbSourceChoice >= 5 and cbSourceChoice <= 8
+        filenameS = rootS + "chessplay.exe"
+        if not FileExists(filenameS)
+            Warn("chessreplay: run build.bat to build the computer opponent.")
+            return(0)
+        endif
+        patternS = "white"
+        if cbSourceChoice == 6 or cbSourceChoice == 8
+            patternS = "black"
+        endif
+        if cbSourceChoice >= 7
+            patternS = patternS + " stockfish"
+        endif
+        Dos(QuotePath(filenameS) + " " + patternS, _DONT_PROMPT_)
+        return(0)
+    endif
+    if cbSourceChoice == 3
+        return(originalI)
+    endif
+    if cbSourceChoice == 1
+        listI = CreateTempBuffer()
+        if not listI
+            Warn("chessreplay: cannot allocate example picker.")
+            return(0)
+        endif
+        GotoBufferId(listI)
+        for passI = 1 to 2
+            patternS = rootS + "EXAMPLES\*.pgn"
+            if passI == 2
+                patternS = rootS + "EXAMPLES\*.san"
+            endif
+            handleI = FindFirstFile(patternS, -1)
+            if handleI <> -1
+                repeat
+                    if not (FFAttribute() & _DIRECTORY_)
+                        AddLine(FFName(), listI)
+                    endif
+                until not FindNextFile(handleI, -1)
+                FindFileClose(handleI)
+            endif
+        endfor
+        BegFile()
+        if NumLines() == 0 or CurrLineLen() == 0
+            AbandonFile(listI)
+            GotoBufferId(originalI)
+            Warn("chessreplay: no PGN/SAN samples found in EXAMPLES.")
+            return(0)
+        endif
+        acceptedI = List("Chess examples: Enter/select, Esc/cancel", 65)
+        filenameS = Trim(GetText(1, 255))
+        AbandonFile(listI)
+        GotoBufferId(originalI)
+        if not acceptedI or filenameS == ""
+            return(0)
+        endif
+        filenameS = rootS + "EXAMPLES\" + filenameS
+    elseif cbSourceChoice == 4
+        filenameS = cbCollectionGame(rootS, originalI)
+        if filenameS == ""
+            return(0)
+        endif
+    else
+        historyI = GetFreeHistory("chessreplay:sourcefile")
+        if historyI <= 0
+            Warn("chessreplay: cannot allocate file history.")
+            return(0)
+        endif
+        if NumHistoryItems(historyI) > 0
+            filenameS = GetHistoryStr(historyI, 1)
+        endif
+        if not P606AskChessFile("PGN/SAN game filename:", filenameS, historyI)
+            return(0)
+        endif
+        filenameS = Trim(filenameS)
+        if filenameS <> ""
+            if NumHistoryItems(historyI) == 0
+                AddHistoryStr(filenameS, historyI)
+            elseif GetHistoryStr(historyI, 1) <> filenameS
+                AddHistoryStr(filenameS, historyI)
+            endif
+        endif
+    endif
+    extensionS = Lower(SplitPath(filenameS, _EXT_))
+    if extensionS <> ".pgn" and extensionS <> ".san"
+        Warn("chessreplay: select a .pgn or .san text file.")
+        return(0)
+    endif
+    if not FileExists(filenameS)
+        Warn("chessreplay: game file not found: ", filenameS)
+        return(0)
+    endif
+    inputI = CreateTempBuffer()
+    if not inputI
+        Warn("chessreplay: cannot allocate game input buffer.")
+        return(0)
+    endif
+    GotoBufferId(inputI)
+    if not InsertFile(QuotePath(filenameS), _DONT_PROMPT_)
+        AbandonFile(inputI)
+        GotoBufferId(originalI)
+        Warn("chessreplay: cannot read selected game file.")
+        return(0)
+    endif
+    BegFile()
+    return(inputI)
+end
+
 proc Main()
-    integer sourceId
-    sourceId = GetBufferId()
+    integer sourceId, originalId
+    originalId = GetBufferId()
+    sourceId = cbPickInput(originalId)
+    if sourceId == 0
+        GotoBufferId(originalId)
+        return()
+    endif
     cbInit()
     cbReadSettings()
     cbHist = CreateTempBuffer()
     if cbHist == 0
         Warn("chessreplay: cannot allocate a temporary buffer.")
+        if sourceId <> originalId
+            AbandonFile(sourceId)
+        endif
+        GotoBufferId(originalId)
         return()
     endif
     cbSave("Start")
@@ -1473,5 +1786,9 @@ proc Main()
     GotoBufferId(sourceId)
     AbandonFile(cbHist)
     cbHist = 0
+    if sourceId <> originalId
+        AbandonFile(sourceId)
+    endif
+    GotoBufferId(originalId)
     UpdateDisplay()
 end
