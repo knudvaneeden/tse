@@ -1,8 +1,8 @@
-# PROJ0200 - 1.0.0.0.625
+# PROJ0200 - 1.0.0.0.626
 
 ## Current language and product inventory
 
-97 named language/product integrations are covered by 100 compiler/configuration
+98 named language/product integrations are covered by 101 compiler/configuration
 rules. BBC BASIC Console, Fortran and HTML each have two entries. External
 compiler installations remain separate from package configuration. PJL and
 the bundled parser/data-structure tools are additional package facilities.
@@ -66,6 +66,7 @@ the bundled parser/data-structure tools are additional package facilities.
 - Microsoft Access
 - MongoDB (mongosh)
 - MySQL
+- Nim
 - Node.js (separate configuration)
 - OCaml
 - Octave
@@ -200,7 +201,7 @@ The BNF runtime template and bundled reference sources are included.
 Windows SAL compilation and runtime validation remain pending.
 
 
-Version 1.0.0.0.625 adds an interactive Folding action menu instead of only
+Version 1.0.0.0.626 adds an interactive Folding action menu instead of only
 loading shortcut keys. Mark lines before selecting Fold marked lines.
 
 Version 1.0.0.0.604 includes the supplied compiled goose.syn in
@@ -328,7 +329,7 @@ See PROJECTEULER/projecteuler_readme.txt. No AutoLoad changes.
 
 Updated: 2026-12-11 (Europe/Amsterdam)
 
-Version 1.0.0.0.625 includes proj0200readmeshort.txt in the ZIP root, with the
+Version 1.0.0.0.626 includes proj0200readmeshort.txt in the ZIP root, with the
 email-ready feature overview and complete compiler and Unicode category lists.
 
 Version 1.0.0.0.587 fixes the sorting input parser string parameter assignment.
@@ -1400,7 +1401,7 @@ Choose **Data structure projects >** and one of **Bubble sort, Heap sort, Insert
 
 ## HISTORY
 
-- Version 1.0.0.0.625: Fixed SAL error 2338 in SALoad by trimming the constant source string parameter into a local input string. Sorting algorithms and validation behavior are unchanged. Windows compilation remains unverified.
+- Version 1.0.0.0.626: Fixed SAL error 2338 in SALoad by trimming the constant source string parameter into a local input string. Sorting algorithms and validation behavior are unchanged. Windows compilation remains unverified.
 
 - Version 1.0.0.0.586: Added seven sorting animation menu entries in the external data structure menu, backed by a separate SAL .si macro. Includes sample INI, complete TSE text traces, offline browser replay and playback controls. Algorithms support signed values and duplicates. Logic tests: 1092 algorithm cases and playback DOM tests passed. Windows SAL compilation and browser launch remain unverified.
 
@@ -4526,7 +4527,7 @@ slots are exhausted, the prompt falls back to _EDIT_HISTORY_. Existing HistRepai
 installations can reclaim unused slots on exit; no AutoLoad entries are added.
 
 
-PROJ0200 1.0.0.0.625 - Prolog computer language
+PROJ0200 1.0.0.0.626 - Prolog computer language
 
 Integrated from prolog1.0.0.0.12.zip (GNU Prolog).
 Prolog is recognized for .pro and .prolog; .pro is in computerlanguages.txt.
@@ -4554,7 +4555,7 @@ No AutoLoad entries were added; existing dedicated Ask histories are retained.
 Static integration checks passed. Windows/TCC/CMD runtime testing is pending.
 
 
-CRYSTAL COMPUTER LANGUAGE - PROJ0200 1.0.0.0.625
+CRYSTAL COMPUTER LANGUAGE - PROJ0200 1.0.0.0.626
 
 Crystal (.cr) is integrated using the tested COMCRYSTAL 1.0.0.0.7 package.
 Hello World, compiler settings, error source and Ctags examples can be opened
@@ -4583,7 +4584,7 @@ scope are not fully parsed. Static integration checks are separate from
 Windows/TCC/CMD runtime testing of the combined package, which remains pending.
 
 
-RACKET COMPUTER LANGUAGE - PROJ0200 1.0.0.0.625
+RACKET COMPUTER LANGUAGE - PROJ0200 1.0.0.0.626
 
 Racket (.rkt) uses the tested COMRACKET 1.0.0.0.7 package. Its runner,
 compiler settings, Hello World, error example and syntax files are unchanged.
@@ -4612,7 +4613,7 @@ No AutoLoad entries were added. Static integration checks passed; the
 combined package still needs Windows/TCC/CMD runtime testing.
 
 
-SCRATCH COMPUTER LANGUAGE - PROJ0200 1.0.0.0.625
+SCRATCH COMPUTER LANGUAGE - PROJ0200 1.0.0.0.626
 
 Integrated from scratch1.0.0.0.8.zip. COMSCRATCH, compiler settings, both .sb3
 examples and both syntax files are unchanged. .sb3 is registered in the current
@@ -4647,7 +4648,7 @@ Static archive/integration checks are separate from combined Windows runtime
 testing, which remains pending.
 
 
-SOLIDITY COMPUTER LANGUAGE - PROJ0200 1.0.0.0.625
+SOLIDITY COMPUTER LANGUAGE - PROJ0200 1.0.0.0.626
 
 Integrated from solidity1.0.0.0.9.zip. The compiler runner, TSE settings,
 Hello World, error example and syntax files are unchanged. .sol is merged
@@ -4674,7 +4675,7 @@ multiple lines. Static integration checks passed; combined Windows/TCC/CMD
 runtime testing remains pending.
 
 
-ARDUINO COMPUTER LANGUAGE - PROJ0200 1.0.0.0.625
+ARDUINO COMPUTER LANGUAGE - PROJ0200 1.0.0.0.626
 
 Integrated from arduino1.0.0.0.4.zip. The tested batch, compiler settings,
 Hello World, error source, native syntax files and Ctags fixtures are retained
@@ -4705,7 +4706,7 @@ Static integration checks passed; combined Windows/TCC/CMD runtime testing
 remains pending.
 
 
-D COMPUTER LANGUAGE - PROJ0200 1.0.0.0.625
+D COMPUTER LANGUAGE - PROJ0200 1.0.0.0.626
 
 Integrated from d1.0.0.0.8.zip. COMD, compiler settings, Hello World,
 multiple-error source, both syntax files and the original readme are unchanged.
@@ -4730,7 +4731,7 @@ comments and lexical scope are not fully parsed. Static integration checks
 passed; combined Windows/TCC/CMD runtime testing remains pending.
 
 
-F# COMPUTER LANGUAGE - PROJ0200 1.0.0.0.625
+F# COMPUTER LANGUAGE - PROJ0200 1.0.0.0.626
 
 Integrated from fsharp1.0.0.0.8.zip. COMFSHARP, compiler settings, Hello World,
 error source, both syntax files and the original readme are unchanged.
@@ -4756,7 +4757,7 @@ Static integration checks passed; combined Windows/TCC/CMD runtime testing
 remains pending.
 
 
-IO COMPUTER LANGUAGE - PROJ0200 1.0.0.0.625
+IO COMPUTER LANGUAGE - PROJ0200 1.0.0.0.626
 
 Integrated from io1.0.0.0.9.zip. COMIO, compiler settings, Hello World,
 error source, native syntax files and original readme are unchanged.
@@ -4786,7 +4787,7 @@ Static integration checks passed; combined Windows/TCC/CMD runtime testing
 remains pending.
 
 
-ABAP COMPUTER LANGUAGE - PROJ0200 1.0.0.0.625
+ABAP COMPUTER LANGUAGE - PROJ0200 1.0.0.0.626
 
 Integrated from abap1.0.0.0.9.zip. The runner, compiler rule, examples,
 native syntax definition/binary and standalone readme are preserved unchanged.
@@ -4809,7 +4810,7 @@ Standalone Windows error jumping was confirmed by the user. Package wiring
 and source preservation are checked statically; combined TSE testing remains.
 
 
-GRAPHQL COMPUTER LANGUAGE - PROJ0200 1.0.0.0.625
+GRAPHQL COMPUTER LANGUAGE - PROJ0200 1.0.0.0.626
 
 Integrated from graphql1.0.0.0.7.zip. The tested runner, compiler rule,
 Hello World, error source, syntax definition and original readme are unchanged.
@@ -4831,3 +4832,28 @@ schema declarations. They do not fully parse GraphQL or index anonymous queries.
 No AutoLoad entry, history prompt or separate helper script is added.
 Standalone Windows operation and error jumping were confirmed by the user.
 Static package checks passed; combined PROJ0200 runtime testing remains pending.
+
+
+NIM COMPUTER LANGUAGE - PROJ0200 1.0.0.0.626
+
+Integrated from nim1.0.0.0.11.zip. COMNIM, compiler rule, Hello World,
+error source, native nim.txt/nim.syn and standalone readme are unchanged.
+.nim is registered for language display, syntax mapping and Load projects
+examples, including BAT/settings aliases and a Ctags example.
+
+Import PROJ0200COMPILERSETTINGS/comnimbatcompilersetting_nim.txt into TSE.
+Put PROJ0200COMPILERS on PATH, or use the full COMNIM.BAT path in the rule.
+Edit only Part 1 of COMNIM.BAT for local installation paths. Defaults:
+G:\LANGUAGE\COMPUTER\NIM\nim-2.4.4\bin\nim.exe
+G:\LANGUAGE\COMPUTER\CPP\EMBARCADERO\BORLAND\BCC102\bin\bcc32c.exe
+The existing compiler driver handles both compilation and linking. Target:
+i386; threads off. NIM_C_OPTIONS is empty, restoring the proven native build.
+Nim check reports independent errors before native compilation and execution.
+See DOCS/nim_readme.md for backend limits and error/status interpretation.
+
+ProjNim Ctags regex rules cover conventional single-line function-like,
+type and variable declarations. They do not fully parse nested comments,
+backtick identifiers or declarations inside type/const/var sections.
+No AutoLoad entry, history prompt or helper script is added.
+Standalone compilation, highlighting and error jumping were confirmed by the
+user. Static integration checks passed; combined PROJ0200 testing remains.
