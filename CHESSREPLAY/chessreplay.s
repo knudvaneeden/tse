@@ -1,4 +1,4 @@
-// chessreplay 1.0.0.0.16
+// chessreplay 1.0.0.0.17
 // Native TSE SAL chess game viewer. Open a PGN or SAN buffer and run this macro.
 // Board order: a1..h1, a2..h2, ... a8..h8. Uppercase = White.
 // Native SAL replay engine. Unicode display uses Windows system DLLs only.
@@ -1292,7 +1292,7 @@ proc cbDraw(integer ply, integer reversed, integer cellH, integer cellW)
     cbBoard = SubStr(stateS, 1, 64)
     fromI = cbReadSquare(SubStr(stateS, 65, 2))
     toI = cbReadSquare(SubStr(stateS, 67, 2))
-    PutStrXY(4, 1, "TSE CHESS REPLAY   /   1.0.0.0.16", textA)
+    PutStrXY(4, 1, "TSE CHESS REPLAY   /   1.0.0.0.17", textA)
     if cbArtwork == 3
         PutStrXY(42, 1, "UNICODE CHESS", markA)
     elseif cbUniError <> ""
@@ -1506,8 +1506,8 @@ proc cbChooseSource(integer choiceI)
 end
 menu cbSourceMenu()
     title = "Chess Replay: choose game input"
-    "&W: Play computer: I am White...", cbChooseSource(5), CloseAllBefore
-    "&B: Play computer: I am Black...", cbChooseSource(6), CloseAllBefore
+    "&W: Play basic locally installed opponent: I am White...", cbChooseSource(5), CloseAllBefore
+    "&B: Play basic locally installed opponent: I am Black...", cbChooseSource(6), CloseAllBefore
     "&S: Play Stockfish: I am White...", cbChooseSource(7), CloseAllBefore
     "&T: Play Stockfish: I am Black...", cbChooseSource(8), CloseAllBefore
     "&P: Collection: choose by player...", cbChooseSource(4), CloseAllBefore

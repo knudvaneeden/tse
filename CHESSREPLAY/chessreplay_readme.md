@@ -1,8 +1,38 @@
-Version 1.0.0.0.16 configures the supplied Stockfish location:
+Chess Replay 1.0.0.0.17 - detailed pieces, move panel and Save PGN
+
+Computer-play pieces retain their contrasting white/black bodies with thin
+borders, now with subtle shading, base rings, curved pawn/knight outlines,
+and small rook, crown and bishop details. Board colors remain unchanged.
+
+The playing board has a right-side move panel, with numbered White/Black
+SAN moves, automatic scrolling and a result indicator. It works against
+Stockfish and the basic locally installed opponent. The basic-opponent
+startup choices now explicitly say "Play basic locally installed opponent".
+
+Click Save PGN or press Ctrl+S to choose a .pgn filename. The default folder
+is SAVEDGAMES beside the program; change savedGamesDirectory in the INI to
+use another relative or absolute directory. Saves use a timestamp filename
+and ask before overwriting an existing file. Saving captures the completed
+moves at the time Save PGN is invoked, even if an engine reply arrives while
+the file picker is open. Games can be saved before or after completion.
+
+PGN includes Event, Site, Date, Round, White, Black and Result headers,
+numbered SAN moves, captures, disambiguation, castling, promotion, check and
+mate. Unfinished games use *. Finished results follow the board's existing
+mate/stalemate and simplified draw adjudication. Engine failures leave *.
+Save manually before New Game or closing; saving is not automatic.
+Saved games can be reopened through Chess Replay's external-file choice.
+
+Build-time self-tests now include SAN opening moves, disambiguation,
+castling, en passant, promotion/check, checkmate and PGN headers/movetext.
+These Windows C# tests, compilation and visual checking remain pending in
+this workspace. Static package checks were run here.
+
+Version 1.0.0.0.17 configures the supplied Stockfish location:
 G:\GAME\CHESS\stockfish\stockfish-windows-x86-64-universal.exe
 Edit stockfishPath if installing elsewhere. Engine is not bundled.
 
-STOCKFISH OPPONENT - Chess Replay 1.0.0.0.16
+STOCKFISH OPPONENT - Chess Replay 1.0.0.0.17
 
 1. Download Stockfish for Windows from https://stockfishchess.org/download/
    and unzip it. Keep the downloaded engine files together. Stockfish itself
@@ -66,7 +96,7 @@ a dark outline. Black pieces have a thin pale outline. This applies to both
 stationary and dragged pieces, including character mode. Square colors and
 INI overrides remain unchanged. Windows visual testing remains pending.
 
-Chess Replay 1.0.0.0.16 - board square colors
+Chess Replay 1.0.0.0.17 - board square colors
 
 Edit lightSquareColor and darkSquareColor in [chessreplay]. The default
 setting uses ivory #EEEED2 and green #769656 on both the Unicode replay
@@ -97,7 +127,7 @@ The board detects mate/stalemate, kings-only draws, and simple automatic
 C# self-tests cover starting move counts, mate, castling and promotion.
 Those tests and GUI execution require Windows and have not run here.
 
-Chess Replay 1.0.0.0.16 - large collection and player selection
+Chess Replay 1.0.0.0.17 - large collection and player selection
 
 At startup choose Collection: choose by player. Enter part of a name such
 as Carlsen, Fischer or Kasparov (blank lists everyone), select a player from
@@ -124,7 +154,7 @@ the TSE ring. See games_catalog.txt and players_catalog.txt.
 Validation is structural/token/index checking, not complete chess move
 legality checking. Windows compilation and interactive replay remain pending.
 
-Version 1.0.0.0.16: startup input chooser
+Version 1.0.0.0.17: startup input chooser
 
 Choose Example games, an external PGN/SAN filename, or explicitly replay
 the current buffer. Eight samples are included under EXAMPLES. Add further
@@ -135,7 +165,7 @@ PGN, not PNG, is the chess game text format. One game is read per input.
 
 Windows SAL compilation and runtime verification remain pending.
 
-Standalone update: 1.0.0.0.16
+Standalone update: 1.0.0.0.17
 
 This directory is an independent game package. Copy all its files together.
 Run build.bat from CMD, optionally passing the full sc32.exe path. The SAL
@@ -147,7 +177,7 @@ of this update remains pending. Earlier installation advice below is
 superseded by this standalone build procedure.
 
 # chessreplay
-Version: 1.0.0.0.16
+Version: 1.0.0.0.17
 Date: 2026-12-22
 
 ## Installation
@@ -288,7 +318,7 @@ https://ecarlo.nl/tse/files/TseHelp.html
 
 ## HISTORY
 
-- 1.0.0.0.16: explicitly initialise both 16-byte RECT buffers before taking
+- 1.0.0.0.17: explicitly initialise both 16-byte RECT buffers before taking
   their addresses to resolve SAL Compiler Error 2224.
 - 1.0.0.0.4: default Unicode chess figurines using Windows GDI, configurable
   Unicode font, cream/green palette and automatic pixel-art fallback. All
