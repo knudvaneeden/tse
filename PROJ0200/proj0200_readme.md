@@ -1,8 +1,50 @@
-PROJ0200 package inventory (1.0.0.0.643): 100 products, 103 compiler/configuration rules.
+PROJ0200 package inventory (1.0.0.0.651): 100 products, 103 compiler/configuration rules.
 
-Version 643 updates Chess Replay to 1.0.0.0.17: detailed contrasting pieces,
-a right-side White/Black move panel and Save PGN (Ctrl+S) for computer games.
-The basic locally installed opponent is explicitly named in the startup menu.
+Updated: 26 December 2026.
+
+OPTIONAL WINDOWS VOICE INSTALLATION
+Choose @ Learn projects > Install speech engine and voices... and then:
+  1 - Install Windows voices for selected languages
+  2 - Install all available Windows voices for the learning courses
+  3 - View installed Windows voices (OneCore and SAPI 5)
+The Windows installer requests UAC elevation only for installation. It
+lists actual Language.TextToSpeech capabilities reported by Windows,
+prefers the course locale (or an available same-language regional variant),
+skips installed/unavailable capabilities, de-duplicates the plan and asks
+for one explicit confirmation before downloading anything. Each result is
+logged to SPEECH\windowsvoiceinstall_YYYYMMDDHHMMSSfff.log. Failures are
+reported and the installer continues with the next capability. If Windows
+requests a reboot, it stops cleanly without rebooting; restart manually and
+rerun to continue. Windows voice capability data is installed into Windows,
+not bundled in PROJ0200. It may require Internet/Windows Update and disk
+space. No display-language packs or unrelated capabilities are requested.
+Opening a course never installs any voices. Standard build runs no voice
+installer. The optional Piper choices remain available (4-10); selected
+Piper voice downloads still require acceptance of each model license.
+Restart the course window after installation. No voice is guaranteed for
+every language; unavailable languages retain text practice.
+
+Run build.bat with the full path to sc32.exe, or place sc32.exe on PATH.
+Keep the included directory tree. Central build.bat builds all 53 courses.
+
+Learn projects > (hotkey @) now has 1,000 distinct cards per language:
+53,000 cards across 53 courses. English is the only translation/explanation
+language. Dutch remains a target-language course. Existing IDs/progress,
+separate settings and the optional OneCore/Piper/SAPI speech backend remain.
+The 52 expanded courses add sourced reading sentences (50 languages),
+Tatoeba Latin examples, or labelled Montenegrin substitution drills.
+These additions are practice material rather than full beginner syllabuses.
+See LEARN/README.txt and each course's SOURCES.txt for content and licenses.
+Windows compilation, runtime self-tests and audio/GUI verification are pending.
+
+## HISTORY AND PACKAGE DETAILS
+
+Version 647 assigns @ to Learn projects >, with 53 language slots:
+one full Slovenian course and 52 starter courses adapted from its template.
+Settings, course data and progress are separate for every language.
+Deferred menu routing is compiled in projdeferred.mac to reduce proj.mac
+size and address the reported SAL Macro too long error. Windows compilation
+remains to be verified.
 
 Version 634 updates Chess Replay to 1.0.0.0.8 with 5,802 imported chess
 records, a player-name filter, alphabetical player list and game chooser.
@@ -32,7 +74,7 @@ C# where needed; no C/C++ compiler or Python is required.
 See DOCS/games_dependency_audit.md for all game versions and dependencies.
 The language inventory remains 100 products and 103 compiler rules.
 
-# PROJ0200 - 1.0.0.0.643
+# PROJ0200 - 1.0.0.0.649
 
 ## Current language and product inventory
 
@@ -237,7 +279,7 @@ The BNF runtime template and bundled reference sources are included.
 Windows SAL compilation and runtime validation remain pending.
 
 
-Version 1.0.0.0.643 adds an interactive Folding action menu instead of only
+Version 1.0.0.0.647 adds an interactive Folding action menu instead of only
 loading shortcut keys. Mark lines before selecting Fold marked lines.
 
 Version 1.0.0.0.604 includes the supplied compiled goose.syn in
@@ -365,7 +407,7 @@ See PROJECTEULER/projecteuler_readme.txt. No AutoLoad changes.
 
 Updated: 2026-12-11 (Europe/Amsterdam)
 
-Version 1.0.0.0.643 includes proj0200readmeshort.txt in the ZIP root, with the
+Version 1.0.0.0.647 includes proj0200readmeshort.txt in the ZIP root, with the
 email-ready feature overview and complete compiler and Unicode category lists.
 
 Version 1.0.0.0.587 fixes the sorting input parser string parameter assignment.
@@ -1437,7 +1479,7 @@ Choose **Data structure projects >** and one of **Bubble sort, Heap sort, Insert
 
 ## HISTORY
 
-- Version 1.0.0.0.643: Fixed SAL error 2338 in SALoad by trimming the constant source string parameter into a local input string. Sorting algorithms and validation behavior are unchanged. Windows compilation remains unverified.
+- Version 1.0.0.0.647: Fixed SAL error 2338 in SALoad by trimming the constant source string parameter into a local input string. Sorting algorithms and validation behavior are unchanged. Windows compilation remains unverified.
 
 - Version 1.0.0.0.586: Added seven sorting animation menu entries in the external data structure menu, backed by a separate SAL .si macro. Includes sample INI, complete TSE text traces, offline browser replay and playback controls. Algorithms support signed values and duplicates. Logic tests: 1092 algorithm cases and playback DOM tests passed. Windows SAL compilation and browser launch remain unverified.
 
@@ -4563,7 +4605,7 @@ slots are exhausted, the prompt falls back to _EDIT_HISTORY_. Existing HistRepai
 installations can reclaim unused slots on exit; no AutoLoad entries are added.
 
 
-PROJ0200 1.0.0.0.643 - Prolog computer language
+PROJ0200 1.0.0.0.649 - Prolog computer language
 
 Integrated from prolog1.0.0.0.12.zip (GNU Prolog).
 Prolog is recognized for .pro and .prolog; .pro is in computerlanguages.txt.
@@ -4591,7 +4633,7 @@ No AutoLoad entries were added; existing dedicated Ask histories are retained.
 Static integration checks passed. Windows/TCC/CMD runtime testing is pending.
 
 
-CRYSTAL COMPUTER LANGUAGE - PROJ0200 1.0.0.0.643
+CRYSTAL COMPUTER LANGUAGE - PROJ0200 1.0.0.0.649
 
 Crystal (.cr) is integrated using the tested COMCRYSTAL 1.0.0.0.7 package.
 Hello World, compiler settings, error source and Ctags examples can be opened
@@ -4620,7 +4662,7 @@ scope are not fully parsed. Static integration checks are separate from
 Windows/TCC/CMD runtime testing of the combined package, which remains pending.
 
 
-RACKET COMPUTER LANGUAGE - PROJ0200 1.0.0.0.643
+RACKET COMPUTER LANGUAGE - PROJ0200 1.0.0.0.649
 
 Racket (.rkt) uses the tested COMRACKET 1.0.0.0.7 package. Its runner,
 compiler settings, Hello World, error example and syntax files are unchanged.
@@ -4649,7 +4691,7 @@ No AutoLoad entries were added. Static integration checks passed; the
 combined package still needs Windows/TCC/CMD runtime testing.
 
 
-SCRATCH COMPUTER LANGUAGE - PROJ0200 1.0.0.0.643
+SCRATCH COMPUTER LANGUAGE - PROJ0200 1.0.0.0.649
 
 Integrated from scratch1.0.0.0.8.zip. COMSCRATCH, compiler settings, both .sb3
 examples and both syntax files are unchanged. .sb3 is registered in the current
@@ -4684,7 +4726,7 @@ Static archive/integration checks are separate from combined Windows runtime
 testing, which remains pending.
 
 
-SOLIDITY COMPUTER LANGUAGE - PROJ0200 1.0.0.0.643
+SOLIDITY COMPUTER LANGUAGE - PROJ0200 1.0.0.0.649
 
 Integrated from solidity1.0.0.0.9.zip. The compiler runner, TSE settings,
 Hello World, error example and syntax files are unchanged. .sol is merged
@@ -4711,7 +4753,7 @@ multiple lines. Static integration checks passed; combined Windows/TCC/CMD
 runtime testing remains pending.
 
 
-ARDUINO COMPUTER LANGUAGE - PROJ0200 1.0.0.0.643
+ARDUINO COMPUTER LANGUAGE - PROJ0200 1.0.0.0.649
 
 Integrated from arduino1.0.0.0.4.zip. The tested batch, compiler settings,
 Hello World, error source, native syntax files and Ctags fixtures are retained
@@ -4742,7 +4784,7 @@ Static integration checks passed; combined Windows/TCC/CMD runtime testing
 remains pending.
 
 
-D COMPUTER LANGUAGE - PROJ0200 1.0.0.0.643
+D COMPUTER LANGUAGE - PROJ0200 1.0.0.0.649
 
 Integrated from d1.0.0.0.8.zip. COMD, compiler settings, Hello World,
 multiple-error source, both syntax files and the original readme are unchanged.
@@ -4767,7 +4809,7 @@ comments and lexical scope are not fully parsed. Static integration checks
 passed; combined Windows/TCC/CMD runtime testing remains pending.
 
 
-F# COMPUTER LANGUAGE - PROJ0200 1.0.0.0.643
+F# COMPUTER LANGUAGE - PROJ0200 1.0.0.0.649
 
 Integrated from fsharp1.0.0.0.8.zip. COMFSHARP, compiler settings, Hello World,
 error source, both syntax files and the original readme are unchanged.
@@ -4793,7 +4835,7 @@ Static integration checks passed; combined Windows/TCC/CMD runtime testing
 remains pending.
 
 
-IO COMPUTER LANGUAGE - PROJ0200 1.0.0.0.643
+IO COMPUTER LANGUAGE - PROJ0200 1.0.0.0.649
 
 Integrated from io1.0.0.0.9.zip. COMIO, compiler settings, Hello World,
 error source, native syntax files and original readme are unchanged.
@@ -4823,7 +4865,7 @@ Static integration checks passed; combined Windows/TCC/CMD runtime testing
 remains pending.
 
 
-ABAP COMPUTER LANGUAGE - PROJ0200 1.0.0.0.643
+ABAP COMPUTER LANGUAGE - PROJ0200 1.0.0.0.649
 
 Integrated from abap1.0.0.0.9.zip. The runner, compiler rule, examples,
 native syntax definition/binary and standalone readme are preserved unchanged.
@@ -4846,7 +4888,7 @@ Standalone Windows error jumping was confirmed by the user. Package wiring
 and source preservation are checked statically; combined TSE testing remains.
 
 
-GRAPHQL COMPUTER LANGUAGE - PROJ0200 1.0.0.0.643
+GRAPHQL COMPUTER LANGUAGE - PROJ0200 1.0.0.0.649
 
 Integrated from graphql1.0.0.0.7.zip. The tested runner, compiler rule,
 Hello World, error source, syntax definition and original readme are unchanged.
@@ -4870,7 +4912,7 @@ Standalone Windows operation and error jumping were confirmed by the user.
 Static package checks passed; combined PROJ0200 runtime testing remains pending.
 
 
-NIM COMPUTER LANGUAGE - PROJ0200 1.0.0.0.643
+NIM COMPUTER LANGUAGE - PROJ0200 1.0.0.0.649
 
 Integrated from nim1.0.0.0.11.zip. COMNIM, compiler rule, Hello World,
 error source, native nim.txt/nim.syn and standalone readme are unchanged.
@@ -4895,7 +4937,7 @@ Standalone compilation, highlighting and error jumping were confirmed by the
 user. Static integration checks passed; combined PROJ0200 testing remains.
 
 
-VERA (ALASDAIR ALLAN) - PROJ0200 1.0.0.0.643
+VERA (ALASDAIR ALLAN) - PROJ0200 1.0.0.0.649
 
 Integrated from vera1.0.0.0.8.zip. This is the modern language by Alasdair
 Allan, distinct from the existing Vera/OpenVera hardware verification support.
@@ -4925,7 +4967,7 @@ Standalone Windows execution and error jumping were confirmed by the user.
 Static integration checks passed; combined PROJ0200 .vera testing remains.
 
 
-WEBASSEMBLY - PROJ0200 1.0.0.0.643
+WEBASSEMBLY - PROJ0200 1.0.0.0.649
 
 Integrated from webassembly1.0.0.0.8.zip. COMWEBASSEMBLY, compiler rule,
 Hello World, error source, native webassembly.txt/webassembly.syn and original
@@ -4991,3 +5033,121 @@ Texas Holdem poker - 1.0.0.0.2
 
 Chess Replay also offers a built-in basic opponent with mouse drag/drop in
 a local C# board. Choose White or Black. No external chess engine is needed.
+
+
+LEARN PROJECTS - NATURAL LANGUAGES
+
+Learn projects > (hotkey @) offers 53 separate alphabetical language slots.
+All 53 courses now contain exactly 1000 distinct target-language cards:
+53,000 in total. English is the only translation/explanation language.
+The Dutch translation columns, dialogue translations and selector have been
+removed. Dutch remains available as a target-language course.
+
+Slovenian retains its 1000-card vocabulary/phrase course, 36 cloze exercises,
+12 lessons and six dialogues. The other 52 courses retain their 12 starter
+cards/IDs and add 988 examples each: 50 use FLORES-200 reading sentences,
+Latin uses Tatoeba sentences, and Montenegrin uses constructed substitution
+drills with 20 patterns and an explicit noun-case table. Sources, licenses
+and per-card provenance are included inside each updated course folder.
+General reading material can be intermediate/advanced; the added material
+is not a full graded beginner curriculum or newly native-reviewed course.
+The other courses retain 12 cloze exercises, notes and short dialogues;
+the 1000-card count refers to the vocabulary/sentence pool, not to each mode.
+
+Every course has its own SAL launcher, Windows Unicode helper, INI, progress
+and data under LEARN/<LANGUAGE>. No AutoLoad is added. Existing card/progress
+IDs persist. Use All material and Questions=1000 to cover the full pool.
+Flashcards, typing, multiple choice, dictionary/search and review scheduling
+remain available. Word-order mode requires 3+ space-separated words; some
+scripts have few suitable items. Long questions and answers can scroll.
+Words: id|topic|target|English|note (five pipe-separated fields).
+Cloze: id|topic|prompt|answer|explanation|English (six fields).
+Old INI language=nl is ignored; the program uses English.
+
+Speech is optional. Choose Learn projects > Install speech engine and voices
+(first row), or run SPEECH\installvoices.bat. No network request is made by
+a normal build, by opening the manager, or by opening a learning program.
+Select one or more languages, choose a model (documented female voices
+are preferred), read the license, and explicitly confirm each download.
+Piper is shared under SPEECH\PIPER; individual voices are in SPEECH\VOICES.
+Models are checked against the catalog and tested with the legacy Windows
+x64 engine before use. Some new models may not work with this runtime.
+Windows OneCore (WinRT) voices are now detected, in addition to classic
+SAPI 5 and optional Piper. In auto mode, a documented female voice is
+preferred across engines, then OneCore, Piper, SAPI 5. The status shows
+the selected voice; if synthesis fails, the next available engine is tried.
+Windows selection uses the course locale or another locale of the same
+language if the exact locale is unavailable. Restart a course after installing
+voices. Microsoft Lado (sl-SI, male) is detected through OneCore. The
+per-course speechEngine accepts auto (default), onecore, piper, sapi,
+windows (OneCore and SAPI 5), or none. No speech engine/model binaries
+are bundled; using installed voices/Piper needs no SDK, administrator rights
+or registry changes. Optional Windows capability installation requires elevation.
+The existing Windows PowerShell 5.1 process accesses WinRT locally and
+runs hidden; text exercises continue if voices or speech are unavailable.
+No external service, account or network is required for text exercises.
+
+Build all with build.bat or build_learn.bat [full-path-to-sc32.exe].
+Each course can also be installed/built independently with its own build BAT.
+When upgrading, keep your own INI and progress files. Rebuild before starting:
+the English-only data format requires the matching new helper executable.
+Windows .NET Framework csc.exe compiles each helper; no Python or corpus
+download is needed to build or run the included lessons. Optional speech
+installation remains an explicit separate action.
+The 100 computer-language/product integrations and 35 games are separate.
+Windows SAL compilation, helper self-tests, GUI/input and audio verification
+remain pending. Static course/source/build wiring checks are included.
+
+ 1] Afrikaans - 1000 cards, version 1.0.0.0.4
+ 2] Albanian - 1000 cards, version 1.0.0.0.4
+ 3] Arabic - 1000 cards, version 1.0.0.0.4
+ 4] Armenian - 1000 cards, version 1.0.0.0.4
+ 5] Azerbaijani - 1000 cards, version 1.0.0.0.4
+ 6] Belarusian - 1000 cards, version 1.0.0.0.4
+ 7] Bosnian - 1000 cards, version 1.0.0.0.4
+ 8] Bulgarian - 1000 cards, version 1.0.0.0.4
+ 9] Chinese - 1000 cards, version 1.0.0.0.4
+10] Croatian - 1000 cards, version 1.0.0.0.4
+11] Czech - 1000 cards, version 1.0.0.0.4
+12] Danish - 1000 cards, version 1.0.0.0.4
+13] Dutch - 1000 cards, version 1.0.0.0.4
+14] English - 1000 cards, version 1.0.0.0.4
+15] Esperanto - 1000 cards, version 1.0.0.0.4
+16] Estonian - 1000 cards, version 1.0.0.0.4
+17] Finnish - 1000 cards, version 1.0.0.0.4
+18] French - 1000 cards, version 1.0.0.0.4
+19] Georgian - 1000 cards, version 1.0.0.0.4
+20] German - 1000 cards, version 1.0.0.0.4
+21] Greek - 1000 cards, version 1.0.0.0.4
+22] Hebrew - 1000 cards, version 1.0.0.0.4
+23] Hindi - 1000 cards, version 1.0.0.0.4
+24] Hungarian - 1000 cards, version 1.0.0.0.4
+25] Icelandic - 1000 cards, version 1.0.0.0.4
+26] Indonesian - 1000 cards, version 1.0.0.0.4
+27] Italian - 1000 cards, version 1.0.0.0.4
+28] Japanese - 1000 cards, version 1.0.0.0.4
+29] Korean - 1000 cards, version 1.0.0.0.4
+30] Latin - 1000 cards, version 1.0.0.0.4
+31] Latvian - 1000 cards, version 1.0.0.0.4
+32] Lithuanian - 1000 cards, version 1.0.0.0.4
+33] Malay - 1000 cards, version 1.0.0.0.4
+34] Maltese - 1000 cards, version 1.0.0.0.4
+35] Montenegrin - 1000 cards, version 1.0.0.0.4
+36] Norwegian - 1000 cards, version 1.0.0.0.4
+37] Polish - 1000 cards, version 1.0.0.0.4
+38] Portuguese - 1000 cards, version 1.0.0.0.4
+39] Romanian - 1000 cards, version 1.0.0.0.4
+40] Russian - 1000 cards, version 1.0.0.0.4
+41] Serbian - 1000 cards, version 1.0.0.0.4
+42] Slovak - 1000 cards, version 1.0.0.0.4
+43] Slovenian - 1000 cards, version 1.0.0.0.17
+44] Spanish - 1000 cards, version 1.0.0.0.4
+45] Swahili - 1000 cards, version 1.0.0.0.4
+46] Swedish - 1000 cards, version 1.0.0.0.4
+47] Thai - 1000 cards, version 1.0.0.0.4
+48] Turkish - 1000 cards, version 1.0.0.0.4
+49] Ukrainian - 1000 cards, version 1.0.0.0.4
+50] Urdu - 1000 cards, version 1.0.0.0.4
+51] Vietnamese - 1000 cards, version 1.0.0.0.4
+52] Yiddish - 1000 cards, version 1.0.0.0.4
+53] Zulu - 1000 cards, version 1.0.0.0.4
