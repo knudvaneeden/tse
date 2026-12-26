@@ -1,4 +1,4 @@
-// UNICODEEDITTSE 1.0.0.0.87 - separately compiled language detector.
+// UNICODEEDITTSE 1.0.0.0.91 - separately compiled language detector and picker.
 // Runs in the current editor buffer; no hooks or key bindings.
 dll "<kernel32.dll>"
  integer proc VirtualAlloc(integer addressI, integer sizeI, integer typeI, integer protectI)
@@ -9,6 +9,7 @@ dll "<kernel32.dll>"
  integer proc WriteFile(integer handleI, integer dataI, integer sizeI, integer writtenI, integer overlapI)
  integer proc CloseHandle(integer handleI)
  integer proc GetPrivateProfileStringA(string sectionS:cstrval, string keyS:cstrval, string defaultS:cstrval, integer outputI, integer capacityI, string pathS:cstrval)
+ integer proc WritePrivateProfileStringA(string sectionS:cstrval, string keyS:cstrval, string valueS:cstrval, string pathS:cstrval)
 end
 integer ufLogGB = FALSE
 string ufTracePathGS[255] = ''
@@ -480,10 +481,86 @@ string proc ufOriginalLanguage()
  endfor
  return('')
 end
+string proc ufPickerIni()
+ return(SplitPath(CurrMacroFilename(), _DRIVE_|_PATH_) + 'unicodeedittse.ini')
+end
+integer proc ufKnownLanguage(string languageS)
+ integer iI = 1
+ string itemS[40] = ufLanguageAt(iI)
+ while itemS <> ''
+  if itemS == languageS
+   return(TRUE)
+  endif
+  iI = iI + 1
+  itemS = ufLanguageAt(iI)
+ endwhile
+ return(FALSE)
+end
+proc ufChooseLanguage()
+ string languageS[40] = ufIni('language', 'auto', ufPickerIni())
+ string itemS[40] = ''
+ integer originalI = GetBufferId()
+ integer listI = 0
+ integer selectedI = 0
+ integer iI = 0
+ listI = CreateTempBuffer()
+ if not listI
+  return()
+ endif
+ PushBlock()
+ GotoBufferId(listI)
+ UnMarkBlock()
+ AddLine('auto  -  Automatic detection')
+ for iI = 1 to 256
+  itemS = ufLanguageAt(iI)
+  if itemS == ''
+   break
+  endif
+  AddLine(itemS)
+ endfor
+ BegFile()
+ if languageS <> 'auto'
+  for iI = 1 to NumLines()
+   GotoLine(iI)
+   if GetToken(GetText(1, 80), ' ', 1) == languageS
+    break
+   endif
+  endfor
+ endif
+ if Lower(ufIni('elist', 'true', ufPickerIni())) == 'true'
+  SetGlobalInt('UNICODEEDITTSE:LanguageChoice', 0)
+  ExecMacro('unicode uechooselanguage')
+  selectedI = GetGlobalInt('UNICODEEDITTSE:LanguageChoice')
+ else
+  if lList('Select language', 40, Min(NumLines(), Query(ScreenRows) - 3), _ENABLE_HSCROLL_)
+   selectedI = CurrLine()
+  endif
+ endif
+ GotoBufferId(listI)
+ if selectedI > 0 and selectedI <= NumLines()
+  GotoLine(selectedI)
+  languageS = GetToken(GetText(1, 80), ' ', 1)
+  if languageS == 'auto' or ufKnownLanguage(languageS)
+   if WritePrivateProfileStringA('Settings', 'language', languageS, ufPickerIni())
+    Message('UNICODEEDITTSE: F12 language: ', languageS)
+   else
+    Warn('UNICODEEDITTSE: Cannot write language setting.')
+   endif
+  endif
+ endif
+ GotoBufferId(originalI)
+ PopBlock()
+ AbandonFile(listI)
+ SetGlobalInt('UNICODEEDITTSE:ViewRedraw', TRUE)
+end
 proc Main()
  SetGlobalStr('UNICODEEDITTSE:DetectorResult', '')
  ufLogGB = GetGlobalInt('UNICODEEDITTSE:DetectorLog')
  if GetGlobalStr('UNICODEEDITTSE:DetectorIni') <> ''
+  if GetGlobalInt('UNICODEEDITTSE:DetectorChoose')
+   ufChooseLanguage()
+   return()
+  endif
   SetGlobalStr('UNICODEEDITTSE:DetectorResult', ufOriginalLanguage())
   if GetGlobalStr('UNICODEEDITTSE:DetectorResult') == ''
    SetGlobalStr('UNICODEEDITTSE:DetectorResult', ufDetectLanguage())

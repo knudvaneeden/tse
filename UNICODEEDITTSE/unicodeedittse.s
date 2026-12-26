@@ -1,4 +1,4 @@
-// UNICODEEDITTSE - Version 1.0.0.0.88
+// UNICODEEDITTSE - Version 1.0.0.0.91
 // Stage 3: native UTF-16 browsing, loading and guarded save-back.
 // Inspired by Carlo Hogeveen's Unibrowse, Uniview and UniExplorer.
 #include ["unicodeedittse_winapi.inc"]
@@ -132,6 +132,7 @@ integer ufRowHeightGI = 26
 string ufInputGS[255] = ''
 string ufPrefixGS[255] = ''
 integer ufCountGI = 0
+integer ufDirectGB = FALSE
 integer ufErrorGI = 0
 integer ufTruncatedGB = FALSE
 integer ufHiddenGB = FALSE
@@ -427,6 +428,7 @@ integer proc ufResetDependencies()
   ufDependenciesResetGB = FALSE
  endif
  if not FileExists(dirS + 'unicode.mac') or not FileExists(dirS + 'uniview.mac') or not FileExists(dirS + 'status.mac') or not FileExists(dirS + 'unicodeedittse_language.mac')
+    or not FileExists(dirS + 'unicodeedittse_open.mac')
   Warn('UNICODEEDITTSE: Compile all bundled sources before startup: ', dirS)
   return(FALSE)
  endif
@@ -518,7 +520,8 @@ proc ufRestoreNativeCursor()
   endif
 end
 
-proc ufRun(integer resumeB)
+// modeI: 0 = path prompt, 1 = resume browser, 2 = new Unicode file.
+proc ufRun(integer modeI)
  integer keyI = 0
  integer readyB = FALSE
  integer selectedI = 0
@@ -611,7 +614,8 @@ proc ufRun(integer resumeB)
  ufFontGS = ufIni('fontname', 'Segoe UI', iniS)
  ufHiddenGB = Lower(ufIni('showhiddenfiles', 'false', iniS)) == 'true'
  ufPrefixGS = ''
- if resumeB and ufResumeGI
+ ufDirectGB = FALSE
+ if modeI == 1 and ufResumeGI
   ufCopyWide(ufPathGI, ufResumeGI, UF_PATH_UNITS)
   ufCopyWide(ufMaskGI, AdjPtr(ufResumeGI, 4096), UF_PATH_UNITS)
   ufEnumerate()
@@ -628,18 +632,36 @@ proc ufRun(integer resumeB)
   readyB = TRUE
  else
   ufInputGS = ufIni('directory', '', iniS)
-  readyB = ufStart('') and ufPrompt()
+  if ufStart('')
+   if modeI == 2
+    if ufResumeGI
+     ufCopyWide(ufPathGI, ufResumeGI, UF_PATH_UNITS)
+    endif
+    readyB = ufPrompt(1)
+   else
+    readyB = ufPrompt(0)
+   endif
+  endif
  endif
  if readyB
   oldLeftB = (GetAsyncKeyState(1) shr 15) mod 2 <> 0
   oldRightB = (GetAsyncKeyState(2) shr 15) mod 2 <> 0
   repeat
-   pageI = ufDraw(selectedI, topI)
+   if ufDirectGB
+    pageI = 1
+   else
+    pageI = ufDraw(selectedI, topI)
+   endif
    if pageI < 1
     doneB = TRUE
    else
     keyI = 0
     repeat
+     if ufDirectGB
+      ufDirectGB = FALSE
+      keyI = <Enter>
+      break
+     endif
      leftB = (GetAsyncKeyState(1) shr 15) mod 2 <> 0
      rightB = (GetAsyncKeyState(2) shr 15) mod 2 <> 0
      if GetForegroundWindow() == GetWinHandle()
@@ -693,13 +715,13 @@ proc ufRun(integer resumeB)
       endif
      when <F2>
       ufPrefixGS = ''
-      if ufPrompt()
+      if ufPrompt(0)
        selectedI = 0
        topI = 0
       endif
      when <F3>
       ufPrefixGS = ''
-      if ufPromptHistory()
+      if ufPrompt(2)
        selectedI = 0
        topI = 0
       endif
@@ -923,7 +945,7 @@ integer proc ufKnownLanguage(string languageS)
  return(FALSE)
 end
 // Run the separately compiled filename and content detector.
-string proc ufDetectLanguage()
+string proc ufDetectLanguage(integer chooseB)
  string pathS[255] = SplitPath(CurrMacroFilename(), _DRIVE_|_PATH_) + 'unicodeedittse_language.mac'
  string resultS[40] = ''
  integer ownedB = not isMacroLoaded('unicodeedittse_language')
@@ -938,12 +960,14 @@ string proc ufDetectLanguage()
   ufLog('WARN', 'Cannot load language detector.')
   return('')
  endif
+ SetGlobalInt('UNICODEEDITTSE:DetectorChoose', chooseB)
  SetGlobalInt('UNICODEEDITTSE:DetectorAssoc', ufAssocHeadGI)
  SetGlobalStr('UNICODEEDITTSE:DetectorIni', ufCharacterIni())
  SetGlobalInt('UNICODEEDITTSE:DetectorLog', ufLogGB)
  SetGlobalStr('UNICODEEDITTSE:DetectorResult', '')
  ExecMacro('unicodeedittse_language')
  resultS = GetGlobalStr('UNICODEEDITTSE:DetectorResult')
+ SetGlobalInt('UNICODEEDITTSE:DetectorChoose', FALSE)
  SetGlobalInt('UNICODEEDITTSE:DetectorAssoc', 0)
  SetGlobalStr('UNICODEEDITTSE:DetectorIni', '')
  SetGlobalStr('UNICODEEDITTSE:DetectorResult', '')
@@ -954,72 +978,18 @@ string proc ufDetectLanguage()
  return(resultS)
 end
 proc ufChooseLanguage()
- string languageS[40] = ufIni('language', 'auto', ufPickerIni())
- string itemS[40] = ''
- integer originalI = GetBufferId()
- integer listI = 0
- integer selectedI = 0
- integer iI = 0
  if QueryEditState() or not ufEditManaged()
   return()
  endif
- listI = CreateTempBuffer()
- if not listI
-  return()
- endif
- PushBlock()
- GotoBufferId(listI)
- UnMarkBlock()
- AddLine('auto  -  Automatic detection')
- for iI = 1 to 256
-  itemS = ufLanguageAt(iI)
-  if itemS == ''
-   break
-  endif
-  AddLine(itemS)
- endfor
- BegFile()
- if languageS <> 'auto'
-  for iI = 1 to NumLines()
-   GotoLine(iI)
-   if GetToken(GetText(1, 80), ' ', 1) == languageS
-    break
-   endif
-  endfor
- endif
  ufRestoreNativeCursor()
- if Lower(ufIni('elist', 'true', ufPickerIni())) == 'true'
-  SetGlobalInt('UNICODEEDITTSE:LanguageChoice', 0)
-  ExecMacro('unicode uechooselanguage')
-  selectedI = GetGlobalInt('UNICODEEDITTSE:LanguageChoice')
- else
-  if lList('Select language', 40, Min(NumLines(), Query(ScreenRows) - 3), _ENABLE_HSCROLL_)
-   selectedI = CurrLine()
-  endif
- endif
- GotoBufferId(listI)
- if selectedI > 0 and selectedI <= NumLines()
-  GotoLine(selectedI)
-  languageS = GetToken(GetText(1, 80), ' ', 1)
-  if languageS == 'auto' or ufKnownLanguage(languageS)
-   if WritePrivateProfileStringA('Settings', 'language', languageS, ufPickerIni())
-    Message('UNICODEEDITTSE: F12 language: ', languageS)
-   else
-    Warn('UNICODEEDITTSE: Cannot write language setting.')
-   endif
-  endif
- endif
- GotoBufferId(originalI)
- PopBlock()
- AbandonFile(listI)
- SetGlobalInt('UNICODEEDITTSE:ViewRedraw', TRUE)
+ ufDetectLanguage(TRUE)
 end
 string proc ufResolveLanguage()
  string languageS[40] = ''
  languageS = Lower(ufIni('language', 'auto', ufPickerIni()))
  if languageS == 'auto'
   if Lower(ufIni('autodetectlanguage', 'true', ufPickerIni())) == 'true'
-   languageS = ufDetectLanguage()
+   languageS = ufDetectLanguage(FALSE)
   else
    languageS = ''
   endif
@@ -1088,10 +1058,10 @@ proc ufPickCharacter(integer compactB)
 end
 
 #include ["unicodeedittse_keyboard.inc"]
-proc ufRunKeyboard(integer resumeB)
+proc ufRunKeyboard(integer modeI)
  ufClosePalette()
  ufOpenedForKeyboardGB = FALSE
- ufRun(resumeB)
+ ufRun(modeI)
  if ufOpenedForKeyboardGB and Lower(ufIni('onscreenkeyboardload', 'true', ufPickerIni())) == 'true'
   ufOpenKeyboard()
  elseif ufOpenedForKeyboardGB
@@ -1120,7 +1090,7 @@ proc ufDeferredCommand()
  if startB or ufActiveFontGS == ''
   ufDeferredStartGB = FALSE
   ufLog('INFO', 'Deferred startup dispatched in editor command context.')
-  ufRunKeyboard(FALSE)
+  ufRunKeyboard(0)
   if not ufSessionFinishedGB
    UnHook(ufEditorShutdown)
    Hook(_ON_ABANDON_EDITOR_, ufEditorShutdown)
@@ -1191,7 +1161,8 @@ keydef ufReturnKeys
  <GreyCursorRight> ufEditCodepoint(2)
  <Del> ufEditCodepoint(3)
  <BackSpace> ufEditCodepoint(4)
- <CtrlAlt G> ufRunKeyboard(TRUE)
+ <CtrlAlt G> ufRunKeyboard(1)
+ <Ctrl N> ufRunKeyboard(2)
 end
 
 proc ufSessionEnd(string reasonS)
@@ -1326,7 +1297,7 @@ proc Main()
  ufDeferredLastGI = GetTickCount()
  ufLog('INFO', 'Direct browser startup: ' + CurrMacroFilename())
  ufFontGuardBusyGB = TRUE
- ufRunKeyboard(FALSE)
+ ufRunKeyboard(0)
  ufFontGuardBusyGB = FALSE
  if not ufSessionFinishedGB
   UnHook(ufEditorShutdown)

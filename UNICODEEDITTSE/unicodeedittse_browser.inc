@@ -1,4 +1,4 @@
-// UNICODEEDITTSE 1.0.0.0.77 - native directory enumeration
+// UNICODEEDITTSE 1.0.0.0.91 - native directory enumeration
 // All offsets are bytes; all Windows W capacities are UTF-16 code units.
 integer proc ufWideLen(integer addressI, integer limitI)
  integer nI = 0
@@ -144,81 +144,56 @@ integer proc ufNavigate(integer nameI)
  return(TRUE)
 end
 
-// Save an ANSI-representable directory, including its trailing separator.
-// A Unicode-only directory cannot be represented in native Ask; retain
-// the explicit input in that case instead of silently substituting '?'.
-string proc ufDirectoryInput(string fallbackS)
- string valueS[255] = ''
- integer nI = 0
- integer iI = 0
- PokeLong(AdjPtr(ufTextGI, 256), 0)
- nI = WideCharToMultiByte(0, 0x400, ufPathGI, ufWideLen(ufPathGI, UF_PATH_UNITS), ufTextGI, 254, 0, AdjPtr(ufTextGI, 256))
- if nI < 1 or PeekLong(AdjPtr(ufTextGI, 256))
-  return(fallbackS)
- endif
- for iI = 0 to nI - 1
-  valueS = valueS + Chr(PeekByte(AdjPtr(ufTextGI, iI)))
- endfor
- if SubStr(valueS, Length(valueS), 1) <> '\'
-  valueS = valueS + '\'
- endif
- return(valueS)
-end
-
-// Input is native SAL ANSI; enumeration/navigation remain UTF-16.
-integer proc ufPrompt()
- string inputS[255] = ufInputGS
- string pathS[255] = ''
- string maskS[255] = '*'
- integer attrI = 0
- integer acceptedB = FALSE
+// The separately compiled helper owns the prompts and file creation.
+// The main macro owns the browser rows, history persistence and font guard.
+integer proc ufPrompt(integer modeI)
+ string pathS[255] = SplitPath(CurrMacroFilename(), _DRIVE_|_PATH_) + 'unicodeedittse_open.mac'
+ string inputS[255] = ''
+ string maskS[255] = ''
+ integer resultI = 0
+ integer ownedB = not isMacroLoaded('unicodeedittse_open')
  if not ufEnsureEditorFont()
   Warn('UNICODEEDITTSE: Consolas not active; cannot open directory prompt.')
   return(FALSE)
  endif
- UpdateDisplay()
- if ufPathHistoryFallbackGB
-  // Do not pass _EDIT_HISTORY_ to Ask: native UI may add filename controls.
-  acceptedB = Ask('Directory, filename or wildcard:', inputS)
- else
-  acceptedB = Ask('Directory, filename or wildcard:', inputS, ufPathHistoryGI)
+ if ownedB
+  LoadMacro(pathS)
+ endif
+ if not isMacroLoaded('unicodeedittse_open')
+  Warn('UNICODEEDITTSE: Missing open helper; compile sc32 *.s')
+  return(FALSE)
+ endif
+ SetGlobalInt('UNICODEEDITTSE:OpenMemory', ufMemoryGI)
+ SetGlobalInt('UNICODEEDITTSE:OpenMode', modeI)
+ SetGlobalInt('UNICODEEDITTSE:OpenHistory', ufPathHistoryGI)
+ SetGlobalInt('UNICODEEDITTSE:OpenHistoryFallback', ufPathHistoryFallbackGB)
+ SetGlobalStr('UNICODEEDITTSE:OpenInput', ufInputGS)
+ SetGlobalInt('UNICODEEDITTSE:OpenResult', 0)
+ ExecMacro('unicodeedittse_open')
+ resultI = GetGlobalInt('UNICODEEDITTSE:OpenResult')
+ inputS = GetGlobalStr('UNICODEEDITTSE:OpenInput')
+ maskS = GetGlobalStr('UNICODEEDITTSE:OpenMask')
+ SetGlobalInt('UNICODEEDITTSE:OpenMemory', 0)
+ SetGlobalInt('UNICODEEDITTSE:OpenResult', 0)
+ SetGlobalStr('UNICODEEDITTSE:OpenInput', '')
+ SetGlobalStr('UNICODEEDITTSE:OpenMask', '')
+ if ownedB
+  PurgeMacro('unicodeedittse_open')
+ endif
+ if resultI == 3
+  ufLog('INFO', 'Created new UTF-8+BOM file: ' + inputS)
  endif
  if not ufEnsureEditorFont()
+  if resultI
+   ufCopyWide(ufPathGI, ufBackupGI, UF_PATH_UNITS)
+  endif
   Warn('UNICODEEDITTSE: Cannot verify Consolas after directory prompt.')
   return(FALSE)
  endif
- if not acceptedB
-  return(FALSE)
- endif
- inputS = Trim(inputS)
- ufAnsiWide(inputS, ufWorkGI)
- attrI = GetFileAttributesW(ufWorkGI)
- if inputS == '' or (attrI <> -1 and (attrI shr 4) mod 2 == 1)
-  pathS = inputS
- else
-  pathS = SplitPath(inputS, _DRIVE_|_PATH_)
-  maskS = SplitPath(inputS, _NAME_|_EXT_)
-  if maskS == ''
-   maskS = '*'
-  endif
- endif
- ufCopyWide(ufBackupGI, ufPathGI, UF_PATH_UNITS)
- if not ufStart(pathS)
-  ufCopyWide(ufPathGI, ufBackupGI, UF_PATH_UNITS)
-  Warn('Cannot resolve directory.')
-  return(FALSE)
- endif
- attrI = GetFileAttributesW(ufPathGI)
- if attrI == -1 or (attrI shr 4) mod 2 == 0
-  ufCopyWide(ufPathGI, ufBackupGI, UF_PATH_UNITS)
-  Warn('Directory does not exist or is inaccessible.')
+ if not resultI
   return(FALSE)
  endif
  ufInputGS = inputS
- if inputS == '' or pathS == inputS
-  ufInputGS = ufDirectoryInput(inputS)
- endif
- // Persist the accepted input, including a filename or wildcard if supplied.
  if not WritePrivateProfileStringA('Settings', 'directory', ufInputGS, SplitPath(CurrMacroFilename(), _DRIVE_|_PATH_|_NAME_) + '.ini')
   Warn('UNICODEEDITTSE: Cannot remember directory in INI.')
  endif
@@ -226,47 +201,20 @@ integer proc ufPrompt()
   AddHistoryStr(ufInputGS, ufPathHistoryGI)
  endif
  ufLog('INFO', 'Directory Ask accepted: ' + ufInputGS)
+ ufDirectGB = resultI >= 2
  ufAnsiWide(maskS, ufMaskGI)
- ufEnumerate()
+ if ufDirectGB
+  PokeLong(ufRowsGI, 0)
+  ufCopyWide(AdjPtr(ufRowsGI, 4), ufMaskGI, 260)
+  ufCountGI = 1
+  ufErrorGI = 0
+  ufTruncatedGB = FALSE
+  ufAnsiWide('*', ufMaskGI)
+  ufLog('INFO', 'Direct filename open: ' + inputS)
+ else
+  ufEnumerate()
+ endif
  return(TRUE)
-end
-// Explicit history selection, independent of native filename completion.
-integer proc ufPromptHistory()
- integer originalI = GetBufferId()
- integer listI = 0
- integer iI = 0
- string previousS[255] = ufInputGS
- string choiceS[255] = ''
- if NumHistoryItems(ufPathHistoryGI) < 1
-  Message('UNICODEEDITTSE: Directory history is empty.')
-  return(FALSE)
- endif
- listI = CreateTempBuffer()
- if not listI
-  return(FALSE)
- endif
- PushBlock()
- GotoBufferId(listI)
- UnMarkBlock()
- for iI = 1 to NumHistoryItems(ufPathHistoryGI)
-  AddLine(GetHistoryStr(ufPathHistoryGI, iI))
- endfor
- BegFile()
- if lList('Directory history', Min(72, Query(ScreenCols) - 4), Min(NumLines(), Query(ScreenRows) - 3), _ENABLE_HSCROLL_)
-  choiceS = GetText(1, 255)
- endif
- GotoBufferId(originalI)
- PopBlock()
- AbandonFile(listI)
- if choiceS == ''
-  return(FALSE)
- endif
- ufInputGS = choiceS
- if ufPrompt()
-  return(TRUE)
- endif
- ufInputGS = previousS
- return(FALSE)
 end
 integer proc ufSearch(string prefixS, integer startI)
  integer iI = 0
