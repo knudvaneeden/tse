@@ -1,4 +1,4 @@
-// UNICODEEDITTSE - Version 1.0.0.0.91
+// UNICODEEDITTSE - Version 1.0.0.0.92
 // Stage 3: native UTF-16 browsing, loading and guarded save-back.
 // Inspired by Carlo Hogeveen's Unibrowse, Uniview and UniExplorer.
 #include ["unicodeedittse_winapi.inc"]
@@ -30,7 +30,6 @@ integer ufDeferredLastGI = 0
 integer ufDeferredAttemptsGI = 0
 integer ufFontFailuresGI = 0
 integer ufFontSuspendedGB = FALSE
-integer ufPathHistoryFallbackGB = FALSE
 forward integer proc ufEnsureEditorFont()
 forward proc ufEditorShutdown()
 forward proc ufDeferredCommand()
@@ -59,8 +58,6 @@ integer ufCodepointEditGB = TRUE
 integer ufKeyboardConvertGB = TRUE
 integer ufPickerShortcutGB = TRUE
 integer ufOpenedForKeyboardGB = FALSE
-integer ufPathHistoryGI = 0
-integer ufHistoryTriedGB = FALSE
 string ufTracePathGS[255] = ''
 string ufTraceLastGS[255] = ''
 string ufFontMetricsLastGS[255] = ''
@@ -137,33 +134,6 @@ integer ufErrorGI = 0
 integer ufTruncatedGB = FALSE
 integer ufHiddenGB = FALSE
 string ufFontGS[255] = 'Segoe UI'
-// Use one stable named history; never allocate on each Ask.
-proc ufInitHistory()
- string repairS[255] = ''
- if not isMacroLoaded('HistRepair')
-  repairS = SplitPath(CurrMacroFilename(), _DRIVE_|_PATH_) + 'histrepair.mac'
-  if not FileExists(repairS)
-   repairS = LoadDir() + 'mac\HistRepair.mac'
-  endif
-  if FileExists(repairS)
-   LoadMacro(repairS)
-  endif
- endif
- if not ufHistoryTriedGB
-  ufHistoryTriedGB = TRUE
-  ufPathHistoryGI = GetFreeHistory('UNICODEEDITTSE:Path')
-  if ufPathHistoryGI >= 1 and ufPathHistoryGI <= 127
-   ufLog('INFO', Format('Dedicated path history slot=', ufPathHistoryGI))
-  else
-   ufPathHistoryGI = _EDIT_HISTORY_
-   ufPathHistoryFallbackGB = TRUE
-   ufLog('WARN', 'No dedicated history slot; plain Ask with separate F3 edit history. HistRepair can reclaim slots at normal exit.')
-  endif
-  if not isMacroLoaded('HistRepair')
-   ufLog('WARN', 'HistRepair not loaded; install it in the TSE mac directory for history maintenance.')
-  endif
- endif
-end
 #include ["unicodeedittse_browser.inc"]
 #include ["unicodeedittse_display.inc"]
 // Load dependencies without executing their interactive Main menus.
@@ -429,6 +399,7 @@ integer proc ufResetDependencies()
  endif
  if not FileExists(dirS + 'unicode.mac') or not FileExists(dirS + 'uniview.mac') or not FileExists(dirS + 'status.mac') or not FileExists(dirS + 'unicodeedittse_language.mac')
     or not FileExists(dirS + 'unicodeedittse_open.mac')
+    or not FileExists(dirS + 'unicodeedittse_browser.ps1')
   Warn('UNICODEEDITTSE: Compile all bundled sources before startup: ', dirS)
   return(FALSE)
  endif
@@ -565,7 +536,6 @@ proc ufRun(integer modeI)
  SetGlobalInt('UNICODEEDITTSE:BlinkCaret', Lower(ufIni('blinkcaret', 'true', iniS)) == 'true')
  SetGlobalInt('UNICODEEDITTSE:ShowCurrentUnicode', Lower(ufIni('showunicodevaluesoncurrentline', 'false', iniS)) == 'false')
  SetGlobalInt('UNICODEEDITTSE:ViewRedraw', TRUE)
- ufInitHistory()
  ufTrace('startup')
  if not ufEnsureDependencies(renderB)
   ufLog('ERROR', 'Dependency initialization failed.')
@@ -615,32 +585,17 @@ proc ufRun(integer modeI)
  ufHiddenGB = Lower(ufIni('showhiddenfiles', 'false', iniS)) == 'true'
  ufPrefixGS = ''
  ufDirectGB = FALSE
- if modeI == 1 and ufResumeGI
-  ufCopyWide(ufPathGI, ufResumeGI, UF_PATH_UNITS)
-  ufCopyWide(ufMaskGI, AdjPtr(ufResumeGI, 4096), UF_PATH_UNITS)
-  ufEnumerate()
-  if ufCountGI
-   selectedI = ufResumeSelectedGI
-   if selectedI >= ufCountGI
-    selectedI = ufCountGI - 1
-   endif
-   topI = ufResumeTopGI
-   if topI > selectedI
-    topI = selectedI
-   endif
+ ufInputGS = ufIni('directory', '', iniS)
+ if ufStart('')
+  if modeI and ufResumeGI
+   ufCopyWide(ufPathGI, ufResumeGI, UF_PATH_UNITS)
   endif
-  readyB = TRUE
- else
-  ufInputGS = ufIni('directory', '', iniS)
-  if ufStart('')
-   if modeI == 2
-    if ufResumeGI
-     ufCopyWide(ufPathGI, ufResumeGI, UF_PATH_UNITS)
-    endif
-    readyB = ufPrompt(1)
-   else
-    readyB = ufPrompt(0)
-   endif
+  if modeI == 2
+   readyB = ufPrompt(1)
+  elseif modeI == 1
+   readyB = ufPrompt(0)
+  else
+   readyB = ufPrompt(3)
   endif
  endif
  if readyB
@@ -670,7 +625,9 @@ proc ufRun(integer modeI)
       elseif leftB and not oldLeftB
        if GetCursorPos(mouseI) and ScreenToClient(GetWinHandle(), mouseI)
         mouseRowI = PeekLong(AdjPtr(mouseI, 4)) / ufRowHeightGI - 2
-        if PeekLong(mouseI) >= 0 and PeekLong(AdjPtr(mouseI, 4)) >= 2 * ufRowHeightGI and mouseRowI >= 0 and mouseRowI < pageI and topI + mouseRowI < ufCountGI
+        if PeekLong(AdjPtr(mouseI, 4)) >= ufRowHeightGI and PeekLong(AdjPtr(mouseI, 4)) < 2 * ufRowHeightGI
+         keyI = <F2>
+        elseif PeekLong(mouseI) >= 0 and PeekLong(AdjPtr(mouseI, 4)) >= 2 * ufRowHeightGI and mouseRowI >= 0 and mouseRowI < pageI and topI + mouseRowI < ufCountGI
          if selectedI == topI + mouseRowI
           keyI = <Enter>
          else

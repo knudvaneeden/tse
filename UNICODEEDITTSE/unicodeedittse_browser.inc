@@ -1,4 +1,4 @@
-// UNICODEEDITTSE 1.0.0.0.91 - native directory enumeration
+// UNICODEEDITTSE 1.0.0.0.92 - native directory enumeration
 // All offsets are bytes; all Windows W capacities are UTF-16 code units.
 integer proc ufWideLen(integer addressI, integer limitI)
  integer nI = 0
@@ -144,16 +144,14 @@ integer proc ufNavigate(integer nameI)
  return(TRUE)
 end
 
-// The separately compiled helper owns the prompts and file creation.
-// The main macro owns the browser rows, history persistence and font guard.
+// The Unicode browser helper returns a UTF-16 parent and filename in memory.
+// The main macro owns the browser rows, font guard and file loading.
 integer proc ufPrompt(integer modeI)
  string pathS[255] = SplitPath(CurrMacroFilename(), _DRIVE_|_PATH_) + 'unicodeedittse_open.mac'
- string inputS[255] = ''
- string maskS[255] = ''
  integer resultI = 0
  integer ownedB = not isMacroLoaded('unicodeedittse_open')
  if not ufEnsureEditorFont()
-  Warn('UNICODEEDITTSE: Consolas not active; cannot open directory prompt.')
+  Warn('UNICODEEDITTSE: Consolas not active; cannot open Unicode browser.')
   return(FALSE)
  endif
  if ownedB
@@ -165,55 +163,37 @@ integer proc ufPrompt(integer modeI)
  endif
  SetGlobalInt('UNICODEEDITTSE:OpenMemory', ufMemoryGI)
  SetGlobalInt('UNICODEEDITTSE:OpenMode', modeI)
- SetGlobalInt('UNICODEEDITTSE:OpenHistory', ufPathHistoryGI)
- SetGlobalInt('UNICODEEDITTSE:OpenHistoryFallback', ufPathHistoryFallbackGB)
  SetGlobalStr('UNICODEEDITTSE:OpenInput', ufInputGS)
  SetGlobalInt('UNICODEEDITTSE:OpenResult', 0)
  ExecMacro('unicodeedittse_open')
  resultI = GetGlobalInt('UNICODEEDITTSE:OpenResult')
- inputS = GetGlobalStr('UNICODEEDITTSE:OpenInput')
- maskS = GetGlobalStr('UNICODEEDITTSE:OpenMask')
  SetGlobalInt('UNICODEEDITTSE:OpenMemory', 0)
  SetGlobalInt('UNICODEEDITTSE:OpenResult', 0)
  SetGlobalStr('UNICODEEDITTSE:OpenInput', '')
- SetGlobalStr('UNICODEEDITTSE:OpenMask', '')
  if ownedB
   PurgeMacro('unicodeedittse_open')
  endif
  if resultI == 3
-  ufLog('INFO', 'Created new UTF-8+BOM file: ' + inputS)
+  ufLog('INFO', 'Created new UTF-8+BOM file through Unicode browser.')
  endif
  if not ufEnsureEditorFont()
   if resultI
    ufCopyWide(ufPathGI, ufBackupGI, UF_PATH_UNITS)
   endif
-  Warn('UNICODEEDITTSE: Cannot verify Consolas after directory prompt.')
+  Warn('UNICODEEDITTSE: Cannot verify Consolas after Unicode browser.')
   return(FALSE)
  endif
  if not resultI
   return(FALSE)
  endif
- ufInputGS = inputS
- if not WritePrivateProfileStringA('Settings', 'directory', ufInputGS, SplitPath(CurrMacroFilename(), _DRIVE_|_PATH_|_NAME_) + '.ini')
-  Warn('UNICODEEDITTSE: Cannot remember directory in INI.')
- endif
- if ufPathHistoryFallbackGB and ufInputGS <> ''
-  AddHistoryStr(ufInputGS, ufPathHistoryGI)
- endif
- ufLog('INFO', 'Directory Ask accepted: ' + ufInputGS)
- ufDirectGB = resultI >= 2
- ufAnsiWide(maskS, ufMaskGI)
- if ufDirectGB
-  PokeLong(ufRowsGI, 0)
-  ufCopyWide(AdjPtr(ufRowsGI, 4), ufMaskGI, 260)
-  ufCountGI = 1
-  ufErrorGI = 0
-  ufTruncatedGB = FALSE
-  ufAnsiWide('*', ufMaskGI)
-  ufLog('INFO', 'Direct filename open: ' + inputS)
- else
-  ufEnumerate()
- endif
+ ufDirectGB = TRUE
+ PokeLong(ufRowsGI, 0)
+ ufCopyWide(AdjPtr(ufRowsGI, 4), ufWorkGI, 260)
+ ufCountGI = 1
+ ufErrorGI = 0
+ ufTruncatedGB = FALSE
+ ufAnsiWide('*', ufMaskGI)
+ ufLog('INFO', 'Direct UTF-16 filename open.')
  return(TRUE)
 end
 integer proc ufSearch(string prefixS, integer startI)
