@@ -1,5 +1,5 @@
 TSE COMMANDER
-Version 1.0.0.0.4 - 2026-12-27
+Version 1.0.0.0.6 - 2026-12-27
 Target: The SemWare Editor Professional 4.50.33 / Windows 11 Pro
 Authors: Knud van Eeden and OpenAI ChatGPT
 
@@ -28,6 +28,40 @@ in native SAL. The source is not compiled in this distribution.
 
 USAGE
 =====
+
+STARTUP PARAMETERS
+------------------
+
+In TSE's Execute Macro prompt (Alt+M), enter any of:
+
+    tsecommander
+    tsecommander F:\BBC\TAAL
+    tsecommander F:\BBC\TAAL G:\LANGUAGE\COMPUTER
+    tsecommander "C:\Program Files" "D:\My Documents"
+    tsecommander "" "D:\My Documents"
+
+The optional first argument sets the left directory, the second the
+right directory. A missing argument or "" retains the corresponding
+INI default. Use absolute drive-letter paths and double quotes for
+paths with spaces. A trailing backslash within double quotes is
+literal, not an escape character. Both explicit paths are validated;
+an invalid argument, unmatched quote, or extra argument aborts the
+launch instead of silently opening an unintended directory.
+
+From another SAL macro, including PROJ0200:
+
+    ExecMacro('tsecommander F:\BBC\TAAL G:\LANGUAGE\COMPUTER')
+    ExecMacro('tsecommander "C:\Program Files" "D:\My Documents"')
+
+The native TSE MacroCmdLine variable has a documented 128-character
+capacity. Keep the combined argument text (including quotes and
+spaces) below 128 characters; a boundary-length string is rejected
+to avoid using a potentially truncated directory. No separate
+command-line parameter extension or -p option is required.
+
+Startup arguments override the INI directories for this session.
+When rememberDirectories=1, the directories in use at exit are saved
+as usual; with rememberDirectories=0 the stored defaults remain.
 
 TSE Commander covers the whole available TSE editor display, inside
 a one-character outer border. All interior rows are cleared and

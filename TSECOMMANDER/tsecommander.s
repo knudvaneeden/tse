@@ -1,4 +1,4 @@
-// TSE Commander 1.0.0.0.4 - Windows, TSE Pro 4.50.33 (32-bit SAL).
+// TSE Commander 1.0.0.0.6 - Windows, TSE Pro 4.50.33 (32-bit SAL).
 // Native SAL interface. Windows APIs only; no shell, external DLL or executable.
 // Copyright 2026 Knud van Eeden and OpenAI ChatGPT.
 // See tsecommander.txt for safety limits and test instructions.
@@ -1364,6 +1364,8 @@ proc tcHelp()
     if not helpI
         return()
     endif
+    AddLine("Startup: tsecommander [left-directory] [right-directory]")
+    AddLine("Quote paths containing spaces; omitted paths use INI defaults.")
     AddLine("Tab / Left / Right     Switch active panel")
     AddLine("Up / Down / PgUp / PgDn / Home / End: navigate")
     AddLine("Enter                  Open directory or edit file and exit")
@@ -1402,7 +1404,71 @@ proc tcHelp()
     GotoBufferId(previousI)
 end
 
-proc tcSettings()
+// MacroCmdLine contains only the arguments, not the macro filename.
+// Accept exactly zero, one or two tokens. Double quotes protect spaces;
+// an empty quoted token leaves the corresponding INI default unchanged.
+// Backslashes are literal, including the final backslash inside quotes.
+integer proc tcArgSpace(string cS)
+    return(cS == " " or cS == Chr(9))
+end
+
+integer proc tcParseArgs(string commandS, var string leftS, var string rightS)
+    integer iI = 1, nI, countI = 0
+    string tokenS[255] = ""
+    string cS[1] = ""
+    leftS = ""
+    rightS = ""
+    nI = Length(commandS)
+    // TSE 4.50's documented MacroCmdLine capacity is 128 characters.
+    // Reject a boundary-length string rather than risk a truncated path.
+    if nI >= 128
+        return(FALSE)
+    endif
+    while iI <= nI
+        while iI <= nI and tcArgSpace(SubStr(commandS,iI,1))
+            iI = iI + 1
+        endwhile
+        if iI > nI
+            break
+        endif
+        countI = countI + 1
+        if countI > 2
+            return(FALSE)
+        endif
+        tokenS = ""
+        if SubStr(commandS,iI,1) == '"'
+            iI = iI + 1
+            while iI <= nI and SubStr(commandS,iI,1) <> '"'
+                tokenS = tokenS + SubStr(commandS,iI,1)
+                iI = iI + 1
+            endwhile
+            if iI > nI
+                return(FALSE)
+            endif
+            iI = iI + 1
+            if iI <= nI and not tcArgSpace(SubStr(commandS,iI,1))
+                return(FALSE)
+            endif
+        else
+            while iI <= nI and not tcArgSpace(SubStr(commandS,iI,1))
+                cS = SubStr(commandS,iI,1)
+                if cS == '"'
+                    return(FALSE)
+                endif
+                tokenS = tokenS + cS
+                iI = iI + 1
+            endwhile
+        endif
+        if countI == 1
+            leftS = tokenS
+        else
+            rightS = tokenS
+        endif
+    endwhile
+    return(TRUE)
+end
+
+proc tcSettings(string leftS, string rightS)
     string macroS[255], defaultS[255], dirS[255]
     macroS = CurrMacroFilename()
     tcIni = SplitPath(macroS,_DRIVE_|_PATH_)+"tsecommander.ini"
@@ -1438,6 +1504,13 @@ proc tcSettings()
         dirS = defaultS
     endif
     SetBufferStr("dir",dirS,tcRight)
+    // Nonempty startup parameters were already validated by Main.
+    if leftS <> ""
+        SetBufferStr("dir",leftS,tcLeft)
+    endif
+    if rightS <> ""
+        SetBufferStr("dir",rightS,tcRight)
+    endif
     SetBufferInt("sort",Max(1,Min(3,GetProfileInt("LeftPanel","sort",1,tcIni))),tcLeft)
     SetBufferInt("sort",Max(1,Min(3,GetProfileInt("RightPanel","sort",1,tcIni))),tcRight)
 end
@@ -1452,6 +1525,23 @@ proc tcSave()
 end
 
 integer proc tcSelfTest()
+    string leftS[255] = ""
+    string rightS[255] = ""
+    if not tcParseArgs("",leftS,rightS) or leftS <> "" or rightS <> ""
+        return(FALSE)
+    endif
+    if not tcParseArgs('C:\left "D:\right folder"',leftS,rightS) or leftS <> 'C:\left' or rightS <> 'D:\right folder'
+        return(FALSE)
+    endif
+    if not tcParseArgs('"" "D:\"',leftS,rightS) or leftS <> "" or rightS <> 'D:\'
+        return(FALSE)
+    endif
+    if not tcParseArgs('C:\left',leftS,rightS) or leftS <> 'C:\left' or rightS <> ""
+        return(FALSE)
+    endif
+    if tcParseArgs('"C:\left',leftS,rightS) or tcParseArgs('C:\a D:\b E:\c',leftS,rightS)
+        return(FALSE)
+    endif
     if not tcDirComplete(TC_NT_END,FALSE) or not tcDirComplete(TC_NT_EMPTY,TRUE) or tcDirComplete(TC_NT_EMPTY,FALSE) or tcDirComplete(0xC0000022,FALSE)
         return(FALSE)
     endif
@@ -1475,6 +1565,10 @@ end
 
 proc Main()
     integer keyI, cursorI, tempI
+    string commandS[255] = Query(MacroCmdLine)
+    string leftS[255] = ""
+    string rightS[255] = ""
+    string canonicalS[255] = ""
     if not tcSelfTest()
         Warn("TSE Commander: internal size/path self-test failed.")
         return()
@@ -1482,6 +1576,28 @@ proc Main()
     if Query(ScreenCols) < 84 or Query(ScreenRows) < 22
         Warn("TSE Commander requires at least 84 columns and 22 rows.")
         return()
+    endif
+    if not tcParseArgs(commandS,leftS,rightS)
+        Warn('Usage: tsecommander [left-directory] [right-directory]. Quote spaces; arguments must total less than 128 characters.')
+        return()
+    endif
+    // Do not silently use the wrong directory when an explicit argument
+    // is invalid; validate both before creating any panel or doing I/O.
+    if leftS <> ""
+        canonicalS = tcDirectory(leftS)
+        if canonicalS == ""
+            Warn("Invalid left directory: "+leftS)
+            return()
+        endif
+        leftS = canonicalS
+    endif
+    if rightS <> ""
+        canonicalS = tcDirectory(rightS)
+        if canonicalS == ""
+            Warn("Invalid right directory: "+rightS)
+            return()
+        endif
+        rightS = canonicalS
     endif
     tcOriginal = GetBufferId()
     tcLeft = CreateTempBuffer()
@@ -1506,11 +1622,11 @@ proc Main()
     tcSpeedText = ""
     tcSpeedPanel = 0
     tcStatus = "Ready. Operations use marked items or the highlighted item."
-    tcSettings()
+    tcSettings(leftS,rightS)
     tcRefresh()
     // Save the editor display, not a temporary panel buffer's display.
     GotoBufferId(tcOriginal)
-    if not PopWinOpen(1,1,Query(ScreenCols),Query(ScreenRows),1," TSE Commander 1.0.0.0.4 ",tcHead)
+    if not PopWinOpen(1,1,Query(ScreenCols),Query(ScreenRows),1," TSE Commander 1.0.0.0.6 ",tcHead)
         AbandonFile(tcLeft)
         AbandonFile(tcRight)
         GotoBufferId(tcOriginal)
