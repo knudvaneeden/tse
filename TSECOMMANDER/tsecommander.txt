@@ -1,0 +1,234 @@
+TSE COMMANDER
+Version 1.0.0.0.3 - 2026-12-27
+Target: The SemWare Editor Professional 4.50.33 / Windows 11 Pro
+Authors: Knud van Eeden and OpenAI ChatGPT
+
+INSTALLATION
+============
+
+1. Unzip the four files into a directory of your choice.
+2. Run build.bat from CMD or TCC. SC32.EXE must be available to the
+   command processor. You may instead supply its full path:
+
+       build.bat "F:\WORDPROC\TSE\SC32.EXE"
+
+   Alternatively, compile directly: sc32 tsecommander.s
+
+3. Put tsecommander.mac and tsecommander.ini together in a TSE macro
+   search directory (for example the MAC subdirectory of TSE).
+4. In TSE, press Alt+M (Execute Macro) and enter tsecommander, or use
+   your preferred ExecuteMacro key/menu.
+5. The editor must have at least 84 columns and 22 rows. Widen it
+   for longer names. On the first run, test in disposable directories.
+
+No separate executable, .NET compiler, PowerShell, external DLL, or
+third-party tool is required. The Windows kernel32.dll and user32.dll system APIs are
+used for filesystem and drag-and-drop operations; the two-panel interface is written
+in native SAL. The source is not compiled in this distribution.
+
+USAGE
+=====
+
+TSE Commander covers the whole available TSE editor display, inside
+a one-character outer border. All interior rows are cleared and
+painted. The function-key bar is on the last interior row; the
+preceding rows show mouse hints, the highlighted name and status.
+The original editor window is restored when the macro exits.
+If you resize the TSE window, exit and restart the macro.
+
+The left and right panels independently display directories. The
+highlighted green row and the > indicator identify the active panel.
+Directories are shown in brackets; ! and <LINK> indicate a reparse
+point that cannot be entered or operated on.
+
+File sizes are bytes; modification dates are UTC. Very large sizes
+that do not fit the display column are abbreviated. The highlighted
+name is repeated on the bottom line. Paths and names can be clipped
+on screen without changing the actual filename used in operations.
+A tilde (~) indicates clipped display text.
+
+Selecting and navigating
+------------------------
+Tab / Shift+Tab        Switch active panel
+Left / Right           Activate corresponding panel
+Up / Down              Move highlight and set range anchor
+Ctrl+Up / Ctrl+Down    Move highlight without changing existing marks
+Shift+Up / Shift+Down  Extend or shrink a continuous selection
+Shift+PgUp/PgDn        Extend or shrink a selection by one page
+Shift+Home/End         Extend selection to first/last row
+Ctrl+Space             Toggle mark on highlighted item
+Page Up / Page Down    Scroll one page
+Home / End             First / last entry
+Enter                  Open directory; on file, edit in TSE and exit
+Backspace              Parent directory
+F2                     Enter full absolute directory path
+Alt+F1 / Alt+F2        Show drive letters; enter letter for left/right
+Insert                 Toggle mark on item and advance
+Ctrl+A                 Mark all supported items in active panel
+Ctrl+D                 Clear marks in active panel
+Ctrl+U                 Swap complete panels
+Ctrl+R                 Refresh both panels (clears marks)
+
+Mouse
+-----
+Left click a row: activate its panel and select the item alone
+(existing marks clear on release if no drag takes place).
+Ctrl+left click a row: toggle its mark without clearing other marks;
+repeat on different rows for a noncontiguous selection.
+Shift+left click: select the continuous range from the most recent
+plain or Ctrl click (or ordinary keyboard navigation) to the clicked
+row. Repeated Shift selections retain the anchor. Parent and link
+entries cannot be marked. Right click also toggles a mark.
+Left click the path heading: enter a new directory.
+Mouse wheel: scroll the active panel. Enter opens the focused item.
+
+Drag-and-drop (enabled by default)
+----------------------------------
+1. Highlight a file or mark several using Ctrl+click or Shift+click.
+2. Hold the left mouse button on a file and drag into the other panel.
+3. Release anywhere in the other panel's directory display.
+4. Confirm the copy. Existing targets are never overwritten.
+
+Dragging a marked file copies the whole marked group. Dragging an
+unmarked file copies only that file, even if other rows are marked.
+Both left-to-right and right-to-left are supported. Release outside
+the opposite panel to cancel the drag. The drop destination is that
+panel's current directory, not an individual child folder under
+the mouse pointer. Drag-and-drop performs COPY only, not MOVE;
+use F6 for moving. The same confirmation and safety checks as F5
+apply. Mouse double-click opening is not yet implemented.
+
+File operations
+---------------
+F1                     Help
+F3                     Read-only disk preview (up to 1 MiB)
+F4                     Edit file in normal TSE ring and exit commander
+F5                     Copy marked item(s) to other panel
+F6                     Move marked item(s) to other panel
+Shift+F6               Rename highlighted item in its own directory
+F7                     Create a named subdirectory in active panel
+F8                     Permanently delete marked item(s)
+F9                     Cycle name, size, date sort (ascending)
+Ctrl+F3                Sort by name
+Ctrl+F5                Sort by modification date
+Ctrl+F6                Sort by size
+F10 / Escape           Exit commander
+
+If no items are marked, F5/F6/F8 operate on the highlighted item.
+Otherwise all marked items in the active panel are used, NOT merely
+the highlighted item. The other panel's marks are not used. Directories
+are grouped before ordinary files, with the parent entry first.
+
+F3 displays the saved disk file in a temporary read-only list, then
+returns to the commander. F4/Enter exits the commander and opens the
+file in the normal TSE ring so it can be edited. Run the macro again
+to return to the last saved panel directories.
+
+SAFETY AND LIMITATIONS
+======================
+
+- F5/F6 ask before making changes. F8 asks for confirmation and for
+  the literal word DELETE. F8 deletes PERMANENTLY, not to Recycle Bin.
+  Make backups and test using nonessential data before using F8.
+- Existing destination files and directories are never intentionally
+  overwritten or merged. On the first conflict or failure, processing
+  stops; inspect both panels. Earlier successful operations and
+  partially copied/deleted trees are not rolled back.
+- Recursive copy and permanent deletion perform a preflight scan.
+  Directory moves/renames similarly check their contents. Symbolic
+  links, junctions and other reparse points are refused, including
+  in ancestor paths. Unsupported names inside a tree cause refusal.
+- Moves of files between Windows volumes use MoveFileEx with copy
+  allowed. Directory moves between volumes are deliberately refused:
+  use F5, independently verify all copied data, then F8 if desired.
+- Source paths are checked against both open panel directories before
+  a move/delete, and an attempt is made to refuse files already in
+  the TSE ring. Access permissions and sharing restrictions are
+  respected. File attributes are not forcibly cleared.
+- All entries in a selected tree are processed, including hidden
+  and system children, regardless of the listing filter.
+- Version 1 intentionally supports only printable ASCII filenames
+  and paths (full path up to 220 characters). Unicode names and
+  unsupported entries are skipped and counted in the footer. The
+  Windows Unicode enumerator detects those names without converting
+  them to lossy ANSI equivalents. Do not treat a skipped listing
+  as a complete representation of a directory.
+- Absolute drive-letter paths only. UNC paths, arbitrary Unicode
+  filenames, case-only renames and reparse-point navigation are not
+  supported. Windows volume GUID resolution must succeed for mutations,
+  so some mapped/network/removable drives may be browse-only.
+- Tree depth limit: 48. Listing limit: 30,000 supported entries per
+  panel. Incomplete listings disable mutations in that panel.
+- Directory copy is a data copy; it does not promise to reproduce
+  directory ACLs, timestamps, owners or all special metadata.
+- No transaction, rollback, undo, background progress/cancellation,
+  overwrite mode, or directory synchronization. Do not run operations
+  against trees being modified by another process: the checks are not
+  designed to prevent concurrent filesystem races.
+- F3 is intended for ordinary text files. Sizes shown are from the
+  last scan. Refresh if an external program has changed files.
+
+INI SETTINGS
+============
+
+[General]
+rememberDirectories=1   Remember both panel paths and sort on exit
+showHidden=1            Include hidden entries in both panels
+showSystem=0            Include system entries in both panels
+mouse=1                 Enable mouse handling
+dragDrop=1              Enable drag-and-drop copying
+
+[LeftPanel] and [RightPanel]
+directory               Initial directory, empty = TSE current directory
+sort                   1=name, 2=size, 3=UTC modification date
+
+[Display]
+normal, header, cursor, marked, link
+    TSE video attributes, decimal 0..255
+    Attribute = background * 16 + foreground
+
+The INI is normally found beside the macro; the macro search path
+is used as a fallback. No working-directory change is required.
+If a saved directory is unavailable, the current TSE directory is
+tried, followed by C:\.
+
+FIRST-RUN TEST CHECKLIST
+========================
+
+This release was statically checked using the TSE SAL help reference,
+but SC32 and a Windows/TSE runtime were not available during creation.
+The constant-string parameter reassignment reported by SC32 in
+version 1.0.0.0.1 was removed in tcJoin and tcFit.
+
+Create two disposable directories (for example C:\TEMP\TC_LEFT and
+C:\TEMP\TC_RIGHT) with some small text files, a nested subdirectory,
+and an empty directory.
+
+1. Compile with SC32 and execute the macro: the internal pure
+   size/path self-test must pass before the screen is opened.
+2. Use F2 to set each panel, Tab to switch, and Enter/Backspace to
+   navigate. Try Alt+F1/Alt+F2 with a valid drive.
+3. Mark multiple files, copy using F5, and compare the copies.
+   Try copying again; the existing files must remain unchanged.
+4. Copy a nested folder; verify every child including empty folders.
+5. Move a disposable file and rename another using Shift+F6.
+6. Make a directory using F7. Test F3 and F4 with a text file.
+7. Sort by each mode and test scrolling, row highlighting and marks.
+8. Test repeated Ctrl+left-click, toggling one mark off, then
+   Shift+click to select a range. Test Shift+Up/Down extending and
+   shrinking a range, Ctrl+Up/Down moving focus, and Ctrl+Space.
+   Test dragging a marked group and an unmarked file in both
+   directions, cancelling the confirmation, and dropping outside
+   the destination panel. Repeat with TSE in overwrite mode. Test
+   scrolling and right-click marking.
+9. On expendable copies only, cancel F8 at each confirmation, then
+   test a deliberate confirmed deletion.
+10. Verify that no underlying SAL source (including #DEFINE lines)
+    shows around or below the panels, including in an enlarged editor
+    window. Check the last interior row contains F1 through F10.
+    Exit and restart; verify both last directories and sorts were
+    remembered and the original editor display is restored.
+
+For a compiler error or unexpected behavior, record the exact error
+message and line number or the operation and paths used. Do not use
+the program on valuable files until these checks pass locally.
