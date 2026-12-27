@@ -1,0 +1,946 @@
+PROJ0200 - SHORT OVERVIEW
+Version 1.0.0.0.657 - 27 December 2026
+
+Main menu: C = Copy; E = Create; G = Export; 8 = Play.
+H = Change; 1 = Help (F1 retained); @ = Learn.
+4 is reserved for Sort and is not assigned to another main-menu item.
+
+To install:
+1] Download the largest PROJ0200 .zip file (the complete package).
+2] Unzip it into a single subdirectory, retaining its included directory tree.
+3] Run 'build.bat' with the path to your sc32.exe as a parameter, for example:
+   build.bat "F:\WORDPROC\tse32_v45033\sc32.exe"
+   Otherwise make sure sc32.exe is in your Microsoft Windows PATH and run:
+   build.bat
+   Use the SAL compiler matching your TSE installation. C# game and learning helpers use
+   the Windows .NET Framework csc.exe; the build checks that it is available.
+
+===
+NATURAL LANGUAGE LEARNING - 54 LANGUAGES
+
+Learn projects > (hotkey @) gives every language its own alphabetical menu slot.
+All 54 courses contain 1000 distinct cards each (54,000 total).
+English is the only translation/explanation language. Dutch remains a
+target-language course; its translation columns and selector are removed.
+Slovenian retains its vocabulary/phrase course. The original other 52 retain their
+12 starter cards and add 988 examples each: 50 sourced reading sets, Latin
+sentence examples, and Montenegrin sentence-pattern drills. Reading sets
+can be intermediate/advanced. Sources, licenses and per-card references
+are included. These are practice collections, not full grammar courses.
+
+QUIZLET LIST IMPORT
+
+Import your own Quizlet word lists through each course's Flashcards tab,
+using Paste clipboard... or Import files... (Unicode text is supported).
+For the step-by-step Slovenian example, see "Quizlet word lists: start with
+Slovenian" in proj0200_readme.md, README.txt or proj0200_readme.html.
+
+PERSONAL FLASHCARD LISTS (ALL 54 LANGUAGES)
+Open the Flashcards tab. Use Import files to select multiple TXT, TSV or CSV
+files; one collection is created per filename. Paste clipboard accepts
+Quizlet export (tab between term and definition, new line between cards).
+Choose target first or English first, format, and optional header removal.
+Preview before saving. Existing names are skipped; duplicate pairs within
+a list are ignored. Invalid files are reported without blocking valid files.
+Unicode: UTF-8 with/without BOM, UTF-16/UTF-32 with BOM. UTF-8 BOM quoted TSV is
+the export/storage format. CSV (comma/semicolon), plain tab, pipe,
+space-dash-space and tab with semicolon rows are available; Excel quoted TSV
+and Anki plain text can use quoted TSV. Images, audio and Anki HTML/deck
+files are not imported. Extra columns are ignored in quoted CSV/TSV modes.
+Choose a My list: topic or All personal lists on Practice, or Built-in cards
+for the original material only. Up to 100000 available questions per session.
+Imported entries support flashcards, translation, typing, multiple choice,
+dictation with a matching voice, word order for suitable phrases, dictionary
+and progress. Built-in cloze exercises are separate.
+Lists are stored under LEARN/<LANGUAGE>/FLASHCARDS/*.tsv. Back up these files,
+the BACKUP folder and course progress before upgrading; do not rename a list
+file if retaining its progress IDs is important. Removing or editing a list
+creates a backup; a list with the same name and unchanged pair retains its ID.
+No Internet or admin rights required. No personal lists are shipped.
+Persian (Farsi, fa-IR) adds 1000 cards, 12 recall exercises, notes, dialogues
+and right-to-left input. The original Persian material uses constructed
+substitution drills and has not been native-speaker reviewed.
+
+OPTIONAL WINDOWS VOICE INSTALLATION
+Choose @ Learn projects > Install speech engine and voices... and then:
+  1 - Install Windows voices for selected languages
+  2 - Install all available Windows voices for the learning courses
+  3 - View installed Windows voices (OneCore and SAPI 5)
+The Windows installer requests UAC elevation only for installation. It
+lists actual Language.TextToSpeech capabilities reported by Windows,
+prefers the course locale (or an available same-language regional variant),
+skips installed/unavailable capabilities, de-duplicates the plan and asks
+for one explicit confirmation before downloading anything. Each result is
+logged to SPEECH\windowsvoiceinstall_YYYYMMDDHHMMSSfff.log. Failures are
+reported and the installer continues with the next capability. If Windows
+requests a reboot, it stops cleanly without rebooting; restart manually and
+rerun to continue. Windows voice capability data is installed into Windows,
+not bundled in PROJ0200. It may require Internet/Windows Update and disk
+space. No display-language packs or unrelated capabilities are requested.
+Opening a course never installs any voices. Standard build runs no voice
+installer. The optional Piper choices remain available (4-10); selected
+Piper voice downloads still require acceptance of each model license.
+Restart the course window after installation. No voice is guaranteed for
+every language; unavailable languages retain text practice.
+
+
+1] Afrikaans
+2] Albanian
+3] Arabic
+4] Armenian
+5] Azerbaijani
+6] Belarusian
+7] Bosnian
+8] Bulgarian
+9] Chinese
+10] Croatian
+11] Czech
+12] Danish
+13] Dutch
+14] English
+15] Esperanto
+16] Estonian
+17] Finnish
+18] French
+19] Georgian
+20] German
+21] Greek
+22] Hebrew
+23] Hindi
+24] Hungarian
+25] Icelandic
+26] Indonesian
+27] Italian
+28] Japanese
+29] Korean
+30] Latin
+31] Latvian
+32] Lithuanian
+33] Malay
+34] Maltese
+35] Montenegrin
+36] Norwegian
+37] Persian
+38] Polish
+39] Portuguese
+40] Romanian
+41] Russian
+42] Serbian
+43] Slovak
+44] Slovenian (1000-card vocabulary/phrase course)
+45] Spanish
+46] Swahili
+47] Swedish
+48] Thai
+49] Turkish
+50] Ukrainian
+51] Urdu
+52] Vietnamese
+53] Yiddish
+54] Zulu
+
+Each language has its own SAL launcher, Windows Unicode helper, settings,
+UTF-8 course files, progress and independent build command under LEARN.
+The courses offer flashcards, typing, multiple choice, recall, due reviews,
+mistake reviews, English translations, dictionary and progress tracking.
+Word-order practice needs suitable multiword entries; some scripts have few suitable items.
+Native scripts are used, including right-to-left input for Arabic, Hebrew and
+Yiddish. Windows keyboards/IMEs provide full-script input. Audio needs a
+matching Windows voice or optional Piper voice. No voices are installed
+automatically. Text exercises work without audio. No AutoLoad is introduced.
+
+Speech is optional. Choose Learn projects > Install speech engine and voices
+(first row), or run SPEECH\installvoices.bat. No network request is made by
+a normal build, by opening the manager, or by opening a learning program.
+Select one or more languages, choose a model (documented female voices
+are preferred), read the license, and explicitly confirm each download.
+Piper is shared under SPEECH\PIPER; individual voices are in SPEECH\VOICES.
+Models are checked against the catalog and tested with the legacy Windows
+x64 engine before use. Some new models may not work with this runtime.
+Windows OneCore (WinRT) voices are now detected, in addition to classic
+SAPI 5 and optional Piper. In auto mode, a documented female voice is
+preferred across engines, then OneCore, Piper, SAPI 5. The status shows
+the selected voice; if synthesis fails, the next available engine is tried.
+Windows selection uses the course locale or another locale of the same
+language if the exact locale is unavailable. Restart a course after installing
+voices. Microsoft Lado (sl-SI, male) is detected through OneCore. The
+per-course speechEngine accepts auto (default), onecore, piper, sapi,
+windows (OneCore and SAPI 5), or none. No speech engine/model binaries
+are bundled; using installed voices/Piper needs no SDK, administrator rights
+or registry changes. Optional Windows capability installation requires elevation.
+The existing Windows PowerShell 5.1 process accesses WinRT locally and
+runs hidden; text exercises continue if voices or speech are unavailable.
+The added examples have not received a new native-speaker review.
+
+Build all using build.bat or build_learn.bat with the full sc32.exe path.
+Each language can also be installed and built independently. Windows .NET
+Framework csc.exe compiles its helper. Detailed readmes are in each folder.
+Windows compilation, runtime self-tests, input, audio and GUI testing remain
+pending; static package and course-data checks have passed.
+
+===
+Content:
+1] 54 natural-language learning entries, listed above, with separate courses,
+   settings and progress. This count is separate from computer languages.
+2] 100 computer languages/products with 103 compiler/configuration rules,
+   syntax highlight files, compiler wrappers and Ctags support where applicable.
+   Install the external products locally and edit their BAT paths as needed.
+3] 35 independent games, including Chess Replay and optional Stockfish play.
+4] Project Language (PJL), project commands and file/session management.
+5] Data structures, browser diagrams, Dijkstra and sorting animations.
+6] 313 Project Euler solutions with descriptions and source/run selection.
+7] Searching/replacing in files, projects and archives; Unicode editing,
+   parsing, calculations, backups, comparison, version control and utilities.
+
+===
+CURRENT PACKAGE OVERVIEW
+
+PROJ0200 extends The SemWare Editor (TSE) with project management, compiler
+integration, searching and replacement, Unicode editing, scripting, data
+structures and browser visualizations.
+
+PROJECT AND FILE MANAGEMENT
+
+Create, open, change, rename, copy, delete and close projects. Maintain project
+file membership, descriptions and to-do lists. Import and export project records.
+Save files and projects, and save or restore editor session snapshots. Add files
+from another snapshot or save the current context before switching projects.
+Project membership files (.pj) and editor session files (.prj) serve separate roles.
+
+Load all files belonging to a project, open a project file by name, or load all
+non-binary files from a directory into the TSE ring (without subdirectories).
+Load filenames listed in a text file into a project or into the ring. Reload
+projects and load language-specific examples: Hello World, compiler batch files,
+compiler rules, error files, syntax highlighting files and Ctags files.
+
+View current and other projects, open and recent files, and project time logs.
+Navigate between files and the previously active file. Sort the open-file list
+by name, path, extension or buffer, with options for modified files. Preview files
+with pauses. Obtain lists of project names and filenames for different scopes.
+
+COMPILING, RUNNING AND COMPUTER LANGUAGES
+
+Run a selected block, the current file, all files in the current project, all
+files in all projects, or all files in the TSE ring, with or without pauses.
+Compiler commands, paths, options, error handling and related files are
+configurable. The PROJ0200HELLOWORLD directory contains the working examples.
+Compiler selection matters when several languages share a file extension.
+
+There are 100 named language/product integrations and 103 compiler/configuration
+rule entries. These include programming languages, dialects, databases, build
+tools and document/data formats. BBC BASIC Console, Fortran and HTML each
+have two rule entries. These are configured package integrations; external
+compiler installation on the computer is separate.
+The complete inventory of names covered by these rules is:
+
+ABAP
+Ada
+Apache Ant
+APL (GNU APL)
+Arduino
+ASP
+Assembly (NASM, Windows x64)
+AutoHotkey v2
+Awk
+BBC BASIC Console (two rule entries)
+Bison, with Borland C++
+BrainF
+C (Borland C)
+C# (.NET)
+C++ (Borland C++)
+Clojure
+CMD / Windows batch
+COBOL (GnuCOBOL)
+Common Lisp (CLISP)
+Crystal
+D
+Dart
+Delphi
+DTD
+Eiffel
+Elixir
+Emacs Lisp
+Erlang
+F#
+FLEX, with Borland C++
+Forth (Gforth)
+Fortran (two extension entries)
+Go
+Goose
+GraphQL
+Graphviz DOT
+Groovy
+Haskell
+HTML (two extension entries)
+InterBase
+Io
+Java
+JavaScript (including Node.js)
+JSON
+Julia
+Kotlin
+LaTeX (MiKTeX)
+Lean
+Logo (Berkeley Logo)
+Lua
+Make (Borland Make)
+Maple (Maple V Student / Mint)
+Markdown (Markdeep)
+Mathematica
+MATLAB
+Mermaid
+Microsoft Access
+MongoDB (mongosh)
+MySQL
+Nim
+Node.js (separate configuration)
+OCaml
+Octave
+Oracle SQL / PL/SQL
+Perl (Strawberry Perl)
+PHP
+PostgreSQL
+PowerShell
+Prolog (GNU Prolog)
+Python
+R
+Racket
+React JSX
+Rocq
+Ruby
+Rust
+Scala 3
+Scheme (Chez Scheme)
+Scratch 3
+Slick-C
+Solidity
+SQL Server Transact-SQL (sqlcmd)
+SQLite
+Swift
+TCC (JPSoft)
+Tcl
+TSE SAL
+TypeScript
+VBScript
+Vera (Alasdair Allan)
+Verilog
+VHDL
+Vimscript
+Visual Basic .NET
+WebAssembly
+XML
+XSD
+XSLT 1.0
+YAML
+Zig
+
+PROJ0200 also provides its own Project Language (PJL), described below.
+Language recognition, syntax highlighting and compiler rules are distinct
+facilities; a configured rule does not install its external compiler.
+
+SYMBOL NAVIGATION
+
+Ctags integration generates symbol indexes and supports symbol lookup and
+navigation, with language-specific configuration and examples. Options include
+case handling and index maintenance. BSC symbol tools are also integrated.
+
+SEARCHING
+
+The Search projects menu provides these named options:
+
+ALIAS: Search in JPSoft tcc.exe alias file
+COMPILER: Search in compiler options file
+DATABASE: DATABASERECORDHEADERBODYSEARCH
+FILENAME: FILEFIN2
+FILENAME: FILEFIN2TSE
+HELP: SEARCHHELPTSE
+HELP: SEARCHHELPTSEINTERNAL
+KEYASSIGNMENT: Search for keyboard assignments
+MULTI-LINE: MULTIREGEX
+MULTI-LINE: REGEXENGINE
+RING: Current file
+RING: Open files
+STRING: GREPZIP
+STRING: GREPZIPC
+STRING: GREPZIPTSE
+TEMPLATE: Search in template file
+
+Search scopes vary by engine and include the current file, open files, current
+project, all projects, combinations with the TSE ring, and disk directories.
+Facilities include regular expressions, multiline searching, filename searches,
+database record/header/body searches, highlighted results and result navigation.
+Archive-aware tools support searching inside archives, subject to the selected
+engine and installed archive helpers. GREPZIPC provides an optional native backend.
+
+Edit search inclusions and exclusions, search templates and other configuration
+files. Bookmark and search-position navigation helps return to earlier results.
+
+REPLACEMENT
+
+Replace projects provides GREPZIPREPLACE and SEDREPLACE, separated in the menu.
+These offer configurable search-and-replace workflows, including regular
+expressions, file selection, backups and logs. Archive processing depends on
+the selected tool and helpers. SEDREPLACE uses GNU sed; GREPZIPREPLACE uses its
+PowerShell replacement backend.
+
+UNICODE EDITING
+
+UnicodeEditTSE 1.0.0.0.92 provides Unicode editing facilities, language selection,
+character lists, clipboard support, undo/redo and language-dependent input aids.
+A visible Windows Forms browser supplies a large editable Unicode filename,
+directory or wildcard field, file list, paste/IME input and history dropdown.
+Ctrl+N opens its new-file mode with confirmation and no overwrite.
+Keep unicodeedittse_browser.ps1 beside the macros. It uses Windows
+PowerShell 5.1 and Windows Forms; no new DLL or extra compiler is needed.
+Input aids include character palettes and Windows keyboard/IME integration.
+Unicode character coverage depends on the selected character list, fonts and
+Windows input components; language choices are not interface translations.
+
+The configured language/script choices are:
+
+Afrikaans
+Albanian
+Arabic
+Belarusian
+Bulgarian
+Chinese
+Croatian
+Czech
+Danish
+Dutch
+English
+Esperanto
+Estonian
+Finnish
+French
+German
+Greek
+Hebrew
+Hindi
+Hungarian
+Indonesian
+Italian
+Japanese
+Korean
+Latin
+Latvian
+Lithuanian
+Norwegian
+Polish
+Portuguese
+Romanian
+Russian
+Serbian - Cyrillic
+Serbian - Latin
+Slovak
+Slovenian
+Spanish
+Swahili
+Swedish
+Thai
+Turkish
+Ukrainian
+Urdu
+Vietnamese
+Zulu
+
+Four additional character categories are Common, Currency, Custom and Mathematics.
+Together these form 49 configured language/script/character categories.
+
+UnicodeEditTSE Ctrl+N opens the visible Unicode browser in new-file mode.
+Creation of an empty UTF-8 file requires confirmation and never overwrites
+an existing file. Run the macro to browse or enter Unicode filenames.
+
+UnicodeEditTSE keys include Shift+F12 for language selection, F12 for the
+character list, and Ctrl+F12 for the keyboard/palette input facility.
+
+DATA STRUCTURES AND ALGORITHMS
+
+The Data structure projects menu includes:
+
+1. Binary search tree: insertion, finding, deletion, traversals and tree display.
+2. B-tree: a multi-key tree implementation with structure display.
+3. Dijkstra shortest path: weighted graph, distances and shortest route.
+4. Double linked list: nodes with previous and next links.
+5. Graph: adjacency, traversal and unweighted shortest-path operations.
+6. Hashing: key/value hash table, insertion, lookup, deletion and statistics.
+7. Huffman tree: frequency-based tree and binary codes.
+8. Integer array: editing, searching, sorting and aggregate operations.
+9. Linked list: nodes and their next links.
+10. Trie: character-prefix tree, word/prefix lookup, insertion and deletion.
+
+These components provide TSE text results and browser diagrams. Browser output
+shows the relevant nodes, array cells, links or tree branches. Nodes can be
+dragged and the layout reset. Dijkstra's diagram shows the full weighted graph
+and highlights the shortest route. Browser diagrams are generated snapshots of
+the structure at the time of output.
+
+SORTING ANIMATIONS
+
+Seven TSE SAL sorting implementations are available from Data structure projects:
+
+Quick sort
+Merge sort
+Heap sort
+Insertion sort
+Radix sort
+Bubble sort
+Selection sort
+
+Each produces a text trace for TSE and a browser bar animation from recorded
+algorithm steps. Browser controls include play/pause, stepping, restart, speed
+and position selection. Input supports duplicates and negative integers, within
+the configured limits of 1 to 32 values in the range -999 to 999.
+
+BACKUP, COMPARISON AND MERGING
+
+Back up the current file, current project, all projects, the TSE ring, or all
+projects plus the ring. Compare a file with its backup.
+
+Merge timestamped files and logs from project/ring scopes. Configure exclusions,
+log-type overrides and timestamp formats. Dedicated options cover PROJ0200 logs
+and test logs.
+
+DIAGRAMS AND DRAWING
+
+AI-assisted Mermaid workflows cover the current file or project, with diagram
+types including sequence, flowchart, class, state, Gantt and entity-relationship.
+Save returned Mermaid content from the Windows clipboard. External Visustin
+integration can draw flowcharts from the current file or selected block.
+These drawing workflows are separate from the built-in data-structure diagrams.
+
+VERSION CONTROL
+
+Menu integration supports Git and Subversion workflows, with file/project/ring
+scopes and upload options, including notes and automatic operation where offered.
+External version-control tools and repositories must be configured.
+
+PROJECT LANGUAGE (PJL)
+
+Create and run .pjl scripts to automate project operations. PJL provides
+case-insensitive commands, keyword insertion, templates, validation and logging.
+Commands cover project and file operations, search, backup, merging, execution
+and version-control workflows. Scripts allow repeated tasks to run in batches.
+
+OTHER UTILITIES
+
+Floating-point calculator.
+Project to-do lists and time logs.
+TSE clipboard loading, saving and viewing.
+Windows clipboard viewing and named-clipboard integration.
+Syntax-highlight conversion between .txt and .syn files and mapping settings.
+Directory AutoLoad configuration tools, available when explicitly chosen.
+AI integration through the configured Run AI workflow.
+
+CONFIGURATION, LOGGING AND HELP
+
+Configure project settings, language mappings, compiler commands, syntax files,
+search filters, templates, external tools and key assignments. Activity, command
+and diagnostic logs support troubleshooting. Error navigation helps return to
+source locations.
+
+Read package help in TSE or a browser, use contextual menu help, and search both
+external and internal TSE help. The package includes 719 contextual menu-help
+topics. F1 opens main help; Ctrl+Alt+Shift+F1 invokes contextual menu help.
+
+PLAY PROJECTS - 35 GAMES
+
+Each game has its own folder and build command. C# helpers use Windows .NET
+Framework; no extra C/C++ compiler or Python is required. Games require further
+runtime testing. The alphabetical list is:
+
+1] 2048
+2] Aliens
+3] Backgammon
+4] Battleship
+5] BlackJack
+6] Breakout
+7] Bridge
+8] Checkers
+9] Chess Replay
+10] City Trade (Monopoly-style)
+11] Connect Four
+12] FreeCell
+13] Frenzy
+14] Go
+15] Hangman
+16] Invaders
+17] Lunar Lander
+18] Mahjong Solitaire
+19] Mastermind
+20] Minesweeper
+21] Pacman
+22] Pong
+23] Reversi
+24] Roulette
+25] Rubik's Cube
+26] Scrabble
+27] Sokoban
+28] Solitaire
+29] Star Trek
+30] Stratego
+31] Sudoku
+32] Tetris
+33] Texas Holdem poker
+34] Tic Tac Toe
+35] Tower of Hanoi
+
+CHESS PLAY AND REPLAY
+
+Replay bundled PGN games, choose a player alphabetically or by name filter,
+or open your own PGN/SAN file. The collection contains 5802 imported records;
+5750 standard-game records and eight original examples are indexed. Unsupported
+Chess960-labelled records without starting FEN and an empty record are retained
+outside the picker. Play as White or Black against the basic locally installed
+opponent or a separately installed Stockfish. Drag pieces or click squares.
+A right-side panel shows SAN moves. Save PGN or Ctrl+S writes the completed
+moves and current result to a chosen file; unfinished games use *. Save manually
+before New Game or closing. Board colors, Stockfish path, thinking time and
+strength are configured in chessreplay.ini. Default board colors are ivory/green.
+
+PARSE PROJECTS
+
+BNFPARSER: BNF/EBNF validation and SAL recognizer generation.
+FORTHPARSER: lexical scan, syntax parsing and integer execution.
+LISPPARSER: parsing, lexing, token table, syntax tree and integer evaluator.
+LOGOPARSER: parsing and interpretation of its supported Logo subset.
+Examples are included. Generated SAL programs must be compiled before running.
+
+CALCULATE PROJECTS
+
+Includes calculators, symbolic integration through Saint, Newton-Raphson root
+finding and the Project Euler source picker. External dependencies and settings
+are described in the component readmes. Histrepair is under Troubleshoot projects.
+History backup and compile.dat backup are under Save projects.
+
+PROJECT EULER (CALCULATE PROJECTS)
+
+PROJECT EULER provides a numbered picker for 313 SAL solution source files.
+Load a source or compile it with TSE and optionally execute the compiled macro.
+
+PROJECT EULER PROBLEMS 1-313
+
+Problem numbers and titles from https://projecteuler.net/archives
+Retrieved 15 December 2026. Titles serve as short problem descriptions.
+All 313 solution sources are included, including the separately supplied problem 311.
+
+1	Multiples of 3 or 5
+2	Even Fibonacci Numbers
+3	Largest Prime Factor
+4	Largest Palindrome Product
+5	Smallest Multiple
+6	Sum Square Difference
+7	10 001st Prime
+8	Largest Product in a Series
+9	Special Pythagorean Triplet
+10	Summation of Primes
+11	Largest Product in a Grid
+12	Highly Divisible Triangular Number
+13	Large Sum
+14	Longest Collatz Sequence
+15	Lattice Paths
+16	Power Digit Sum
+17	Number Letter Counts
+18	Maximum Path Sum I
+19	Counting Sundays
+20	Factorial Digit Sum
+21	Amicable Numbers
+22	Names Scores
+23	Non-Abundant Sums
+24	Lexicographic Permutations
+25	1000-digit Fibonacci Number
+26	Reciprocal Cycles
+27	Quadratic Primes
+28	Number Spiral Diagonals
+29	Distinct Powers
+30	Digit Fifth Powers
+31	Coin Sums
+32	Pandigital Products
+33	Digit Cancelling Fractions
+34	Digit Factorials
+35	Circular Primes
+36	Double-base Palindromes
+37	Truncatable Primes
+38	Pandigital Multiples
+39	Integer Right Triangles
+40	Champernowne's Constant
+41	Pandigital Prime
+42	Coded Triangle Numbers
+43	Sub-string Divisibility
+44	Pentagon Numbers
+45	Triangular, Pentagonal, and Hexagonal
+46	Goldbach's Other Conjecture
+47	Distinct Primes Factors
+48	Self Powers
+49	Prime Permutations
+50	Consecutive Prime Sum
+51	Prime Digit Replacements
+52	Permuted Multiples
+53	Combinatoric Selections
+54	Poker Hands
+55	Lychrel Numbers
+56	Powerful Digit Sum
+57	Square Root Convergents
+58	Spiral Primes
+59	XOR Decryption
+60	Prime Pair Sets
+61	Cyclical Figurate Numbers
+62	Cubic Permutations
+63	Powerful Digit Counts
+64	Odd Period Square Roots
+65	Convergents of e
+66	Diophantine Equation
+67	Maximum Path Sum II
+68	Magic 5-gon Ring
+69	Totient Maximum
+70	Totient Permutation
+71	Ordered Fractions
+72	Counting Fractions
+73	Counting Fractions in a Range
+74	Digit Factorial Chains
+75	Singular Integer Right Triangles
+76	Counting Summations
+77	Prime Summations
+78	Coin Partitions
+79	Passcode Derivation
+80	Square Root Digital Expansion
+81	Path Sum: Two Ways
+82	Path Sum: Three Ways
+83	Path Sum: Four Ways
+84	Monopoly Odds
+85	Counting Rectangles
+86	Cuboid Route
+87	Prime Power Triples
+88	Product-sum Numbers
+89	Roman Numerals
+90	Cube Digit Pairs
+91	Right Triangles with Integer Coordinates
+92	Square Digit Chains
+93	Arithmetic Expressions
+94	Almost Equilateral Triangles
+95	Amicable Chains
+96	Su Doku
+97	Large Non-Mersenne Prime
+98	Anagramic Squares
+99	Largest Exponential
+100	Arranged Probability
+101	Optimum Polynomial
+102	Triangle Containment
+103	Special Subset Sums: Optimum
+104	Pandigital Fibonacci Ends
+105	Special Subset Sums: Testing
+106	Special Subset Sums: Meta-testing
+107	Minimal Network
+108	Diophantine Reciprocals I
+109	Darts
+110	Diophantine Reciprocals II
+111	Primes with Runs
+112	Bouncy Numbers
+113	Non-bouncy Numbers
+114	Counting Block Combinations I
+115	Counting Block Combinations II
+116	Red, Green or Blue Tiles
+117	Red, Green, and Blue Tiles
+118	Pandigital Prime Sets
+119	Digit Power Sum
+120	Square Remainders
+121	Disc Game Prize Fund
+122	Efficient Exponentiation
+123	Prime Square Remainders
+124	Ordered Radicals
+125	Palindromic Sums
+126	Cuboid Layers
+127	abc-hits
+128	Hexagonal Tile Differences
+129	Repunit Divisibility
+130	Composites with Prime Repunit Property
+131	Prime Cube Partnership
+132	Large Repunit Factors
+133	Repunit Nonfactors
+134	Prime Pair Connection
+135	Same Differences
+136	Singleton Difference
+137	Fibonacci Golden Nuggets
+138	Special Isosceles Triangles
+139	Pythagorean Tiles
+140	Modified Fibonacci Golden Nuggets
+141	Square Progressive Numbers
+142	Perfect Square Collection
+143	Torricelli Triangles
+144	Laser Beam Reflections 
+145	Reversible Numbers
+146	Investigating a Prime Pattern 
+147	Rectangles in Cross-hatched Grids
+148	Exploring Pascal's Triangle
+149	Maximum-sum Subsequence
+150	Sub-triangle Sums
+151	A Preference for A5
+152	Sums of Square Reciprocals
+153	Investigating Gaussian Integers
+154	Exploring Pascal's Pyramid
+155	Counting Capacitor Circuits
+156	Counting Digits
+157	Base-10 Diophantine Reciprocal
+158	Lexicographical Neighbours
+159	Digital Root Sums of Factorisations
+160	Factorial Trailing Digits
+161	Triominoes
+162	Hexadecimal Numbers
+163	Cross-hatched Triangles
+164	Three Consecutive Digital Sum Limit
+165	Intersections
+166	Criss Cross
+167	Investigating Ulam Sequences
+168	Number Rotations
+169	Sums of Powers of Two
+170	Pandigital Concatenating Products
+171	Square Sum of the Digital Squares
+172	Few Repeated Digits
+173	Hollow Square Laminae I
+174	Hollow Square Laminae II
+175	Fractions and Sum of Powers of Two
+176	Common Cathetus Right-angled Triangles
+177	Integer Angled Quadrilaterals
+178	Step Numbers
+179	Consecutive Positive Divisors
+180	Golden Triplets
+181	Grouping Two Different Coloured Objects
+182	RSA Encryption
+183	Maximum Product of Parts
+184	Triangles Containing the Origin
+185	Number Mind
+186	Connectedness of a Network
+187	Semiprimes
+188	Hyperexponentiation
+189	Tri-colouring a Triangular Grid
+190	Maximising a Weighted Product
+191	Prize Strings
+192	Best Approximations
+193	Squarefree Numbers
+194	Coloured Configurations
+195	60-degree Triangle Inscribed Circles
+196	Prime Triplets
+197	A Recursively Defined Sequence
+198	Ambiguous Numbers
+199	Iterative Circle Packing
+200	Prime-proof Squbes
+201	Subsets with a Unique Sum
+202	Laserbeam
+203	Squarefree Binomial Coefficients
+204	Generalised Hamming Numbers
+205	Dice Game
+206	Concealed Square
+207	Integer Partition Equations
+208	Robot Walks
+209	Circular Logic
+210	Obtuse Angled Triangles
+211	Divisor Square Sum
+212	Combined Volume of Cuboids
+213	Flea Circus
+214	Totient Chains
+215	Crack-free Walls
+216	The Primality of 2n^2 - 1
+217	Balanced Numbers
+218	Perfect Right-angled Triangles
+219	Skew-cost Coding
+220	Heighway Dragon
+221	Alexandrian Integers
+222	Sphere Packing
+223	Almost Right-angled Triangles I
+224	Almost Right-angled Triangles II
+225	Tribonacci Non-divisors
+226	A Scoop of Blancmange
+227	The Chase
+228	Minkowski Sums
+229	Four Representations Using Squares
+230	Fibonacci Words
+231	Prime Factorisation of Binomial Coefficients
+232	The Race
+233	Lattice Points on a Circle
+234	Semidivisible Numbers
+235	An Arithmetic Geometric Sequence
+236	Luxury Hampers
+237	Tours on a 4 \times N Playing Board
+238	Infinite String Tour
+239	Twenty-two Foolish Primes
+240	Top Dice
+241	Perfection Quotients
+242	Odd Triplets
+243	Resilience
+244	Sliders
+245	Coresilience
+246	Tangents to an Ellipse
+247	Squares Under a Hyperbola
+248	Euler's Totient Function Equals 13!
+249	Prime Subset Sums
+250	250250
+251	Cardano Triplets
+252	Convex Holes
+253	Tidying Up A
+254	Sums of Digit Factorials
+255	Rounded Square Roots
+256	Tatami-Free Rooms
+257	Angular Bisectors
+258	A Lagged Fibonacci Sequence
+259	Reachable Numbers
+260	Stone Game
+261	Pivotal Square Sums
+262	Mountain Range
+263	An Engineers' Dream Come True
+264	Triangle Centres
+265	Binary Circles
+266	Pseudo Square Root
+267	Billionaire
+268	At Least Four Distinct Prime Factors Less Than 100
+269	Polynomials with at Least One Integer Root
+270	Cutting Squares
+271	Modular Cubes, Part 1
+272	Modular Cubes, Part 2
+273	Sum of Squares
+274	Divisibility Multipliers
+275	Balanced Sculptures
+276	Primitive Triangles
+277	A Modified Collatz Sequence
+278	Linear Combinations of Semiprimes
+279	Triangles with Integral Sides and an Integral Angle 
+280	Ant and Seeds
+281	Pizza Toppings
+282	The Ackermann Function
+283	Integer Sided Triangles with Integral Area/perimeter Ratio
+284	Steady Squares
+285	Pythagorean Odds
+286	Scoring Probabilities
+287	Quadtree Encoding (a Simple Compression Algorithm)
+288	An Enormous Factorial
+289	Eulerian Cycles
+290	Digital Signature
+291	Panaitopol Primes
+292	Pythagorean Polygons
+293	Pseudo-Fortunate Numbers
+294	Sum of Digits - Experience #23
+295	Lenticular Holes
+296	Angular Bisector and Tangent
+297	Zeckendorf Representation
+298	Selective Amnesia
+299	Three Similar Triangles
+300	Protein Folding
+301	Nim
+302	Strong Achilles Numbers
+303	Multiples with Small Digits
+304	Primonacci
+305	Reflexive Position
+306	Paper-strip Game
+307	Chip Defects
+308	An Amazing Prime-generating Automaton
+309	Integer Ladders
+310	Nim Square
+311	Biclinic Integral Quadrilaterals
+312	Cyclic Paths on Sierpiński Graphs
+313	Sliding Game
+
+AVAILABILITY
+
+These lists describe packaged facilities, not proof that external compilers,
+Windows voices or other tools are installed on your computer. Consult the
+component readmes for paths, limitations and test status. Detailed documentation
+and release history are kept in the main readmes, not this short overview.
