@@ -1,5 +1,5 @@
 TSE COMMANDER
-Version 1.0.0.0.3 - 2026-12-27
+Version 1.0.0.0.4 - 2026-12-27
 Target: The SemWare Editor Professional 4.50.33 / Windows 11 Pro
 Authors: Knud van Eeden and OpenAI ChatGPT
 
@@ -22,7 +22,7 @@ INSTALLATION
    for longer names. On the first run, test in disposable directories.
 
 No separate executable, .NET compiler, PowerShell, external DLL, or
-third-party tool is required. The Windows kernel32.dll and user32.dll system APIs are
+third-party tool is required. The Windows kernel32.dll, ntdll.dll and user32.dll system APIs are
 used for filesystem and drag-and-drop operations; the two-panel interface is written
 in native SAL. The source is not compiled in this distribution.
 
@@ -56,7 +56,7 @@ Ctrl+Up / Ctrl+Down    Move highlight without changing existing marks
 Shift+Up / Shift+Down  Extend or shrink a continuous selection
 Shift+PgUp/PgDn        Extend or shrink a selection by one page
 Shift+Home/End         Extend selection to first/last row
-Ctrl+Space             Toggle mark on highlighted item
+Space / Ctrl+Space     Toggle mark on highlighted item (no advance)
 Page Up / Page Down    Scroll one page
 Home / End             First / last entry
 Enter                  Open directory; on file, edit in TSE and exit
@@ -68,6 +68,28 @@ Ctrl+A                 Mark all supported items in active panel
 Ctrl+D                 Clear marks in active panel
 Ctrl+U                 Swap complete panels
 Ctrl+R                 Refresh both panels (clears marks)
+
+Speedkey / incremental filename search
+--------------------------------------
+Type letters, digits or punctuation to locate a filename or directory
+by its prefix, ignoring case. Search covers the full active panel list,
+not only visible rows, and wraps from bottom to top. The highlight
+scrolls into view automatically. Existing marks remain unchanged.
+
+For example, type "spell" to jump to SPELLLEX or spellchk.s.
+Keep typing to narrow the match.
+Ctrl+L                 Jump to next match (wraps)
+Backspace              Remove last character of active prefix
+Escape                 Clear prefix; Escape again exits
+Shift+Space            Enter a space in an active prefix
+Space                  Toggle the highlighted row, clear prefix
+
+A pause of speedKeyTimeout seconds (default 3) starts a new prefix
+on the next typed character. Backspace/Escape still edit/clear the
+displayed prefix until another action clears it. Switch panels,
+navigate or use a file operation to end the current search.
+The search covers supported, currently listed entries only; hidden/
+system filters and the existing filename limitations still apply.
 
 Mouse
 -----
@@ -158,7 +180,11 @@ SAFETY AND LIMITATIONS
   supported. Windows volume GUID resolution must succeed for mutations,
   so some mapped/network/removable drives may be browse-only.
 - Tree depth limit: 48. Listing limit: 30,000 supported entries per
-  panel. Incomplete listings disable mutations in that panel.
+  panel. True incomplete listings disable mutations in that panel.
+  The panel footer identifies the reason, including a Win32 error
+  code and native status for enumeration failures where available.
+  NtQueryDirectoryFile returns completion status directly, rather
+  than relying on a separate GetLastError call after FindNextFileW.
 - Directory copy is a data copy; it does not promise to reproduce
   directory ACLs, timestamps, owners or all special metadata.
 - No transaction, rollback, undo, background progress/cancellation,
@@ -177,6 +203,8 @@ showHidden=1            Include hidden entries in both panels
 showSystem=0            Include system entries in both panels
 mouse=1                 Enable mouse handling
 dragDrop=1              Enable drag-and-drop copying
+speedKey=1              Enable incremental filename search
+speedKeyTimeout=3       Seconds before next typed key starts new prefix
 
 [LeftPanel] and [RightPanel]
 directory               Initial directory, empty = TSE current directory
@@ -214,6 +242,12 @@ and an empty directory.
 5. Move a disposable file and rename another using Shift+F6.
 6. Make a directory using F7. Test F3 and F4 with a text file.
 7. Sort by each mode and test scrolling, row highlighting and marks.
+   Type a name known to be off-screen (for example spell). Check
+   case-insensitive prefix search, Ctrl+L wrap, no-match status,
+   Backspace, timeout, and Space toggling without moving the row.
+   Test the same sequence in the right panel. Verify normal scans
+   show an item count rather than INCOMPLETE. Test empty folders and
+   any inaccessible folder: the latter must give a specific reason.
 8. Test repeated Ctrl+left-click, toggling one mark off, then
    Shift+click to select a range. Test Shift+Up/Down extending and
    shrinking a range, Ctrl+Up/Down moving focus, and Ctrl+Space.

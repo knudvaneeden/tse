@@ -1,6 +1,6 @@
 @echo off
 setlocal
-rem TSE Commander 1.0.0.0.3 - build with TSE Pro SC32.
+rem TSE Commander 1.0.0.0.4 - build with TSE Pro SC32.
 rem Usage: build.bat ["full path to sc32.exe"]
 rem Or set TSE_SC32 below / in your environment.
 rem No other compiler or installation is required.

@@ -1,4 +1,4 @@
-// TSE Commander 1.0.0.0.3 - Windows, TSE Pro 4.50.33 (32-bit SAL).
+// TSE Commander 1.0.0.0.4 - Windows, TSE Pro 4.50.33 (32-bit SAL).
 // Native SAL interface. Windows APIs only; no shell, external DLL or executable.
 // Copyright 2026 Knud van Eeden and OpenAI ChatGPT.
 // See tsecommander.txt for safety limits and test instructions.
@@ -6,9 +6,6 @@
 dll "<kernel32.dll>"
     integer proc tcAlloc(integer addressI, integer sizeI, integer typeI, integer protectI) : "VirtualAlloc"
     integer proc tcFree(integer addressI, integer sizeI, integer typeI) : "VirtualFree"
-    integer proc tcFirst(integer patternI, integer findI) : "FindFirstFileW"
-    integer proc tcNext(integer handleI, integer findI) : "FindNextFileW"
-    integer proc tcCloseFind(integer handleI) : "FindClose"
     integer proc tcError() : "GetLastError"
     integer proc tcAttrs(string pathS:cstrval) : "GetFileAttributesA"
     integer proc tcFull(string pathS:cstrval, integer capacityI, integer outputI, integer partI) : "GetFullPathNameA"
@@ -23,6 +20,11 @@ dll "<kernel32.dll>"
     integer proc tcWinMkdir(string pathS:cstrval, integer saI) : "CreateDirectoryA"
     integer proc tcTime(integer fileTimeI, integer systemTimeI) : "FileTimeToSystemTime"
     integer proc tcDrives() : "GetLogicalDrives"
+end
+
+dll "<ntdll.dll>"
+    integer proc tcNtDirectory(integer handleI, integer eventI, integer apcI, integer contextI, integer iosI, integer dataI, integer lengthI, integer classI, integer singleI, integer nameI, integer restartI) : "NtQueryDirectoryFile"
+    integer proc tcNtDosError(integer statusI) : "RtlNtStatusToDosError"
 end
 
 dll "<user32.dll>"
@@ -42,11 +44,15 @@ end
 #define TC_MAXDEPTH 48
 #define TC_NAMECOL 33
 #define TC_LIMIT 30000
+#define TC_NT_END 0x80000006
+#define TC_NT_EMPTY 0xC000000F
 
 integer tcLeft, tcRight, tcActive, tcOriginal, tcWidth, tcHeight
 integer tcVisible, tcX, tcY, tcHist, tcRemember, tcShowHidden, tcShowSystem
 integer tcMouse, tcDragEnabled, tcExit, tcBase, tcHead, tcFocus, tcMark, tcDim
 string tcIni[255], tcStatus[255], tcEdit[255], tcFailure[255]
+string tcSpeedText[255] = ""
+integer tcSpeedEnabled, tcSpeedSeconds, tcSpeedTick, tcSpeedPanel
 
 integer proc tcOther()
     if tcActive == tcLeft
@@ -321,8 +327,8 @@ string proc tcSize(integer hiI, integer loI)
 end
 
 string proc tcDate(integer mI)
-    if tcTime(AdjPtr(mI,20),AdjPtr(mI,600))
-        return(Format(PeekWord(AdjPtr(mI,600)):4:'0','-',PeekWord(AdjPtr(mI,602)):2:'0','-',PeekWord(AdjPtr(mI,606)):2:'0'))
+    if tcTime(AdjPtr(mI,24),AdjPtr(mI,1100))
+        return(Format(PeekWord(AdjPtr(mI,1100)):4:'0','-',PeekWord(AdjPtr(mI,1102)):2:'0','-',PeekWord(AdjPtr(mI,1106)):2:'0'))
     endif
     return("----------")
 end
@@ -357,11 +363,54 @@ proc tcSort(integer pI)
     PopBlock()
 end
 
-// WIN32_FIND_DATAW = 592 bytes; name begins at byte 44; buffer separate
-// from UTF-16 search pattern at offset 640.
+// Directory handle opened synchronously with FILE_LIST_DIRECTORY.
+// NtQueryDirectoryFile returns NTSTATUS directly; the normal end of
+// the list cannot be mistaken for an error by a separate DLL call.
+// FILE_DIRECTORY_INFORMATION, one entry per call. IO_STATUS_BLOCK
+// occupies bytes 1024..1031 in this 32-bit process.
+integer proc tcDirOpen(string pathS)
+    return(tcOpen(pathS,1,7,0,3,0x02200000,0))
+end
+
+integer proc tcDirNext(integer handleI, integer memI, integer restartI)
+    integer statusI, bytesI, nameBytesI
+    PokeLong(AdjPtr(memI,1024),0)
+    PokeLong(AdjPtr(memI,1028),0)
+    statusI = tcNtDirectory(handleI,0,0,0,AdjPtr(memI,1024),memI,1024,1,1,0,restartI)
+    if statusI == 0
+        bytesI = PeekLong(AdjPtr(memI,1028))
+        nameBytesI = PeekLong(AdjPtr(memI,60))
+        if bytesI < 64 or bytesI > 1024 or nameBytesI < 2 or nameBytesI > bytesI-64 or (nameBytesI mod 2)
+            return(0xC000000D) // invalid record, fail closed
+        endif
+    endif
+    return(statusI)
+end
+
+string proc tcDirName(integer memI)
+    integer nI, iI, unitI
+    string resultS[255] = ""
+    nI = PeekLong(AdjPtr(memI,60))/2
+    if nI < 1 or nI > 255
+        return("")
+    endif
+    for iI = 0 to nI-1
+        unitI = PeekWord(AdjPtr(memI,64+iI*2))
+        if unitI < 32 or unitI > 126
+            return("")
+        endif
+        resultS = resultS + Chr(unitI)
+    endfor
+    return(resultS)
+end
+
+integer proc tcDirComplete(integer statusI, integer firstI)
+    return(statusI == TC_NT_END or (firstI and statusI == TC_NT_EMPTY))
+end
+
 proc tcScan(integer pI)
-    integer mI, hI, okI, errorI, aI, countI, skippedI
-    string dirS[255], maskS[255], nameS[255], kindS[1], sizeS[20], recS[255]
+    integer mI, hI, statusI, firstI, aI, countI, skippedI
+    string dirS[255], nameS[255], kindS[1], sizeS[20], recS[255], reasonS[255]
     GotoBufferId(pI)
     EmptyBuffer()
     AddLine("0 " + Format("":20,"":10) + "..")
@@ -371,35 +420,38 @@ proc tcScan(integer pI)
     SetBufferInt("valid",FALSE,pI)
     SetBufferInt("skips",0,pI)
     SetBufferInt("marked",0,pI)
+    SetBufferStr("scanError","",pI)
     dirS = GetBufferStr("dir",pI)
-    maskS = tcJoin(dirS,"*")
-    if maskS == "" or not tcSafePath(dirS)
-        tcStatus = "Cannot list this directory."
+    if not tcSafePath(dirS)
+        reasonS = "Invalid or inaccessible directory"
+        SetBufferStr("scanError",reasonS,pI)
+        tcStatus = reasonS
+        return()
+    endif
+    hI = tcDirOpen(dirS)
+    if hI == -1
+        reasonS = Format("Cannot open directory (Win32 ",tcError(),")")
+        SetBufferStr("scanError",reasonS,pI)
+        tcStatus = reasonS
         return()
     endif
     mI = tcAlloc(0,2048,0x3000,4)
     if not mI
-        tcStatus = "Out of memory."
-        return()
-    endif
-    tcWriteW(AdjPtr(mI,640),maskS)
-    hI = tcFirst(AdjPtr(mI,640),mI)
-    if hI == -1
-        errorI = tcError()
-        if errorI == 2
-            SetBufferInt("valid",TRUE,pI)
-        else
-            tcStatus = Format("Directory scan failed (Windows error ",errorI,").")
-        endif
-        tcFree(mI,0,0x8000)
+        tcClose(hI)
+        reasonS = "Out of memory"
+        SetBufferStr("scanError",reasonS,pI)
+        tcStatus = reasonS
         return()
     endif
     countI = 0
     skippedI = 0
-    errorI = 18
-    repeat
-        nameS = tcReadW(AdjPtr(mI,44))
-        aI = PeekLong(mI)
+    firstI = TRUE
+    reasonS = ""
+    statusI = tcDirNext(hI,mI,TRUE)
+    while statusI == 0
+        firstI = FALSE
+        nameS = tcDirName(mI)
+        aI = PeekLong(AdjPtr(mI,56))
         if nameS <> "." and nameS <> ".."
             if not tcLeaf(nameS) or tcJoin(dirS,nameS) == ""
                 skippedI = skippedI + 1
@@ -410,27 +462,32 @@ proc tcScan(integer pI)
                 elseif aI & TC_DIR
                     kindS = "1"
                 endif
-                sizeS = tcSize(PeekLong(AdjPtr(mI,28)),PeekLong(AdjPtr(mI,32)))
+                sizeS = tcSize(PeekLong(AdjPtr(mI,44)),PeekLong(AdjPtr(mI,40)))
                 recS = kindS + " " + Format(sizeS:20:'0') + tcDate(mI) + nameS
-                if countI >= TC_LIMIT or not AddLine(recS)
-                    errorI = -1
+                if countI >= TC_LIMIT
+                    reasonS = Format("Listing limit (",TC_LIMIT,") reached")
+                    break
+                endif
+                if not AddLine(recS)
+                    reasonS = "Cannot allocate listing row"
                     break
                 endif
                 countI = countI + 1
             endif
         endif
-        okI = tcNext(hI,mI)
-        if not okI
-            errorI = tcError()
-        endif
-    until not okI
-    tcCloseFind(hI)
+        statusI = tcDirNext(hI,mI,FALSE)
+    endwhile
+    tcClose(hI)
     tcFree(mI,0,0x8000)
     SetBufferInt("skips",skippedI,pI)
-    if errorI == 18
+    if reasonS == "" and tcDirComplete(statusI,firstI)
         SetBufferInt("valid",TRUE,pI)
     else
-        tcStatus = "Incomplete listing; file operations disabled in this panel."
+        if reasonS == ""
+            reasonS = Format("Win32 ",tcNtDosError(statusI)," (NT ",statusI,")")
+        endif
+        SetBufferStr("scanError",reasonS,pI)
+        tcStatus = "Incomplete listing: " + reasonS
     endif
     tcSort(pI)
 end
@@ -458,6 +515,75 @@ proc tcMoveRow(integer pI, integer deltaI)
     endif
     SetBufferInt("row",rowI,pI)
     SetBufferInt("top",Max(1,topI),pI)
+end
+
+proc tcSpeedClear()
+    if tcSpeedText <> ""
+        tcSpeedText = ""
+        tcSpeedPanel = 0
+        tcStatus = ""
+    endif
+end
+
+// Match filename prefixes case-insensitively, including every offscreen row.
+// Preserve all marks. Search starts at highlight and wraps around to row 2.
+proc tcSpeedFind(integer nextI)
+    integer nI, currentI, startI, offsetI, rowI
+    string nameS[255]
+    if tcSpeedText == ""
+        return()
+    endif
+    GotoBufferId(tcActive)
+    nI = NumLines()-1
+    currentI = GetBufferInt("row",tcActive)
+    startI = Max(2,currentI)
+    if nextI
+        startI = currentI+1
+        if startI > NumLines()
+            startI = 2
+        endif
+    endif
+    if nI > 0
+        for offsetI = 0 to nI-1
+            rowI = 2+((startI-2+offsetI) mod nI)
+            GotoLine(rowI)
+            nameS = GetText(TC_NAMECOL,Max(0,CurrLineLen()-TC_NAMECOL+1))
+            if Length(nameS) >= Length(tcSpeedText) and EquiStr(SubStr(nameS,1,Length(tcSpeedText)),tcSpeedText)
+                tcMoveRow(tcActive,rowI-currentI)
+                SetBufferInt("anchor",rowI,tcActive)
+                tcStatus = "Speed: "+tcSpeedText+"  (Ctrl+L next)"
+                return()
+            endif
+        endfor
+    endif
+    tcStatus = "Speed: "+tcSpeedText+"  (no match)"
+end
+
+proc tcSpeedChar(integer keyI)
+    integer tI
+    if not tcSpeedEnabled
+        return()
+    endif
+    tI = GetClockTicks()
+    if tcSpeedPanel <> tcActive or tI < tcSpeedTick or tI-tcSpeedTick > tcSpeedSeconds*18
+        tcSpeedText = ""
+    endif
+    tcSpeedPanel = tcActive
+    tcSpeedTick = tI
+    if Length(tcSpeedText) < TC_MAXPATH
+        tcSpeedText = tcSpeedText + Chr(keyI)
+    endif
+    tcSpeedFind(FALSE)
+end
+
+proc tcSpeedBack()
+    if Length(tcSpeedText) <= 1
+        tcSpeedClear()
+    else
+        tcSpeedText = SubStr(tcSpeedText,1,Length(tcSpeedText)-1)
+        tcSpeedTick = GetClockTicks()
+        tcSpeedFind(FALSE)
+    endif
 end
 
 proc tcSelection(integer pI, integer modeI)
@@ -617,7 +743,7 @@ proc tcPanel(integer pI, integer xI, integer widthI)
         summaryS = Format(summaryS,"; ",GetBufferInt("skips",pI)," unsupported")
     endif
     if not GetBufferInt("valid",pI)
-        summaryS = "INCOMPLETE - operations disabled"
+        summaryS = "INCOMPLETE: "+GetBufferStr("scanError",pI)
     endif
     tcField(xI,4+tcVisible,summaryS,widthI,tcHead)
 end
@@ -642,7 +768,7 @@ proc tcDraw()
     endfor
     tcField(1,tcHeight-3,tcStatus,tcWidth,tcBase)
     tcField(1,tcHeight-2,"Highlighted: "+highlightedS,tcWidth,tcBase)
-    tcField(1,tcHeight-1,"Ctrl+Click Toggle  Shift+Click Range  Drag Copy  Ctrl+R Refresh  Ins Mark",tcWidth,tcHead)
+    tcField(1,tcHeight-1,"Type: Speed search  Space: Mark  Ctrl/Shift+Click: Select  Drag: Copy",tcWidth,tcHead)
     tcField(1,tcHeight,"F1 Help F2 Path F3 View F4 Edit F5 Copy F6 Move F7 MkDir F8 Del F9 Sort F10 Exit",tcWidth,tcHead)
     UnBufferVideo()
 end
@@ -764,8 +890,8 @@ end
 // Recursive tree operation: mode 0 preflight, 1 copy, 2 permanent delete.
 // A preflight always precedes mutations; no links or unsupported names.
 integer proc tcTree(string srcS, string dstS, integer modeI, integer protectI, integer depthI)
-    integer aI, mI, hI, okI, resultI, errorI
-    string maskS[255], nameS[255], childS[255], targetS[255]
+    integer aI, mI, hI, statusI, firstI, resultI, errorI
+    string nameS[255], childS[255], targetS[255]
     if depthI > TC_MAXDEPTH or not tcSafePath(srcS)
         tcFailure = "Unsafe, changed, or too-deep path: " + srcS
         return(FALSE)
@@ -793,77 +919,70 @@ integer proc tcTree(string srcS, string dstS, integer modeI, integer protectI, i
         tcFailure = Format("Windows error ",errorI,": ",srcS)
         return(FALSE)
     endif
-    maskS = tcJoin(srcS,"*")
-    if maskS == ""
-        tcFailure = "Directory path too long: " + srcS
+    hI = tcDirOpen(srcS)
+    if hI == -1
+        tcFailure = Format("Cannot open directory (Win32 ",tcError(),"): ",srcS)
         return(FALSE)
     endif
     mI = tcAlloc(0,2048,0x3000,4)
     if not mI
+        tcClose(hI)
         tcFailure = "Out of memory."
         return(FALSE)
     endif
-    tcWriteW(AdjPtr(mI,640),maskS)
-    hI = tcFirst(AdjPtr(mI,640),mI)
-    errorI = 18
-    if hI == -1
-        errorI = tcError()
-        if errorI <> 2
-            tcFree(mI,0,0x8000)
-            tcFailure = Format("Cannot enumerate: ",srcS," (",errorI,")")
-            return(FALSE)
-        endif
+    firstI = TRUE
+    statusI = tcDirNext(hI,mI,TRUE)
+    if statusI <> 0 and not tcDirComplete(statusI,firstI)
+        errorI = tcNtDosError(statusI)
+        tcClose(hI)
+        tcFree(mI,0,0x8000)
+        tcFailure = Format("Cannot enumerate: ",srcS," (",errorI,")")
+        return(FALSE)
     endif
     if modeI == 1
         if dstS == "" or not tcWinMkdir(dstS,0)
             errorI = tcError()
-            if hI <> -1
-                tcCloseFind(hI)
-            endif
+            tcClose(hI)
             tcFree(mI,0,0x8000)
             tcFailure = Format("Cannot create destination: ",dstS," (",errorI,")")
             return(FALSE)
         endif
     endif
     resultI = TRUE
-    if hI <> -1
-        repeat
-            nameS = tcReadW(AdjPtr(mI,44))
-            if nameS <> "." and nameS <> ".."
-                if not tcLeaf(nameS)
-                    tcFailure = "Unsupported filename in " + srcS
-                    resultI = FALSE
-                    break
-                endif
-                childS = tcJoin(srcS,nameS)
-                targetS = ""
-                if dstS <> ""
-                    targetS = tcJoin(dstS,nameS)
-                    if targetS == ""
-                        tcFailure = "Destination path too long."
-                        resultI = FALSE
-                        break
-                    endif
-                endif
-                if childS == "" or not tcTree(childS,targetS,modeI,protectI,depthI+1)
-                    if childS == ""
-                        tcFailure = "Source path too long."
-                    endif
+    while statusI == 0
+        firstI = FALSE
+        nameS = tcDirName(mI)
+        if nameS <> "." and nameS <> ".."
+            if not tcLeaf(nameS)
+                tcFailure = "Unsupported filename in " + srcS
+                resultI = FALSE
+                break
+            endif
+            childS = tcJoin(srcS,nameS)
+            targetS = ""
+            if dstS <> ""
+                targetS = tcJoin(dstS,nameS)
+                if targetS == ""
+                    tcFailure = "Destination path too long."
                     resultI = FALSE
                     break
                 endif
             endif
-            okI = tcNext(hI,mI)
-            if not okI
-                errorI = tcError()
-                if errorI <> 18
-                    tcFailure = Format("Enumeration error ",errorI,": ",srcS)
-                    resultI = FALSE
+            if childS == "" or not tcTree(childS,targetS,modeI,protectI,depthI+1)
+                if childS == ""
+                    tcFailure = "Source path too long."
                 endif
+                resultI = FALSE
+                break
             endif
-        until not okI
-        tcCloseFind(hI)
+        endif
+        statusI = tcDirNext(hI,mI,FALSE)
+    endwhile
+    if resultI and not tcDirComplete(statusI,firstI)
+        tcFailure = Format("Enumeration error ",tcNtDosError(statusI),": ",srcS)
+        resultI = FALSE
     endif
+    tcClose(hI)
     tcFree(mI,0,0x8000)
     if resultI and modeI == 2
         if not tcWinRmdir(srcS)
@@ -1253,7 +1372,12 @@ proc tcHelp()
     AddLine("Alt+F1 / Alt+F2        Select left / right drive")
     AddLine("F3                     Read-only disk preview (up to 1 MiB)")
     AddLine("F4                     Edit highlighted file and exit")
-    AddLine("Insert / Ctrl+Space    Toggle highlighted mark")
+    AddLine("Space / Ctrl+Space     Toggle highlighted mark")
+    AddLine("Insert                 Toggle mark and advance")
+    AddLine("Type filename          Speed search entire panel")
+    AddLine("Ctrl+L                 Next matching filename")
+    AddLine("Backspace / Esc        Edit / clear speed prefix")
+    AddLine("Shift+Space            Space in active speed prefix")
     AddLine("Ctrl+click / Right     Toggle mark; repeat for multiple")
     AddLine("Shift+click            Select continuous filename range")
     AddLine("Shift+Up/Down          Extend or shrink anchored range")
@@ -1293,6 +1417,8 @@ proc tcSettings()
     tcShowSystem = GetProfileInt("General","showSystem",0,tcIni)
     tcMouse = GetProfileInt("General","mouse",1,tcIni)
     tcDragEnabled = GetProfileInt("General","dragDrop",1,tcIni)
+    tcSpeedEnabled = GetProfileInt("General","speedKey",1,tcIni)
+    tcSpeedSeconds = Max(1,Min(60,GetProfileInt("General","speedKeyTimeout",3,tcIni)))
     tcBase = GetProfileInt("Display","normal",31,tcIni)
     tcHead = GetProfileInt("Display","header",112,tcIni)
     tcFocus = GetProfileInt("Display","cursor",47,tcIni)
@@ -1326,6 +1452,9 @@ proc tcSave()
 end
 
 integer proc tcSelfTest()
+    if not tcDirComplete(TC_NT_END,FALSE) or not tcDirComplete(TC_NT_EMPTY,TRUE) or tcDirComplete(TC_NT_EMPTY,FALSE) or tcDirComplete(0xC0000022,FALSE)
+        return(FALSE)
+    endif
     if tcFit("abcdef",4) <> "abc~" or tcFit("a",3) <> "a  "
         return(FALSE)
     endif
@@ -1374,12 +1503,14 @@ proc Main()
     tcActive = tcLeft
     tcExit = 0
     tcEdit = ""
+    tcSpeedText = ""
+    tcSpeedPanel = 0
     tcStatus = "Ready. Operations use marked items or the highlighted item."
     tcSettings()
     tcRefresh()
     // Save the editor display, not a temporary panel buffer's display.
     GotoBufferId(tcOriginal)
-    if not PopWinOpen(1,1,Query(ScreenCols),Query(ScreenRows),1," TSE Commander 1.0.0.0.3 ",tcHead)
+    if not PopWinOpen(1,1,Query(ScreenCols),Query(ScreenRows),1," TSE Commander 1.0.0.0.4 ",tcHead)
         AbandonFile(tcLeft)
         AbandonFile(tcRight)
         GotoBufferId(tcOriginal)
@@ -1412,8 +1543,32 @@ proc Main()
             ShowMouse()
         endif
         keyI = GetKey(_EQUATEENHANCED_KBD_)
-        case keyI
-            when <Escape>, <F10> tcExit = 1
+        // Plain ASCII letters/digits/punctuation feed the speed prefix.
+        // Space is always the mark-toggle key; Shift+Space can type a space.
+        if keyI >= 33 and keyI <= 126
+            tcSpeedChar(keyI)
+        else
+            if keyI <> <BackSpace> and keyI <> <Escape> and keyI <> <Ctrl l> and keyI <> <Shift Spacebar>
+                tcSpeedClear()
+            endif
+            case keyI
+            when <Escape>
+                if tcSpeedText <> ""
+                    tcSpeedClear()
+                else
+                    tcExit = 1
+                endif
+            when <F10> tcExit = 1
+            when <Ctrl l>
+                if tcSpeedText <> ""
+                    tcSpeedTick = GetClockTicks()
+                    tcSpeedFind(TRUE)
+                endif
+            when <Shift Spacebar>
+                if tcSpeedText <> ""
+                    tcSpeedTick = GetClockTicks()
+                    tcSpeedChar(32)
+                endif
             when <F1> tcHelp()
             when <F2> tcPath(tcActive)
             when <F3> tcEnter(tcActive,TRUE)
@@ -1439,11 +1594,16 @@ proc Main()
             when <End> tcArrow(TC_LIMIT+1,FALSE)
             when <Shift Home> tcArrow(-TC_LIMIT-1,TRUE)
             when <Shift End> tcArrow(TC_LIMIT+1,TRUE)
-            when <BackSpace> tcGo(tcActive,tcParent(GetBufferStr("dir",tcActive)))
+            when <BackSpace>
+                if tcSpeedText <> ""
+                    tcSpeedBack()
+                else
+                    tcGo(tcActive,tcParent(GetBufferStr("dir",tcActive)))
+                endif
             when <Ins>
                 tcSelection(tcActive,0)
                 tcArrow(1,FALSE)
-            when <Ctrl Spacebar>
+            when <Spacebar>, <Ctrl Spacebar>
                 tcSelection(tcActive,0)
                 SetBufferInt("anchor",GetBufferInt("row",tcActive),tcActive)
             when <Ctrl a> tcSelection(tcActive,1)
@@ -1478,7 +1638,8 @@ proc Main()
                 if tcMouse
                     tcMoveRow(tcActive,3)
                 endif
-        endcase
+            endcase
+        endif
     endwhile
     tcSave()
     PopWinClose()
