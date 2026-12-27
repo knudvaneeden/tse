@@ -1,6 +1,83 @@
-PROJ0200 package inventory (1.0.0.0.651): 100 products, 103 compiler/configuration rules.
+PROJ0200 package inventory (1.0.0.0.657): 100 products, 103 compiler/configuration rules.
 
-Updated: 26 December 2026.
+Updated: 27 December 2026, 00:26 CET.
+
+Main Project menu hotkeys: C = Copy projects >; E = Create projects >;
+G = Export projects >; 8 = Play projects >; H = Change projects >;
+1 = Help > (F1 retained); @ = Learn projects >.
+4 is reserved for Sort and is not assigned to another main-menu item.
+
+UNICODE EDITOR
+Bundled UnicodeEditTSE is now 1.0.0.0.92. Its visible native Windows Forms
+browser has a large editable filename/directory/wildcard field, directory
+and file list, Unicode typing/IME and clipboard paste, and a visible history
+dropdown. Ctrl+N uses the same browser in new-file-only mode; creation is
+confirmed (default No), writes an empty UTF-8 BOM file and never overwrites.
+Keep unicodeedittse_browser.ps1 beside the macros. The browser uses Windows
+PowerShell 5.1 and Windows Forms with UTF-16 exchange buffers; filename input
+does not pass through a SAL Ask box. Its Unicode history is saved locally in
+unicodeedittse_pathhistory.json (created at runtime). No new DLL is required.
+Central build.bat checks the script is present and compiles all seven SAL
+sources. Remaining SAL Ask prompts retain guarded dedicated histories.
+No AutoLoad change is made. Rebuild and restart TSE after replacing files.
+Windows SAL compilation and PowerShell/browser runtime tests remain pending.
+
+
+## Quizlet word lists: start with Slovenian
+
+1] On the Quizlet website, open your own Slovenian set and choose Export.
+   Select Tab between term and definition, and New line between cards.
+   Click Copy text. Quizlet export is available for sets you created.
+2] In PROJ0200, open @ Learn projects > Slovenian.
+3] Open the Flashcards tab and click Paste clipboard...
+4] Enter a List name, for example Slovenian everyday words.
+5] Select Quizlet / plain tab + new line.
+6] Leave English first (swap) unchecked when Slovenian is the first column.
+   Check it when English comes first. Select Skip header only if the first
+   row contains column headings rather than a card.
+7] Click Preview and save. Check the displayed word pairs and card count,
+   then confirm Yes to save the list.
+8] Select the saved list and click Practice list. Choose an activity, set
+   Review to All material, and click Start.
+
+Clipboard import preserves Slovenian characters such as č, š and ž.
+Personal lists are separate from the bundled course data and are saved in:
+   LEARN\SLOVENIAN\FLASHCARDS\
+For saved files, use Import files... instead. Save TXT/TSV files as UTF-8
+(with or without BOM) to preserve Slovenian spelling. Multiple files can be
+selected; each filename creates a separate collection. Existing collection
+names are skipped, so choose a new name or use Edit list... for an old list.
+The same steps apply to the other languages: select their course first.
+Back up FLASHCARDS and course progress before upgrading; do not rename a
+saved collection if you want to retain its existing progress identifiers.
+Quizlet export help:
+https://help.quizlet.com/hc/en-us/articles/360034345672-Exporting-your-sets
+
+PERSONAL FLASHCARD LISTS (ALL 54 LANGUAGES)
+Open the Flashcards tab. Use Import files to select multiple TXT, TSV or CSV
+files; one collection is created per filename. Paste clipboard accepts
+Quizlet export (tab between term and definition, new line between cards).
+Choose target first or English first, format, and optional header removal.
+Preview before saving. Existing names are skipped; duplicate pairs within
+a list are ignored. Invalid files are reported without blocking valid files.
+Unicode: UTF-8 with/without BOM, UTF-16/UTF-32 with BOM. UTF-8 BOM quoted TSV is
+the export/storage format. CSV (comma/semicolon), plain tab, pipe,
+space-dash-space and tab with semicolon rows are available; Excel quoted TSV
+and Anki plain text can use quoted TSV. Images, audio and Anki HTML/deck
+files are not imported. Extra columns are ignored in quoted CSV/TSV modes.
+Choose a My list: topic or All personal lists on Practice, or Built-in cards
+for the original material only. Up to 100000 available questions per session.
+Imported entries support flashcards, translation, typing, multiple choice,
+dictation with a matching voice, word order for suitable phrases, dictionary
+and progress. Built-in cloze exercises are separate.
+Lists are stored under LEARN/<LANGUAGE>/FLASHCARDS/*.tsv. Back up these files,
+the BACKUP folder and course progress before upgrading; do not rename a list
+file if retaining its progress IDs is important. Removing or editing a list
+creates a backup; a list with the same name and unchanged pair retains its ID.
+No Internet or admin rights required. No personal lists are shipped.
+Persian (Farsi, fa-IR) adds 1000 cards, 12 recall exercises, notes, dialogues
+and right-to-left input. The original Persian material uses constructed
+substitution drills and has not been native-speaker reviewed.
 
 OPTIONAL WINDOWS VOICE INSTALLATION
 Choose @ Learn projects > Install speech engine and voices... and then:
@@ -25,10 +102,10 @@ Restart the course window after installation. No voice is guaranteed for
 every language; unavailable languages retain text practice.
 
 Run build.bat with the full path to sc32.exe, or place sc32.exe on PATH.
-Keep the included directory tree. Central build.bat builds all 53 courses.
+Keep the included directory tree. Central build.bat builds all 54 courses.
 
 Learn projects > (hotkey @) now has 1,000 distinct cards per language:
-53,000 cards across 53 courses. English is the only translation/explanation
+54,000 cards across 54 courses. English is the only translation/explanation
 language. Dutch remains a target-language course. Existing IDs/progress,
 separate settings and the optional OneCore/Piper/SAPI speech backend remain.
 The 52 expanded courses add sourced reading sentences (50 languages),
@@ -1448,7 +1525,7 @@ Rebuild all macros and restart TSE to replace older resident key maps.
 
 ## Unicode editing
 
-Choose **Change projects > U: UnicodeEditTSE: Edit Unicode files...** to launch bundled UnicodeEditTSE **1.0.0.0.88**. `build.bat` compiles the six UnicodeEditTSE SAL macros plus the PROJ0200 startup-notice helper in `UNICODEEDITTSE`, including the language detector and keyboard palette helper. Keep that entire directory, its three native x86 DLLs, INI files and resources together. The main macro loads its bundled dependencies automatically and opens its browser directly. Use Windows GUI TSE; see [UnicodeEditTSE instructions](UNICODEEDITTSE/unicodeedittse_readme.md) for supported languages, input methods, font restoration and limitations. Ctrl+S saves, Ctrl+Z undoes, Ctrl+Y redoes, Shift+F12 selects the language, F12 opens its character list, and Ctrl+F12 opens the Windows keyboard or dedicated palette. Close all TSE instances before replacing the native DLLs, rebuild, and restart TSE.
+Choose **Change projects > U: UnicodeEditTSE: Edit Unicode files...** to launch bundled UnicodeEditTSE **1.0.0.0.92**. `build.bat` compiles all seven UnicodeEditTSE SAL macros, in `UNICODEEDITTSE`, including the synchronous browser helper, language detector and keyboard palette helper. Keep `unicodeedittse_browser.ps1` in that directory for its visible Unicode browser (Windows PowerShell 5.1/Windows Forms). Keep that entire directory, its three native x86 DLLs, INI files and resources together. The main macro loads its bundled dependencies automatically and opens its browser directly. Use Windows GUI TSE; see [UnicodeEditTSE instructions](UNICODEEDITTSE/unicodeedittse_readme.md) for supported languages, input methods, font restoration and limitations. Ctrl+S saves, Ctrl+Z undoes, Ctrl+Y redoes, Shift+F12 selects the language, F12 opens its character list, and Ctrl+F12 opens the Windows keyboard or dedicated palette. Close all TSE instances before replacing the native DLLs, rebuild, and restart TSE.
 
 
 ### Independent Unicode editing
@@ -5037,9 +5114,9 @@ a local C# board. Choose White or Black. No external chess engine is needed.
 
 LEARN PROJECTS - NATURAL LANGUAGES
 
-Learn projects > (hotkey @) offers 53 separate alphabetical language slots.
-All 53 courses now contain exactly 1000 distinct target-language cards:
-53,000 in total. English is the only translation/explanation language.
+Learn projects > (hotkey @) offers 54 separate alphabetical language slots.
+All 54 courses now contain exactly 1000 distinct target-language cards:
+54,000 in total. English is the only translation/explanation language.
 The Dutch translation columns, dialogue translations and selector have been
 removed. Dutch remains available as a target-language course.
 
@@ -5098,56 +5175,57 @@ The 100 computer-language/product integrations and 35 games are separate.
 Windows SAL compilation, helper self-tests, GUI/input and audio verification
 remain pending. Static course/source/build wiring checks are included.
 
- 1] Afrikaans - 1000 cards, version 1.0.0.0.4
- 2] Albanian - 1000 cards, version 1.0.0.0.4
- 3] Arabic - 1000 cards, version 1.0.0.0.4
- 4] Armenian - 1000 cards, version 1.0.0.0.4
- 5] Azerbaijani - 1000 cards, version 1.0.0.0.4
- 6] Belarusian - 1000 cards, version 1.0.0.0.4
- 7] Bosnian - 1000 cards, version 1.0.0.0.4
- 8] Bulgarian - 1000 cards, version 1.0.0.0.4
- 9] Chinese - 1000 cards, version 1.0.0.0.4
-10] Croatian - 1000 cards, version 1.0.0.0.4
-11] Czech - 1000 cards, version 1.0.0.0.4
-12] Danish - 1000 cards, version 1.0.0.0.4
-13] Dutch - 1000 cards, version 1.0.0.0.4
-14] English - 1000 cards, version 1.0.0.0.4
-15] Esperanto - 1000 cards, version 1.0.0.0.4
-16] Estonian - 1000 cards, version 1.0.0.0.4
-17] Finnish - 1000 cards, version 1.0.0.0.4
-18] French - 1000 cards, version 1.0.0.0.4
-19] Georgian - 1000 cards, version 1.0.0.0.4
-20] German - 1000 cards, version 1.0.0.0.4
-21] Greek - 1000 cards, version 1.0.0.0.4
-22] Hebrew - 1000 cards, version 1.0.0.0.4
-23] Hindi - 1000 cards, version 1.0.0.0.4
-24] Hungarian - 1000 cards, version 1.0.0.0.4
-25] Icelandic - 1000 cards, version 1.0.0.0.4
-26] Indonesian - 1000 cards, version 1.0.0.0.4
-27] Italian - 1000 cards, version 1.0.0.0.4
-28] Japanese - 1000 cards, version 1.0.0.0.4
-29] Korean - 1000 cards, version 1.0.0.0.4
-30] Latin - 1000 cards, version 1.0.0.0.4
-31] Latvian - 1000 cards, version 1.0.0.0.4
-32] Lithuanian - 1000 cards, version 1.0.0.0.4
-33] Malay - 1000 cards, version 1.0.0.0.4
-34] Maltese - 1000 cards, version 1.0.0.0.4
-35] Montenegrin - 1000 cards, version 1.0.0.0.4
-36] Norwegian - 1000 cards, version 1.0.0.0.4
-37] Polish - 1000 cards, version 1.0.0.0.4
-38] Portuguese - 1000 cards, version 1.0.0.0.4
-39] Romanian - 1000 cards, version 1.0.0.0.4
-40] Russian - 1000 cards, version 1.0.0.0.4
-41] Serbian - 1000 cards, version 1.0.0.0.4
-42] Slovak - 1000 cards, version 1.0.0.0.4
-43] Slovenian - 1000 cards, version 1.0.0.0.17
-44] Spanish - 1000 cards, version 1.0.0.0.4
-45] Swahili - 1000 cards, version 1.0.0.0.4
-46] Swedish - 1000 cards, version 1.0.0.0.4
-47] Thai - 1000 cards, version 1.0.0.0.4
-48] Turkish - 1000 cards, version 1.0.0.0.4
-49] Ukrainian - 1000 cards, version 1.0.0.0.4
-50] Urdu - 1000 cards, version 1.0.0.0.4
-51] Vietnamese - 1000 cards, version 1.0.0.0.4
-52] Yiddish - 1000 cards, version 1.0.0.0.4
-53] Zulu - 1000 cards, version 1.0.0.0.4
+ 1] Afrikaans - 1000 cards, version 1.0.0.0.5
+ 2] Albanian - 1000 cards, version 1.0.0.0.5
+ 3] Arabic - 1000 cards, version 1.0.0.0.5
+ 4] Armenian - 1000 cards, version 1.0.0.0.5
+ 5] Azerbaijani - 1000 cards, version 1.0.0.0.5
+ 6] Belarusian - 1000 cards, version 1.0.0.0.5
+ 7] Bosnian - 1000 cards, version 1.0.0.0.5
+ 8] Bulgarian - 1000 cards, version 1.0.0.0.5
+ 9] Chinese - 1000 cards, version 1.0.0.0.5
+10] Croatian - 1000 cards, version 1.0.0.0.5
+11] Czech - 1000 cards, version 1.0.0.0.5
+12] Danish - 1000 cards, version 1.0.0.0.5
+13] Dutch - 1000 cards, version 1.0.0.0.5
+14] English - 1000 cards, version 1.0.0.0.5
+15] Esperanto - 1000 cards, version 1.0.0.0.5
+16] Estonian - 1000 cards, version 1.0.0.0.5
+17] Finnish - 1000 cards, version 1.0.0.0.5
+18] French - 1000 cards, version 1.0.0.0.5
+19] Georgian - 1000 cards, version 1.0.0.0.5
+20] German - 1000 cards, version 1.0.0.0.5
+21] Greek - 1000 cards, version 1.0.0.0.5
+22] Hebrew - 1000 cards, version 1.0.0.0.5
+23] Hindi - 1000 cards, version 1.0.0.0.5
+24] Hungarian - 1000 cards, version 1.0.0.0.5
+25] Icelandic - 1000 cards, version 1.0.0.0.5
+26] Indonesian - 1000 cards, version 1.0.0.0.5
+27] Italian - 1000 cards, version 1.0.0.0.5
+28] Japanese - 1000 cards, version 1.0.0.0.5
+29] Korean - 1000 cards, version 1.0.0.0.5
+30] Latin - 1000 cards, version 1.0.0.0.5
+31] Latvian - 1000 cards, version 1.0.0.0.5
+32] Lithuanian - 1000 cards, version 1.0.0.0.5
+33] Malay - 1000 cards, version 1.0.0.0.5
+34] Maltese - 1000 cards, version 1.0.0.0.5
+35] Montenegrin - 1000 cards, version 1.0.0.0.5
+36] Norwegian - 1000 cards, version 1.0.0.0.5
+37] Persian - 1000 cards, version 1.0.0.0.1
+38] Polish - 1000 cards, version 1.0.0.0.5
+39] Portuguese - 1000 cards, version 1.0.0.0.5
+40] Romanian - 1000 cards, version 1.0.0.0.5
+41] Russian - 1000 cards, version 1.0.0.0.5
+42] Serbian - 1000 cards, version 1.0.0.0.5
+43] Slovak - 1000 cards, version 1.0.0.0.5
+44] Slovenian - 1000 cards, version 1.0.0.0.18
+45] Spanish - 1000 cards, version 1.0.0.0.5
+46] Swahili - 1000 cards, version 1.0.0.0.5
+47] Swedish - 1000 cards, version 1.0.0.0.5
+48] Thai - 1000 cards, version 1.0.0.0.5
+49] Turkish - 1000 cards, version 1.0.0.0.5
+50] Ukrainian - 1000 cards, version 1.0.0.0.5
+51] Urdu - 1000 cards, version 1.0.0.0.5
+52] Vietnamese - 1000 cards, version 1.0.0.0.5
+53] Yiddish - 1000 cards, version 1.0.0.0.5
+54] Zulu - 1000 cards, version 1.0.0.0.5
