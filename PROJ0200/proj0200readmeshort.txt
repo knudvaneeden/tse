@@ -1,9 +1,7 @@
 PROJ0200 - SHORT OVERVIEW
-Version 1.0.0.0.657 - 27 December 2026
 
-Main menu: C = Copy; E = Create; G = Export; 8 = Play.
-H = Change; 1 = Help (F1 retained); @ = Learn.
-4 is reserved for Sort and is not assigned to another main-menu item.
+Download PROJ0200:
+https://cutt.ly/synyNcYT
 
 To install:
 1] Download the largest PROJ0200 .zip file (the complete package).
@@ -16,26 +14,41 @@ To install:
    the Windows .NET Framework csc.exe; the build checks that it is available.
 
 ===
-NATURAL LANGUAGE LEARNING - 54 LANGUAGES
+LANGUAGE LEARNING - 62 LANGUAGES
+
+PROJ0200 includes every language in Duolingo's English-speaker catalog,
+including Klingon and High Valyrian, plus additional languages.
+These are independent practice collections, not Duolingo courses or content.
+Catalog comparison: https://en.duolingo.com/courses (27 December 2026).
 
 Learn projects > (hotkey @) gives every language its own alphabetical menu slot.
-All 54 courses contain 1000 distinct cards each (54,000 total).
+The 62 courses contain 61,399 distinct cards in total: 61 courses with
+1000 cards each, and a 399-card High Valyrian vocabulary starter course.
 English is the only translation/explanation language. Dutch remains a
-target-language course; its translation columns and selector are removed.
-Slovenian retains its vocabulary/phrase course. The original other 52 retain their
-12 starter cards and add 988 examples each: 50 sourced reading sets, Latin
-sentence examples, and Montenegrin sentence-pattern drills. Reading sets
-can be intermediate/advanced. Sources, licenses and per-card references
-are included. These are practice collections, not full grammar courses.
+target-language course, with English explanations like every other course.
+Slovenian offers vocabulary and phrases. Fifty-four courses provide sourced
+reading examples; Latin provides sentence examples; Navajo provides dictionary
+vocabulary; Hawaiian, Montenegrin and Persian include labelled pattern drills.
+Reading sets can be intermediate/advanced. Sources, licenses and per-card
+references are included. These are practice collections, not complete grammar
+courses. Irish and Scottish Gaelic have their own separate courses.
+
+Klingon preserves letter case in typed answers and has 1000 vocabulary
+cards. High Valyrian has 399 community vocabulary cards, supplied for
+personal, educational and non-commercial use with source/license details.
+Both support personal Quizlet imports; speech defaults to off for these two.
 
 QUIZLET LIST IMPORT
+
+The paste/edit box shows line numbers on the left. Import errors select
+and reveal the reported line, helping you correct a malformed row.
 
 Import your own Quizlet word lists through each course's Flashcards tab,
 using Paste clipboard... or Import files... (Unicode text is supported).
 For the step-by-step Slovenian example, see "Quizlet word lists: start with
 Slovenian" in proj0200_readme.md, README.txt or proj0200_readme.html.
 
-PERSONAL FLASHCARD LISTS (ALL 54 LANGUAGES)
+PERSONAL FLASHCARD LISTS (ALL 62 LANGUAGES)
 Open the Flashcards tab. Use Import files to select multiple TXT, TSV or CSV
 files; one collection is created per filename. Paste clipboard accepts
 Quizlet export (tab between term and definition, new line between cards).
@@ -83,7 +96,6 @@ Piper voice downloads still require acceptance of each model license.
 Restart the course window after installation. No voice is guaranteed for
 every language; unavailable languages retain text practice.
 
-
 1] Afrikaans
 2] Albanian
 3] Arabic
@@ -105,39 +117,47 @@ every language; unavailable languages retain text practice.
 19] Georgian
 20] German
 21] Greek
-22] Hebrew
-23] Hindi
-24] Hungarian
-25] Icelandic
-26] Indonesian
-27] Italian
-28] Japanese
-29] Korean
-30] Latin
-31] Latvian
-32] Lithuanian
-33] Malay
-34] Maltese
-35] Montenegrin
-36] Norwegian
-37] Persian
-38] Polish
-39] Portuguese
-40] Romanian
-41] Russian
-42] Serbian
-43] Slovak
-44] Slovenian (1000-card vocabulary/phrase course)
-45] Spanish
-46] Swahili
-47] Swedish
-48] Thai
-49] Turkish
-50] Ukrainian
-51] Urdu
-52] Vietnamese
-53] Yiddish
-54] Zulu
+22] Haitian Creole
+23] Hawaiian
+24] Hebrew
+25] High Valyrian
+26] Hindi
+27] Hungarian
+28] Icelandic
+29] Indonesian
+30] Irish
+31] Italian
+32] Japanese
+33] Klingon
+34] Korean
+35] Latin
+36] Latvian
+37] Lithuanian
+38] Malay
+39] Maltese
+40] Montenegrin
+41] Navajo
+42] Norwegian
+43] Persian
+44] Polish
+45] Portuguese
+46] Romanian
+47] Russian
+48] Scottish Gaelic
+49] Serbian
+50] Slovak
+51] Slovenian
+52] Spanish
+53] Swahili
+54] Swedish
+55] Thai
+56] Turkish
+57] Ukrainian
+58] Urdu
+59] Vietnamese
+60] Welsh
+61] Yiddish
+62] Zulu
 
 Each language has its own SAL launcher, Windows Unicode helper, settings,
 UTF-8 course files, progress and independent build command under LEARN.
@@ -157,7 +177,7 @@ are preferred), read the license, and explicitly confirm each download.
 Piper is shared under SPEECH\PIPER; individual voices are in SPEECH\VOICES.
 Models are checked against the catalog and tested with the legacy Windows
 x64 engine before use. Some new models may not work with this runtime.
-Windows OneCore (WinRT) voices are now detected, in addition to classic
+Windows OneCore (WinRT) voices are detected, in addition to classic
 SAPI 5 and optional Piper. In auto mode, a documented female voice is
 preferred across engines, then OneCore, Piper, SAPI 5. The status shows
 the selected voice; if synthesis fails, the next available engine is tried.
@@ -170,17 +190,15 @@ are bundled; using installed voices/Piper needs no SDK, administrator rights
 or registry changes. Optional Windows capability installation requires elevation.
 The existing Windows PowerShell 5.1 process accesses WinRT locally and
 runs hidden; text exercises continue if voices or speech are unavailable.
-The added examples have not received a new native-speaker review.
+The constructed drills have not been native-speaker reviewed.
 
 Build all using build.bat or build_learn.bat with the full sc32.exe path.
 Each language can also be installed and built independently. Windows .NET
 Framework csc.exe compiles its helper. Detailed readmes are in each folder.
-Windows compilation, runtime self-tests, input, audio and GUI testing remain
-pending; static package and course-data checks have passed.
 
 ===
 Content:
-1] 54 natural-language learning entries, listed above, with separate courses,
+1] 62 language learning entries, listed above, with separate courses,
    settings and progress. This count is separate from computer languages.
 2] 100 computer languages/products with 103 compiler/configuration rules,
    syntax highlight files, compiler wrappers and Ctags support where applicable.
@@ -385,7 +403,7 @@ PowerShell replacement backend.
 
 UNICODE EDITING
 
-UnicodeEditTSE 1.0.0.0.92 provides Unicode editing facilities, language selection,
+UnicodeEditTSE provides Unicode editing facilities, language selection,
 character lists, clipboard support, undo/redo and language-dependent input aids.
 A visible Windows Forms browser supplies a large editable Unicode filename,
 directory or wildcard field, file list, paste/IME input and history dropdown.
@@ -942,5 +960,5 @@ AVAILABILITY
 
 These lists describe packaged facilities, not proof that external compilers,
 Windows voices or other tools are installed on your computer. Consult the
-component readmes for paths, limitations and test status. Detailed documentation
-and release history are kept in the main readmes, not this short overview.
+component readmes for paths and limitations. Step-by-step instructions are
+available in the full readme.

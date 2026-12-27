@@ -1,6 +1,40 @@
-PROJ0200 package inventory (1.0.0.0.657): 100 products, 103 compiler/configuration rules.
+PROJ0200 package inventory (1.0.0.0.659): 100 products, 103 compiler/configuration rules.
 
-Updated: 27 December 2026, 00:26 CET.
+Updated: 27 December 2026, 03:18 CET.
+
+Download PROJ0200: <https://cutt.ly/synyNcYT>
+
+LEARNING COURSES AND QUIZLET INPUT
+
+PROJ0200 includes every language in Duolingo's English-speaker catalog,
+including Klingon and High Valyrian, plus additional languages.
+These are independent practice collections, not Duolingo courses or content.
+Catalog comparison: https://en.duolingo.com/courses (27 December 2026).
+
+Irish, Navajo, Scottish Gaelic and Welsh have separate alphabetical menu
+slots, 1000 cards each, English meanings, local settings/progress and Quizlet
+import. There are 62 courses and 61,399 built-in cards. Irish, Scottish Gaelic
+and Welsh include FLORES-200 reading examples. Navajo includes sourced noun
+vocabulary and starter forms, with dictionary-page/contributor-history links
+for every card; complex Navajo sentences are not synthetically generated.
+These are practice collections, not complete graded/native-reviewed curricula
+or copies of Duolingo course content. Optional speech requires a matching
+installed voice; availability is not assumed for every language.
+Klingon adds 1000 sourced dictionary cards and case-sensitive native-answer
+checking. High Valyrian adds a smaller 399-card vocabulary starter course
+from High Valyrian Translators: <https://highvalyriantranslators.com>. Its
+included data license permits personal, educational and non-commercial use;
+commercial data use requires permission. These are independent practice
+collections, not the Duolingo curriculum. The two new constructed-language
+courses default to speechEngine=none; text exercises work offline.
+
+The paste/edit box in every course displays physical line numbers, tracks
+scrolling and selects the reported error line after the message is dismissed.
+The parser keeps physical line numbers for semicolon-separated rows too.
+The edit control supports large lists beyond the default 32767-character limit.
+Rebuild all courses using central build.bat. Windows compilation, runtime
+self-tests and GUI/IME/audio testing remain pending; static checks are supplied.
+
 
 Main Project menu hotkeys: C = Copy projects >; E = Create projects >;
 G = Export projects >; 8 = Play projects >; H = Change projects >;
@@ -37,6 +71,8 @@ Windows SAL compilation and PowerShell/browser runtime tests remain pending.
    row contains column headings rather than a card.
 7] Click Preview and save. Check the displayed word pairs and card count,
    then confirm Yes to save the list.
+   If an error reports a line, dismiss it: the paste box selects that line
+   and scrolls it into view. Its left margin shows the physical line numbers.
 8] Select the saved list and click Practice list. Choose an activity, set
    Review to All material, and click Start.
 
@@ -53,7 +89,7 @@ saved collection if you want to retain its existing progress identifiers.
 Quizlet export help:
 https://help.quizlet.com/hc/en-us/articles/360034345672-Exporting-your-sets
 
-PERSONAL FLASHCARD LISTS (ALL 54 LANGUAGES)
+PERSONAL FLASHCARD LISTS (ALL 62 LANGUAGES)
 Open the Flashcards tab. Use Import files to select multiple TXT, TSV or CSV
 files; one collection is created per filename. Paste clipboard accepts
 Quizlet export (tab between term and definition, new line between cards).
@@ -102,10 +138,11 @@ Restart the course window after installation. No voice is guaranteed for
 every language; unavailable languages retain text practice.
 
 Run build.bat with the full path to sc32.exe, or place sc32.exe on PATH.
-Keep the included directory tree. Central build.bat builds all 54 courses.
+Keep the included directory tree. Central build.bat builds all 62 courses.
 
-Learn projects > (hotkey @) now has 1,000 distinct cards per language:
-54,000 cards across 54 courses. English is the only translation/explanation
+Learn projects > (hotkey @) has 1,000 cards in each of 61 courses,
+and 399 cards in the High Valyrian starter course:
+61,399 cards across 62 courses. English is the only translation/explanation
 language. Dutch remains a target-language course. Existing IDs/progress,
 separate settings and the optional OneCore/Piper/SAPI speech backend remain.
 The 52 expanded courses add sourced reading sentences (50 languages),
@@ -5112,24 +5149,61 @@ Chess Replay also offers a built-in basic opponent with mouse drag/drop in
 a local C# board. Choose White or Black. No external chess engine is needed.
 
 
-LEARN PROJECTS - NATURAL LANGUAGES
+LEARN PROJECTS - LANGUAGES
 
-Learn projects > (hotkey @) offers 54 separate alphabetical language slots.
-All 54 courses now contain exactly 1000 distinct target-language cards:
-54,000 in total. English is the only translation/explanation language.
+Learn projects > (hotkey @) offers 62 separate alphabetical language slots.
+The 62 courses contain 61,399 distinct target-language cards: 61 courses
+with 1000 each, and High Valyrian with 399 sourced vocabulary cards. English is the only translation/explanation language.
 The Dutch translation columns, dialogue translations and selector have been
 removed. Dutch remains available as a target-language course.
 
-Slovenian retains its 1000-card vocabulary/phrase course, 36 cloze exercises,
-12 lessons and six dialogues. The other 52 courses retain their 12 starter
-cards/IDs and add 988 examples each: 50 use FLORES-200 reading sentences,
-Latin uses Tatoeba sentences, and Montenegrin uses constructed substitution
-drills with 20 patterns and an explicit noun-case table. Sources, licenses
-and per-card provenance are included inside each updated course folder.
-General reading material can be intermediate/advanced; the added material
-is not a full graded beginner curriculum or newly native-reviewed course.
-The other courses retain 12 cloze exercises, notes and short dialogues;
-the 1000-card count refers to the vocabulary/sentence pool, not to each mode.
+Slovenian provides its vocabulary/phrase course, 36 cloze exercises,
+12 lessons and six dialogues. Fifty-four courses use FLORES-200 reading
+examples; Latin uses Tatoeba sentences; Navajo uses sourced dictionary
+vocabulary; Hawaiian, Montenegrin and Persian use labelled constructed drills.
+The other natural-language courses include 12 starter forms, 988 further examples, 12 recall
+prompts, notes and short paired-expression drills. Sources, licenses and
+per-card attribution are included. Reading material can be intermediate/
+advanced. These collections are not complete graded or newly native-reviewed
+curricula. Irish and Scottish Gaelic are distinct courses with separate data.
+
+Klingon adds 1000 dictionary cards with case-sensitive native answers.
+High Valyrian adds 399 community vocabulary cards under its included
+personal/educational/non-commercial data license. Both have 12 recall
+prompts, learning notes, vocabulary reviews and personal Quizlet imports.
+These two default to speechEngine=none; no matching voice is assumed.
+
+The paste/edit box displays a scrolling left line-number margin. After an
+error message, the reported physical source line is selected and brought
+into view. Semicolon rows retain their physical source-line numbering.
+Large lists are not subject to the default 32767-character TextBox limit.
+Self-tests include errors at lines 2 and 452 and quoted multiline input.
+
+PERSONAL FLASHCARD LISTS (ALL 62 LANGUAGES)
+Open the Flashcards tab. Use Import files to select multiple TXT, TSV or CSV
+files; one collection is created per filename. Paste clipboard accepts
+Quizlet export (tab between term and definition, new line between cards).
+Choose target first or English first, format, and optional header removal.
+Preview before saving. Existing names are skipped; duplicate pairs within
+a list are ignored. Invalid files are reported without blocking valid files.
+Unicode: UTF-8 with/without BOM, UTF-16/UTF-32 with BOM. UTF-8 BOM quoted TSV is
+the export/storage format. CSV (comma/semicolon), plain tab, pipe,
+space-dash-space and tab with semicolon rows are available; Excel quoted TSV
+and Anki plain text can use quoted TSV. Images, audio and Anki HTML/deck
+files are not imported. Extra columns are ignored in quoted CSV/TSV modes.
+Choose a My list: topic or All personal lists on Practice, or Built-in cards
+for the original material only. Up to 100000 available questions per session.
+Imported entries support flashcards, translation, typing, multiple choice,
+dictation with a matching voice, word order for suitable phrases, dictionary
+and progress. Built-in cloze exercises are separate.
+Lists are stored under LEARN/<LANGUAGE>/FLASHCARDS/*.tsv. Back up these files,
+the BACKUP folder and course progress before upgrading; do not rename a list
+file if retaining its progress IDs is important. Removing or editing a list
+creates a backup; a list with the same name and unchanged pair retains its ID.
+No Internet or admin rights required. No personal lists are shipped.
+Persian (Farsi, fa-IR) adds 1000 cards, 12 recall exercises, notes, dialogues
+and right-to-left input. The original Persian material uses constructed
+substitution drills and has not been native-speaker reviewed.
 
 Every course has its own SAL launcher, Windows Unicode helper, INI, progress
 and data under LEARN/<LANGUAGE>. No AutoLoad is added. Existing card/progress
@@ -5140,6 +5214,29 @@ scripts have few suitable items. Long questions and answers can scroll.
 Words: id|topic|target|English|note (five pipe-separated fields).
 Cloze: id|topic|prompt|answer|explanation|English (six fields).
 Old INI language=nl is ignored; the program uses English.
+
+OPTIONAL WINDOWS VOICE INSTALLATION
+Choose @ Learn projects > Install speech engine and voices... and then:
+  1 - Install Windows voices for selected languages
+  2 - Install all available Windows voices for the learning courses
+  3 - View installed Windows voices (OneCore and SAPI 5)
+The Windows installer requests UAC elevation only for installation. It
+lists actual Language.TextToSpeech capabilities reported by Windows,
+prefers the course locale (or an available same-language regional variant),
+skips installed/unavailable capabilities, de-duplicates the plan and asks
+for one explicit confirmation before downloading anything. Each result is
+logged to SPEECH\windowsvoiceinstall_YYYYMMDDHHMMSSfff.log. Failures are
+reported and the installer continues with the next capability. If Windows
+requests a reboot, it stops cleanly without rebooting; restart manually and
+rerun to continue. Windows voice capability data is installed into Windows,
+not bundled in PROJ0200. It may require Internet/Windows Update and disk
+space. No display-language packs or unrelated capabilities are requested.
+Opening a course never installs any voices. Standard build runs no voice
+installer. The optional Piper choices remain available (4-10); selected
+Piper voice downloads still require acceptance of each model license.
+Restart the course window after installation. No voice is guaranteed for
+every language; unavailable languages retain text practice.
+
 
 Speech is optional. Choose Learn projects > Install speech engine and voices
 (first row), or run SPEECH\installvoices.bat. No network request is made by
@@ -5174,58 +5271,65 @@ installation remains an explicit separate action.
 The 100 computer-language/product integrations and 35 games are separate.
 Windows SAL compilation, helper self-tests, GUI/input and audio verification
 remain pending. Static course/source/build wiring checks are included.
-
- 1] Afrikaans - 1000 cards, version 1.0.0.0.5
- 2] Albanian - 1000 cards, version 1.0.0.0.5
- 3] Arabic - 1000 cards, version 1.0.0.0.5
- 4] Armenian - 1000 cards, version 1.0.0.0.5
- 5] Azerbaijani - 1000 cards, version 1.0.0.0.5
- 6] Belarusian - 1000 cards, version 1.0.0.0.5
- 7] Bosnian - 1000 cards, version 1.0.0.0.5
- 8] Bulgarian - 1000 cards, version 1.0.0.0.5
- 9] Chinese - 1000 cards, version 1.0.0.0.5
-10] Croatian - 1000 cards, version 1.0.0.0.5
-11] Czech - 1000 cards, version 1.0.0.0.5
-12] Danish - 1000 cards, version 1.0.0.0.5
-13] Dutch - 1000 cards, version 1.0.0.0.5
-14] English - 1000 cards, version 1.0.0.0.5
-15] Esperanto - 1000 cards, version 1.0.0.0.5
-16] Estonian - 1000 cards, version 1.0.0.0.5
-17] Finnish - 1000 cards, version 1.0.0.0.5
-18] French - 1000 cards, version 1.0.0.0.5
-19] Georgian - 1000 cards, version 1.0.0.0.5
-20] German - 1000 cards, version 1.0.0.0.5
-21] Greek - 1000 cards, version 1.0.0.0.5
-22] Hebrew - 1000 cards, version 1.0.0.0.5
-23] Hindi - 1000 cards, version 1.0.0.0.5
-24] Hungarian - 1000 cards, version 1.0.0.0.5
-25] Icelandic - 1000 cards, version 1.0.0.0.5
-26] Indonesian - 1000 cards, version 1.0.0.0.5
-27] Italian - 1000 cards, version 1.0.0.0.5
-28] Japanese - 1000 cards, version 1.0.0.0.5
-29] Korean - 1000 cards, version 1.0.0.0.5
-30] Latin - 1000 cards, version 1.0.0.0.5
-31] Latvian - 1000 cards, version 1.0.0.0.5
-32] Lithuanian - 1000 cards, version 1.0.0.0.5
-33] Malay - 1000 cards, version 1.0.0.0.5
-34] Maltese - 1000 cards, version 1.0.0.0.5
-35] Montenegrin - 1000 cards, version 1.0.0.0.5
-36] Norwegian - 1000 cards, version 1.0.0.0.5
-37] Persian - 1000 cards, version 1.0.0.0.1
-38] Polish - 1000 cards, version 1.0.0.0.5
-39] Portuguese - 1000 cards, version 1.0.0.0.5
-40] Romanian - 1000 cards, version 1.0.0.0.5
-41] Russian - 1000 cards, version 1.0.0.0.5
-42] Serbian - 1000 cards, version 1.0.0.0.5
-43] Slovak - 1000 cards, version 1.0.0.0.5
-44] Slovenian - 1000 cards, version 1.0.0.0.18
-45] Spanish - 1000 cards, version 1.0.0.0.5
-46] Swahili - 1000 cards, version 1.0.0.0.5
-47] Swedish - 1000 cards, version 1.0.0.0.5
-48] Thai - 1000 cards, version 1.0.0.0.5
-49] Turkish - 1000 cards, version 1.0.0.0.5
-50] Ukrainian - 1000 cards, version 1.0.0.0.5
-51] Urdu - 1000 cards, version 1.0.0.0.5
-52] Vietnamese - 1000 cards, version 1.0.0.0.5
-53] Yiddish - 1000 cards, version 1.0.0.0.5
-54] Zulu - 1000 cards, version 1.0.0.0.5
+ 1] Afrikaans - 1000 cards, version 1.0.0.0.6
+ 2] Albanian - 1000 cards, version 1.0.0.0.6
+ 3] Arabic - 1000 cards, version 1.0.0.0.6
+ 4] Armenian - 1000 cards, version 1.0.0.0.6
+ 5] Azerbaijani - 1000 cards, version 1.0.0.0.6
+ 6] Belarusian - 1000 cards, version 1.0.0.0.6
+ 7] Bosnian - 1000 cards, version 1.0.0.0.6
+ 8] Bulgarian - 1000 cards, version 1.0.0.0.6
+ 9] Chinese - 1000 cards, version 1.0.0.0.6
+10] Croatian - 1000 cards, version 1.0.0.0.6
+11] Czech - 1000 cards, version 1.0.0.0.6
+12] Danish - 1000 cards, version 1.0.0.0.6
+13] Dutch - 1000 cards, version 1.0.0.0.6
+14] English - 1000 cards, version 1.0.0.0.6
+15] Esperanto - 1000 cards, version 1.0.0.0.6
+16] Estonian - 1000 cards, version 1.0.0.0.6
+17] Finnish - 1000 cards, version 1.0.0.0.6
+18] French - 1000 cards, version 1.0.0.0.6
+19] Georgian - 1000 cards, version 1.0.0.0.6
+20] German - 1000 cards, version 1.0.0.0.6
+21] Greek - 1000 cards, version 1.0.0.0.6
+22] Haitian Creole - 1000 cards, version 1.0.0.0.1
+23] Hawaiian - 1000 cards, version 1.0.0.0.1
+24] Hebrew - 1000 cards, version 1.0.0.0.6
+25] High Valyrian - 399 cards, version 1.0.0.0.1
+26] Hindi - 1000 cards, version 1.0.0.0.6
+27] Hungarian - 1000 cards, version 1.0.0.0.6
+28] Icelandic - 1000 cards, version 1.0.0.0.6
+29] Indonesian - 1000 cards, version 1.0.0.0.6
+30] Irish - 1000 cards, version 1.0.0.0.1
+31] Italian - 1000 cards, version 1.0.0.0.6
+32] Japanese - 1000 cards, version 1.0.0.0.6
+33] Klingon - 1000 cards, version 1.0.0.0.1
+34] Korean - 1000 cards, version 1.0.0.0.6
+35] Latin - 1000 cards, version 1.0.0.0.6
+36] Latvian - 1000 cards, version 1.0.0.0.6
+37] Lithuanian - 1000 cards, version 1.0.0.0.6
+38] Malay - 1000 cards, version 1.0.0.0.6
+39] Maltese - 1000 cards, version 1.0.0.0.6
+40] Montenegrin - 1000 cards, version 1.0.0.0.6
+41] Navajo - 1000 cards, version 1.0.0.0.1
+42] Norwegian - 1000 cards, version 1.0.0.0.6
+43] Persian - 1000 cards, version 1.0.0.0.2
+44] Polish - 1000 cards, version 1.0.0.0.6
+45] Portuguese - 1000 cards, version 1.0.0.0.6
+46] Romanian - 1000 cards, version 1.0.0.0.6
+47] Russian - 1000 cards, version 1.0.0.0.6
+48] Scottish Gaelic - 1000 cards, version 1.0.0.0.1
+49] Serbian - 1000 cards, version 1.0.0.0.6
+50] Slovak - 1000 cards, version 1.0.0.0.6
+51] Slovenian - 1000 cards, version 1.0.0.0.19
+52] Spanish - 1000 cards, version 1.0.0.0.6
+53] Swahili - 1000 cards, version 1.0.0.0.6
+54] Swedish - 1000 cards, version 1.0.0.0.6
+55] Thai - 1000 cards, version 1.0.0.0.6
+56] Turkish - 1000 cards, version 1.0.0.0.6
+57] Ukrainian - 1000 cards, version 1.0.0.0.6
+58] Urdu - 1000 cards, version 1.0.0.0.6
+59] Vietnamese - 1000 cards, version 1.0.0.0.6
+60] Welsh - 1000 cards, version 1.0.0.0.1
+61] Yiddish - 1000 cards, version 1.0.0.0.6
+62] Zulu - 1000 cards, version 1.0.0.0.6
