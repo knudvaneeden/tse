@@ -1,7 +1,8 @@
-// TSELIST 1.0.0.0.4 - original SAL implementation
+// TSELIST 1.0.0.0.13 - original SAL implementation
 // Source preview only: compile with SC32 before use.
+integer commandI, foregroundI, backgroundI, exitAllI, footerI, selectForegroundI, selectBackgroundI
 integer pathHistI, findHistI, hexDefaultI, rowsI
-string iniS[255], maskS[255], searchS[255]
+string iniS[255], maskS[255], searchS[255], selectedEntryS[255]
 
 string proc HexN(integer nI, integer widthI)
     string resultS[16], digitsS[16] = '0123456789ABCDEF'
@@ -14,8 +15,126 @@ string proc HexN(integer nI, integer widthI)
     return(resultS)
 end
 
+proc ChooseCommand(integer actionI)
+    commandI = actionI
+    PushKey(<Enter>)
+end
+
+keydef ViewerKeys
+    <x> ChooseCommand(1)
+    <t> ChooseCommand(2)
+    <h> ChooseCommand(3)
+    <b> ChooseCommand(4)
+    <a> ChooseCommand(5)
+    <f> ChooseCommand(6)
+    <Shift f> ChooseCommand(7)
+    <Ctrl l> ChooseCommand(8)
+    <g> ChooseCommand(9)
+    <e> ChooseCommand(10)
+    <F5> ChooseCommand(11)
+    <F1> ChooseCommand(12)
+    <Alt x> ChooseCommand(13)
+    <RightBtn> PushKey(<Escape>)
+end
+
+keydef DirectoryKeys
+    <Alt p> ChooseCommand(14)
+    <Alt CursorUp> ChooseCommand(15)
+    <Alt B> ChooseCommand(15)
+    <F1> ChooseCommand(12)
+    <Alt x> ChooseCommand(13)
+    <RightBtn> PushKey(<Escape>)
+end
+
+proc ViewerStartup()
+    Unhook(ViewerStartup)
+    Enable(ViewerKeys)
+    ListFooter('{F1} Help {X} Toggle {T} Text {H} Hex {B} Bin {A} ASCII {F} Find {Esc} Back')
+end
+
+proc DirectoryStartup()
+    Unhook(DirectoryStartup)
+    Enable(DirectoryKeys)
+    ListFooter('{F1} Help {Enter} Open {Alt P} Path {Alt CursorUp} Parent {Esc} Exit')
+end
+
+integer proc ColorList(string titleS, integer kindI)
+    integer oldTextI, oldSelectI, oldHelpI, resultI
+    oldTextI = Query(MenuTextAttr)
+    oldSelectI = Query(MenuSelectAttr)
+    oldHelpI = Query(HelpTextAttr)
+    Set(MenuTextAttr, backgroundI * 16 + foregroundI)
+    Set(MenuSelectAttr, selectBackgroundI * 16 + selectForegroundI)
+    Set(HelpTextAttr, backgroundI * 16 + footerI)
+    commandI = 0
+    if kindI == 1
+        Hook(_LIST_STARTUP_, ViewerStartup)
+    elseif kindI == 2
+        Hook(_LIST_STARTUP_, DirectoryStartup)
+    endif
+    resultI = List(titleS, 78)
+    if kindI == 1
+        Disable(ViewerKeys)
+    elseif kindI == 2
+        Disable(DirectoryKeys)
+    endif
+    Set(MenuTextAttr, oldTextI)
+    Set(MenuSelectAttr, oldSelectI)
+    Set(HelpTextAttr, oldHelpI)
+    return(resultI)
+end
+
+integer proc KeyboardMenu(integer viewerI)
+    integer oldI, helpI, resultI
+    oldI = GetBufferId()
+    helpI = CreateBuffer('TSELIST keyboard assignments')
+    if not helpI
+        return(0)
+    endif
+    resultI = 0
+    if viewerI
+        AddLine('01  X        Toggle text / hexadecimal')
+        AddLine('02  T        Text display')
+        AddLine('03  H        Hexadecimal display')
+        AddLine('04  B        Binary display')
+        AddLine('05  A        ASCII decimal display')
+        AddLine('06  F        Find forward')
+        AddLine('07  SHIFT F  Find backward')
+        AddLine('08  CTRL L   Repeat search')
+        AddLine('09  G        Go to displayed line')
+        AddLine('10  E        Edit original file')
+        AddLine('11  F5       Refresh view')
+        AddLine('13  ALT X    Exit TSELIST')
+    else
+        AddLine('00  Enter     Open selected entry')
+        AddLine('14  Alt P     Change path or wildcard')
+        AddLine('15  Alt CursorUp / Alt B  Parent directory')
+        AddLine('13  Alt X     Exit TSELIST')
+    endif
+    AddLine('00  Up/Down   Move one line')
+    AddLine('00  PgUp/PgDn Move one page')
+    AddLine('00  Esc       Return')
+    BegFile()
+    if ColorList('TSELIST - Keyboard assignments (Enter executes)', 0)
+        resultI = Val(GetText(1, 2))
+    endif
+    AbandonFile(helpI)
+    GotoBufferId(oldI)
+    return(resultI)
+end
+
+string proc Bits(integer valueI)
+    string resultS[8] = ''
+    integer jI
+    for jI = 1 to 8
+        resultS = Chr(48 + (valueI & 1)) + resultS
+        valueI = valueI / 2
+    endfor
+    return(resultS)
+end
+
 proc ViewFile(string nameS, integer hexI)
-    integer hI, bI, nI, iI, offsetI, doneI, keyI, foundI
+    integer hI, bI, nI, iI, offsetI, doneI, keyI, foundI, modeI, oldModeI, savedLineI, countI, directionI, refreshI
     string bytesS[16] = ''
     string lineS[255], asciiS[16], optsS[8], titleS[255]
     hI = fOpen(nameS, _OPEN_READONLY_)
@@ -29,20 +148,33 @@ proc ViewFile(string nameS, integer hexI)
         return()
     endif
     doneI = FALSE
+    modeI = hexI
+    savedLineI = 1
+    directionI = 0
     repeat
         EmptyBuffer()
         fSeek(hI, 0, _SEEK_BEGIN_)
-        if hexI
+        if modeI
+            countI = 16
+            if modeI == 2
+                countI = 6
+            endif
             offsetI = 0
             repeat
-                nI = fRead(hI, bytesS, 16)
+                nI = fRead(hI, bytesS, countI)
                 if nI > 0
                     lineS = HexN(offsetI, 8) + '  '
                     asciiS = ''
-                    for iI = 1 to 16
+                    for iI = 1 to countI
                         if iI <= nI
                             keyI = Asc(SubStr(bytesS, iI, 1))
-                            lineS = lineS + HexN(keyI, 2) + ' '
+                            if modeI == 2
+                                lineS = lineS + Bits(keyI) + ' '
+                            elseif modeI == 3
+                                lineS = lineS + Str(keyI) + ' '
+                            else
+                                lineS = lineS + HexN(keyI, 2) + ' '
+                            endif
                             if keyI >= 32 and keyI <= 126
                                 asciiS = asciiS + Chr(keyI)
                             else
@@ -57,6 +189,11 @@ proc ViewFile(string nameS, integer hexI)
                 endif
             until nI <= 0 or offsetI >= rowsI * 16
             titleS = 'HEX: ' + nameS
+            if modeI == 2
+                titleS = 'BINARY: ' + nameS
+            elseif modeI == 3
+                titleS = 'ASCII DECIMAL: ' + nameS
+            endif
         else
             if not fReadFile(hI)
                 Warn('Text read failed; try hex mode')
@@ -64,25 +201,38 @@ proc ViewFile(string nameS, integer hexI)
             titleS = 'TEXT: ' + nameS
         endif
         BegFile()
+        GotoLine(savedLineI)
         repeat
-            // Native List supplies scrolling and mouse selection.
-            if not List(titleS, 78)
+            refreshI = FALSE
+            if not ColorList(titleS, 1)
                 doneI = TRUE
                 break
             endif
-            // Enter opens a command prompt without modifying the source.
-            optsS = ''
-            if not Ask('X toggle | F find | B back find | E edit | Q return', optsS)
-                doneI = TRUE
-                break
+            if commandI == 0 or commandI == 12
+                commandI = KeyboardMenu(TRUE)
             endif
-            case Lower(optsS)
-                when 'x'
-                    hexI = not hexI
-                    break
-                when 'f', 'b'
-                    if Ask('Find:', searchS, findHistI)
-                        if Lower(optsS) == 'b'
+            oldModeI = modeI
+            savedLineI = CurrLine()
+            case commandI
+                when 1
+                    modeI = not modeI
+                when 2
+                    modeI = 0
+                when 3
+                    modeI = 1
+                when 4
+                    modeI = 2
+                when 5
+                    modeI = 3
+                when 6, 7, 8
+                    if commandI <> 8
+                        directionI = commandI == 7
+                        if not Ask('Find:', searchS, findHistI)
+                            searchS = ''
+                        endif
+                    endif
+                    if searchS <> ''
+                        if directionI
                             foundI = lFind(searchS, 'bi')
                         else
                             foundI = lFind(searchS, 'i')
@@ -91,13 +241,29 @@ proc ViewFile(string nameS, integer hexI)
                             Warn('Not found')
                         endif
                     endif
-                when 'e'
+                when 9
+                    optsS = Str(CurrLine())
+                    if Ask('Displayed line number:', optsS)
+                        GotoLine(Val(optsS))
+                    endif
+                when 10
                     doneI = 2
-                    break
-                when 'q'
+                when 11
+                    refreshI = TRUE
+                when 13
+                    exitAllI = TRUE
                     doneI = TRUE
-                    break
             endcase
+            if oldModeI <> modeI or refreshI
+                if oldModeI and modeI and oldModeI <> modeI
+                    if oldModeI == 2
+                        savedLineI = (savedLineI - 1) * 6 / 16 + 1
+                    elseif modeI == 2
+                        savedLineI = (savedLineI - 1) * 16 / 6 + 1
+                    endif
+                endif
+                break
+            endif
         until doneI
     until doneI
     fClose(hI)
@@ -110,8 +276,29 @@ end
 proc Main()
     integer originalI, listI, handleI, doneI, hexI
     string pathS[255], entryS[255], nameS[255], argS[255]
+    exitAllI = FALSE
     originalI = GetBufferId()
     iniS = Query(LoadDir) + 'mac\tselist.ini'
+    foregroundI = GetProfileInt('Colors', 'foreground', 0, iniS)
+    backgroundI = GetProfileInt('Colors', 'background', 15, iniS)
+    footerI = GetProfileInt('Colors', 'footerforeground', 0, iniS)
+    if footerI < 0 or footerI > 15
+        footerI = 0
+    endif
+    if foregroundI < 0 or foregroundI > 15
+        foregroundI = 0
+    endif
+    if backgroundI < 0 or backgroundI > 15
+        backgroundI = 15
+    endif
+    selectForegroundI = GetProfileInt('Colors', 'selectedforeground', 0, iniS)
+    selectBackgroundI = GetProfileInt('Colors', 'selectedbackground', 11, iniS)
+    if selectForegroundI < 0 or selectForegroundI > 15
+        selectForegroundI = 0
+    endif
+    if selectBackgroundI < 0 or selectBackgroundI > 15
+        selectBackgroundI = 11
+    endif
     rowsI = GetProfileInt('Display', 'maxhexrows', 65536, iniS)
     if rowsI < 1 or rowsI > 1000000
         rowsI = 65536
@@ -154,7 +341,7 @@ proc Main()
             if handleI <> -1
                 repeat
                     if FFisDir() and FFName() <> '.'
-                        AddLine('[D] ' + FFName())
+                        AddLine(FFName() + ' [D]')
                     endif
                 until not FindNextFile(handleI, _DIRECTORY_)
                 FindFileClose(handleI)
@@ -163,34 +350,62 @@ proc Main()
             if handleI <> -1
                 repeat
                     if not FFisDir()
-                        AddLine('[F] ' + FFName())
+                        AddLine(FFName() + ' [F]')
                     endif
                 until not FindNextFile(handleI, _NORMAL_ | _READONLY_ | _ARCHIVE_)
                 FindFileClose(handleI)
             endif
             BegFile()
             entryS = ''
-            AddLine('[P] Change path or wildcard')
-            BegFile()
-            if List('TSELIST: ' + maskS, 78)
-                entryS = GetText(1, 255)
-            endif
+            repeat
+                selectedEntryS = ''
+                if ColorList('TSELIST: ' + maskS, 2)
+                    if commandI == 13
+                        exitAllI = TRUE
+                        break
+                    endif
+                    if commandI == 16
+                        entryS = selectedEntryS
+                    elseif commandI == 0
+                        entryS = GetText(1, 255)
+                    else
+                        entryS = ''
+                    endif
+                    if commandI == 12
+                        commandI = KeyboardMenu(FALSE)
+                        if commandI == 13
+                            exitAllI = TRUE
+                            break
+                        endif
+                        entryS = ''
+                        if commandI == 14 or commandI == 15
+                            break
+                        endif
+                    else
+                        break
+                    endif
+                else
+                    break
+                endif
+            until exitAllI
             AbandonFile(listI)
             GotoBufferId(originalI)
-            if SubStr(entryS, 1, 4) == '[P] '
+            if commandI == 15
+                maskS = ExpandPath(pathS + '..\') + '*.*'
+            elseif commandI == 14
                 nameS = maskS
                 if Ask('TSELIST - path or wildcard:', nameS, pathHistI)
                     maskS = nameS
                 endif
-            elseif SubStr(entryS, 1, 4) == '[D] '
-                nameS = SubStr(entryS, 5, 251)
+            elseif Length(entryS) >= 4 and SubStr(entryS, Length(entryS) - 3, 4) == ' [D]'
+                nameS = SubStr(entryS, 1, Length(entryS) - 4)
                 maskS = ExpandPath(pathS + nameS + '\') + '*.*'
-            elseif SubStr(entryS, 1, 4) == '[F] '
-                nameS = pathS + SubStr(entryS, 5, 251)
+            elseif Length(entryS) >= 4 and SubStr(entryS, Length(entryS) - 3, 4) == ' [F]'
+                nameS = pathS + SubStr(entryS, 1, Length(entryS) - 4)
                 ViewFile(nameS, hexI)
             else
                 doneI = TRUE
             endif
         endif
-    until doneI
+    until doneI or exitAllI
 end

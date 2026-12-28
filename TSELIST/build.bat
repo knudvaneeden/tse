@@ -1,6 +1,6 @@
 @echo off
 setlocal
-rem TSELIST 1.0.0.0.4 - build with TSE Pro 4.50.33
+rem TSELIST 1.0.0.0.13 - build with TSE Pro 4.50.33
 set "SC=F:\WORDPROC\tse32_v45033\sc32.exe"
 if not "%~1"=="" set "SC=%~1"
 pushd "%~dp0"
