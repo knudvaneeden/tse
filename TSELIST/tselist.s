@@ -1,6 +1,7 @@
-// TSELIST 1.0.0.0.13 - original SAL implementation
+// TSELIST 1.0.0.0.14 - original SAL implementation
 // Source preview only: compile with SC32 before use.
 integer commandI, foregroundI, backgroundI, exitAllI, footerI, selectForegroundI, selectBackgroundI
+integer highlightI, highlightForegroundI, highlightBackgroundI
 integer pathHistI, findHistI, hexDefaultI, rowsI
 string iniS[255], maskS[255], searchS[255], selectedEntryS[255]
 
@@ -29,6 +30,7 @@ keydef ViewerKeys
     <f> ChooseCommand(6)
     <Shift f> ChooseCommand(7)
     <Ctrl l> ChooseCommand(8)
+    <Alt h> ChooseCommand(17)
     <g> ChooseCommand(9)
     <e> ChooseCommand(10)
     <F5> ChooseCommand(11)
@@ -46,10 +48,37 @@ keydef DirectoryKeys
     <RightBtn> PushKey(<Escape>)
 end
 
+// Recolor only visible characters, never the temporary buffer or original file.
+proc PaintSearchMatches()
+    integer yI, widthI, lengthI, posI, startI, readI
+    string screenS[255] = ''
+    if not highlightI or searchS == ''
+        return()
+    endif
+    widthI = Min(255, Query(PopWinCols) - 2)
+    lengthI = Length(searchS)
+    if widthI < lengthI or Query(PopWinRows) < 3
+        return()
+    endif
+    for yI = 2 to Query(PopWinRows) - 1
+        readI = GetStrXY(2, yI, screenS, widthI)
+        startI = 1
+        while startI <= readI - lengthI + 1
+            posI = StrFind(searchS, screenS, 'i', startI)
+            if not posI or posI + lengthI - 1 > readI
+                break
+            endif
+            PutAttrXY(posI + 1, yI, highlightBackgroundI * 16 + highlightForegroundI, lengthI)
+            startI = posI + lengthI
+        endwhile
+    endfor
+end
+
 proc ViewerStartup()
     Unhook(ViewerStartup)
     Enable(ViewerKeys)
-    ListFooter('{F1} Help {X} Toggle {T} Text {H} Hex {B} Bin {A} ASCII {F} Find {Esc} Back')
+    Hook(_BEFORE_GETKEY_, PaintSearchMatches)
+    ListFooter('{F1} Help {X} Toggle {T} Text {H} Hex {B} Bin {A} ASCII {F} Find {Alt H} Hilite {Esc} Back')
 end
 
 proc DirectoryStartup()
@@ -74,6 +103,7 @@ integer proc ColorList(string titleS, integer kindI)
     endif
     resultI = List(titleS, 78)
     if kindI == 1
+        Unhook(PaintSearchMatches)
         Disable(ViewerKeys)
     elseif kindI == 2
         Disable(DirectoryKeys)
@@ -101,6 +131,7 @@ integer proc KeyboardMenu(integer viewerI)
         AddLine('06  F        Find forward')
         AddLine('07  SHIFT F  Find backward')
         AddLine('08  CTRL L   Repeat search')
+        AddLine('17  ALT H    Toggle search highlighting')
         AddLine('09  G        Go to displayed line')
         AddLine('10  E        Edit original file')
         AddLine('11  F5       Refresh view')
@@ -241,6 +272,8 @@ proc ViewFile(string nameS, integer hexI)
                             Warn('Not found')
                         endif
                     endif
+                when 17
+                    highlightI = not highlightI
                 when 9
                     optsS = Str(CurrLine())
                     if Ask('Displayed line number:', optsS)
@@ -298,6 +331,15 @@ proc Main()
     endif
     if selectBackgroundI < 0 or selectBackgroundI > 15
         selectBackgroundI = 11
+    endif
+    highlightI = GetProfileInt('Search', 'highlight', 1, iniS)
+    highlightForegroundI = GetProfileInt('Search', 'highlightforeground', 12, iniS)
+    highlightBackgroundI = GetProfileInt('Search', 'highlightbackground', 14, iniS)
+    if highlightForegroundI < 0 or highlightForegroundI > 15
+        highlightForegroundI = 12
+    endif
+    if highlightBackgroundI < 0 or highlightBackgroundI > 15
+        highlightBackgroundI = 14
     endif
     rowsI = GetProfileInt('Display', 'maxhexrows', 65536, iniS)
     if rowsI < 1 or rowsI > 1000000

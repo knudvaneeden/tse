@@ -1,4 +1,4 @@
-# TSELIST 1.0.0.0.13
+# TSELIST 1.0.0.0.14
 
 2026-12-28 - experimental source release, inspired by Vernon D. Buerg's LIST.
 Target: TSE Pro 4.50.33, Windows 11 Professional.
@@ -16,9 +16,13 @@ Dedicated to the memory of Vernon D. Buerg, creator of LIST.COM, and his contrib
 
 ## Operation
 
-The native SAL List dialog displays directories and files. Select an entry with Enter. Escape leaves the list. In the viewer, Enter or F1 opens the interactive keyboard assignments list. Directory keys: Alt P changes path, Alt CursorUp or Alt B goes to parent; ordinary letters and Backspace are reserved for native speed search. Directory/file markers follow names. Direct viewer keys: X toggle, T text, H hex, B binary, A decimal ASCII, F find, Shift F backward, Ctrl L repeat, G displayed line, E edit, F5 refresh, Alt X exit, Esc/right mouse return. The viewer reads through a read-only file handle into a temporary buffer; it does not intentionally save the original. Search in hex mode searches rendered rows, not raw bytes.
+The native SAL List dialog displays directories and files. Select an entry with Enter. Escape leaves the list. In the viewer, Enter or F1 opens the interactive keyboard assignments list. Directory keys: Alt P changes path, Alt CursorUp or Alt B goes to parent; ordinary letters and Backspace are reserved for native speed search. Directory/file markers follow names. Direct viewer keys: X toggle, T text, H hex, B binary, A decimal ASCII, F find, Shift F backward, Ctrl L repeat, Alt H toggle highlighting, G displayed line, E edit, F5 refresh, Alt X exit, Esc/right mouse return. The viewer reads through a read-only file handle into a temporary buffer; it does not intentionally save the original. Search in hex mode searches rendered rows, not raw bytes.
 
 Examples in Macro Execute: `tselist *.s`, `tselist test.exe`, `tselist /hex test.exe`. The BAT launcher currently starts TSE only; it does not pass macro arguments. The INI is read from the TSE mac directory. maxhexrows caps generated hex rows (16 bytes each); default 65536, or 1 MiB. hexdefault=1 starts in hex mode.
+
+## Search highlighting
+
+F / Shift F search displayed text; Ctrl L repeats. Alt H toggles highlighting. The viewer uses a temporary before-getkey hook to recolor visible case-insensitive matches using GetStrXY and PutAttrXY. No file or buffer text is changed. INI [Search]: highlight=1, highlightforeground=12, highlightbackground=14. Only fully visible matches on a single screen row are colored; binary modes search rendered text, not raw bytes. Popup coordinates and repaint timing require Windows testing.
 
 ## Limitations and test status
 
@@ -55,3 +59,5 @@ Version 1.0.0.0.9: Reserve ordinary letters and Backspace for native directory s
 Version 1.0.0.0.12: Maximum contrast defaults: bright white (15) on black (0), yellow footer (14), inverse selection. Set background=1 in tselist.ini to restore dark blue. SAL fallback and invalid background handling now use black. Windows compilation and visual testing pending.
 
 Version 1.0.0.0.13: Default black text (0) on bright white (15), black footer (0), black selection text (0) on bright cyan (11). All five colors configurable in [Colors] via foreground, background, footerforeground, selectedforeground and selectedbackground. Background validation now permits 0 through 15. Replace the old INI to activate new defaults. Windows compilation and visual testing pending; native List footer rendering and bright backgrounds depend on TSE.
+
+Version 1.0.0.0.14: Add experimental visible search highlighting and Alt H toggle; retain version 13 directory behavior and colors.
