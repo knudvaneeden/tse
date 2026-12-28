@@ -1,32 +1,33 @@
-PROJ0200 package inventory (1.0.0.0.666): 100 products, 103 compiler/configuration rules.
+PROJ0200 package inventory (1.0.0.0.667): 100 products, 103 compiler/configuration rules.
 
 Updated: 28 December 2026.
 
 Download PROJ0200: <https://cutt.ly/synyNcYT>
 
-INSTALLATION - THREE ZIP FILES
+INSTALLATION - FOUR ZIP FILES
 
 Download these matching files:
 
-- proj02001.0.0.0.666.zip (main program)
-- proj02001.0.0.0.666_spellcheck1.zip (spelling data, part 1)
-- proj02001.0.0.0.666_spellcheck2.zip (spelling data, part 2)
+- proj02001.0.0.0.667.zip (main program)
+- proj02001.0.0.0.667_spellcheck1.zip (spelling data, part 1)
+- proj02001.0.0.0.667_spellcheck2.zip (spelling data, part 2)
+- proj02001.0.0.0.667_spellcheck3.zip (spelling data, part 3)
 
-Download all three ZIPs into your Windows Downloads folder. Extract only
-the main ZIP into the PROJ0200 installation folder. Leave both spelling
+Download all four ZIPs into your Windows Downloads folder. Extract only
+the main ZIP into the PROJ0200 installation folder. Leave all three spelling
 ZIPs compressed in Downloads, then run build.bat with the full path of your
 sc32.exe as usual. The installer automatically finds the Windows Downloads
 folder, including redirected locations. ZIPs beside build.bat or in its
-parent folder are also supported. Use all three version 666 ZIPs listed above together.
+parent folder are also supported. Use all four version 667 ZIPs listed above together.
 The build verifies their hashes, extracts the dictionaries and verifies all
 installed files before compiling SAL. It uses built-in Windows PowerShell;
 no C compiler, gh.exe or additional archive utility is required.
 
 Each spelling pack is a normal independent ZIP, not a split-archive fragment.
 The main ZIP holds the SPELLLEX runtime, SAL files and settings; its 15
-shipped dictionaries are in the two packs. All dictionary/source/license
-notices are retained in the main program and duplicated in both packs.
-All three downloads are below 100 MB. Their names match the existing
+shipped dictionaries are in the three packs. All dictionary/source/license
+notices are retained in the main program and duplicated in all three packs.
+All four downloads are below 50 MB. Their names match the existing
 uploader's proj02001.0.0.0.*.zip wildcard; the uploader need not be changed.
 
 The manifest spellcheck_packs.json specifies exact file/pack hashes. Missing
@@ -80,7 +81,7 @@ Spanish and Swedish. The original English semware.lex is retained from the
 provided package. All dictionary/source/license notices remain included.
 
 The uploaded 32-bit spell.dll and spelllex.exe are supplied ready compiled
-in the main ZIP; the dictionary files are installed from the two data ZIPs.
+in the main ZIP; the dictionary files are installed from the three data ZIPs.
 There are no C sources, headers, C compilation scripts or private original
 reference DLL in SPELLLEX. Central build.bat runs buildspellchk.bat /sc32
 with your supplied SC32 path; it compiles SAL only. No Borland C compiler

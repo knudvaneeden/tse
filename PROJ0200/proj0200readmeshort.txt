@@ -4,11 +4,11 @@ Download PROJ0200:
 https://cutt.ly/synyNcYT
 
 To install:
-1] Download the main PROJ0200 ZIP and both matching spelling-data ZIPs
-   (the files ending in _spellcheck1.zip and _spellcheck2.zip).
-2] Leave all three ZIPs together in your Windows Downloads directory.
+1] Download the main PROJ0200 ZIP and all three matching spelling-data ZIPs
+   (ending in _spellcheck1.zip, _spellcheck2.zip and _spellcheck3.zip).
+2] Leave all four ZIPs together in your Windows Downloads directory.
    Extract only the main ZIP into one installation subdirectory, retaining
-   its directory tree. Leave both spelling-data ZIPs compressed in Downloads.
+   its directory tree. Leave all three spelling-data ZIPs compressed in Downloads.
    build.bat finds Downloads automatically, including redirected folders,
    then verifies and extracts the spelling data into the installation folder.
    ZIPs beside build.bat or in its parent directory are also supported.
@@ -18,7 +18,7 @@ To install:
    build.bat
    Already-installed matching dictionaries are verified and reused, so
    later builds do not need to extract the spelling ZIPs again.
-   Each download is smaller than 100 MB. No C compiler or gh.exe is needed.
+   Each download is smaller than 50 MB. No C compiler or gh.exe is needed.
    Use the SAL compiler matching your TSE installation. C# game and learning helpers use
    the Windows .NET Framework csc.exe; the build checks that it is available.
 
