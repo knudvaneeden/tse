@@ -4,14 +4,46 @@ Download PROJ0200:
 https://cutt.ly/synyNcYT
 
 To install:
-1] Download the largest PROJ0200 .zip file (the complete package).
-2] Unzip it into a single subdirectory, retaining its included directory tree.
+1] Download the main PROJ0200 ZIP and both matching spelling-data ZIPs
+   (the files ending in _spellcheck1.zip and _spellcheck2.zip).
+2] Leave all three ZIPs together in your Windows Downloads directory.
+   Extract only the main ZIP into one installation subdirectory, retaining
+   its directory tree. Leave both spelling-data ZIPs compressed in Downloads.
+   build.bat finds Downloads automatically, including redirected folders,
+   then verifies and extracts the spelling data into the installation folder.
+   ZIPs beside build.bat or in its parent directory are also supported.
 3] Run 'build.bat' with the path to your sc32.exe as a parameter, for example:
    build.bat "F:\WORDPROC\tse32_v45033\sc32.exe"
    Otherwise make sure sc32.exe is in your Microsoft Windows PATH and run:
    build.bat
+   Already-installed matching dictionaries are verified and reused, so
+   later builds do not need to extract the spelling ZIPs again.
+   Each download is smaller than 100 MB. No C compiler or gh.exe is needed.
    Use the SAL compiler matching your TSE installation. C# game and learning helpers use
    the Windows .NET Framework csc.exe; the build checks that it is available.
+
+Select projects > KEYBOARDLANGUAGE... opens a keyboard-layout selector
+for installed and mapped Windows layouts. It uses a native TSE list and
+Windows PowerShell. See KEYBOARDLANGUAGE/keyboardlanguage_readme.txt.
+Backup projects is available under Save projects > Backup projects >.
+
+Check projects > SPELLLEX... provides spelling checks with automatic
+language detection, live typing/highlighting of errors on the visible page
+(on/off), and configurable multilingual suggestions up to 20. English keeps
+its original ten-suggestion behavior and native SemWare dictionary.
+The compiled spell.dll and spelllex.exe are included. Central build compiles
+only the TSE SAL macro; no C compiler or Hunspell installation is needed.
+
+SPELLLEX DICTIONARY LANGUAGES (15)
+Danish, Dutch, English, Esperanto, Finnish, French, German, Hungarian,
+Icelandic, Italian, Norwegian (Bokmal), Portuguese, Slovenian, Spanish,
+and Swedish. Character-notation helpers support letters outside TSE's
+normal code page. This is byte-oriented TSE spelling, not arbitrary UTF-8
+spell checking. See SPELLLEX/README.txt and its dictionary license notices.
+
+TSECommander: Run projects > TSECommander... opens a native two-panel file
+manager with keyboard/mouse navigation, filename typing, Space selection,
+and copy, move, rename, delete and new-directory commands. Escape/F10 closes it.
 
 ===
 LANGUAGE LEARNING - 62 LANGUAGES

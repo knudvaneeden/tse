@@ -1,8 +1,121 @@
-PROJ0200 package inventory (1.0.0.0.659): 100 products, 103 compiler/configuration rules.
+PROJ0200 package inventory (1.0.0.0.666): 100 products, 103 compiler/configuration rules.
 
-Updated: 27 December 2026, 03:18 CET.
+Updated: 28 December 2026.
 
 Download PROJ0200: <https://cutt.ly/synyNcYT>
+
+INSTALLATION - THREE ZIP FILES
+
+Download these matching files:
+
+- proj02001.0.0.0.666.zip (main program)
+- proj02001.0.0.0.666_spellcheck1.zip (spelling data, part 1)
+- proj02001.0.0.0.666_spellcheck2.zip (spelling data, part 2)
+
+Download all three ZIPs into your Windows Downloads folder. Extract only
+the main ZIP into the PROJ0200 installation folder. Leave both spelling
+ZIPs compressed in Downloads, then run build.bat with the full path of your
+sc32.exe as usual. The installer automatically finds the Windows Downloads
+folder, including redirected locations. ZIPs beside build.bat or in its
+parent folder are also supported. Use all three version 666 ZIPs listed above together.
+The build verifies their hashes, extracts the dictionaries and verifies all
+installed files before compiling SAL. It uses built-in Windows PowerShell;
+no C compiler, gh.exe or additional archive utility is required.
+
+Each spelling pack is a normal independent ZIP, not a split-archive fragment.
+The main ZIP holds the SPELLLEX runtime, SAL files and settings; its 15
+shipped dictionaries are in the two packs. All dictionary/source/license
+notices are retained in the main program and duplicated in both packs.
+All three downloads are below 100 MB. Their names match the existing
+uploader's proj02001.0.0.0.*.zip wildcard; the uploader need not be changed.
+
+The manifest spellcheck_packs.json specifies exact file/pack hashes. Missing
+or incorrect packs stop the build with their expected filename. Fully
+installed matching data is reused; manually extracted matching packs also
+work. User word lists and INIs are not touched. Replaced shipped data is
+backed up under SPELLLEX/dictionary-backups. No network download or
+administrator operation is performed by this installer. Windows installation
+and SAL compilation still need verification on the user's system.
+
+GitHub upload note: move old oversized complete ZIPs out of the upload set,
+including an old proj0200.zip if it exceeds the limit. A large ZIP already
+committed in unpublished Git history can still cause rejection; splitting
+new downloads does not remove that history. This package changes no Git
+history, tracked files or uploader settings.
+
+SELECT PROJECTS - KEYBOARDLANGUAGE
+
+B: Select projects > K: KEYBOARDLANGUAGE: Select keyboard language... opens
+the bundled KEYBOARDLANGUAGE 1.0.0.0.7 selector. Choose an installed, mapped
+Windows keyboard layout in its native SAL list; Enter/double-click selects,
+Escape/right-click cancels. Missing/unmapped layouts are not installed by
+this tool. Selecting a layout does not add Unicode editing support to TSE.
+
+Central build.bat compiles KEYBOARDLANGUAGE/keyboardlanguage.s with the SC32
+path supplied to the main build. The independent package, including its
+PS1 helper, CSV mapping, INI and both keyboardlanguage_readme.txt and
+keyboardlanguage_readme.md, stays together in KEYBOARDLANGUAGE. Component
+files are unchanged. Its own standalone build retains its original compiler
+configuration; central build uses your provided SC32 instead. No AutoLoad
+entry or automatic default-keyboard switch is introduced by this integration.
+The selector requires Windows PowerShell, writable component directory and
+installed supported layouts. Windows SAL/runtime validation remains pending.
+
+Backup projects > is now Save projects > B: Backup projects >, retaining
+all existing backup choices. Main-menu B selects Select projects; key 4
+remains reserved. The Save menu remains the remembered parent after leaving
+its nested Backup menu.
+
+CHECK PROJECTS - SPELLLEX
+
+K: Check projects > S: SPELLLEX: Check spelling... opens SPELLLEX
+1.0.0.0.24. It includes 15 dictionaries, automatic language detection,
+switchable live typing/highlighting on the visible page, character-notation
+helpers and configurable multilingual suggestions (1-20, default 20).
+English retains the original ten-suggestion compatibility behavior.
+
+Dictionaries: Danish, Dutch, English, Esperanto, Finnish, French, German,
+Hungarian, Icelandic, Italian, Norwegian (Bokmal), Portuguese, Slovenian,
+Spanish and Swedish. The original English semware.lex is retained from the
+provided package. All dictionary/source/license notices remain included.
+
+The uploaded 32-bit spell.dll and spelllex.exe are supplied ready compiled
+in the main ZIP; the dictionary files are installed from the two data ZIPs.
+There are no C sources, headers, C compilation scripts or private original
+reference DLL in SPELLLEX. Central build.bat runs buildspellchk.bat /sc32
+with your supplied SC32 path; it compiles SAL only. No Borland C compiler
+or Hunspell installation is required for this runtime. The executable is a
+command-line dictionary utility; the SAL checker uses the DLL.
+
+Close TSE before replacing a loaded DLL, rebuild and start a fresh session.
+Use the bundled full-path macro rather than an already-loaded older spellchk.
+Keep the complete runtime folder together. Re-run the SAL build if moving
+it, as the supplied component generates a folder-specific DLL/path include.
+See SPELLLEX/README.txt, README_RUNTIME.txt and README_SHORT.txt for current
+code-page, setup and license information. No component algorithm or data
+was changed here. Windows SAL compilation and execution of this integrated
+release remain pending; archive/PE/header/export/build-routing checks are
+performed separately. No automatic startup entry is introduced by PROJ0200.
+
+K selects Check projects. Clipboards uses 9 to avoid a duplicate main-menu
+hotkey. Key 4 remains reserved.
+
+TSECOMMANDER FILE MANAGER
+
+Choose Run projects > TSECommander... to open the native SAL two-panel file
+manager. Keyboard/mouse navigation, speed typing across the filename list,
+Space selection toggling, copy/move/rename/delete and directory creation are
+available. Escape or F10 closes Commander and returns to the Project menu.
+Opening a file from Commander loads it into TSE. The display requires at
+least 84 columns and 22 rows. See TSECOMMANDER/tsecommander.txt for controls
+and file-operation limits. Central build.bat compiles it with your SC32;
+tsecommander.ini remains beside its macro. No AutoLoad entry is added.
+The bundled component is TSECommander 1.0.0.0.6, including optional left/right
+directory arguments and initialized directory variables in its self-tests.
+PROJ0200 retains guarded named histories for directory, drive, mkdir, rename
+and delete confirmation. The menu uses the configured panel directories; the
+standalone macro still accepts optional directory arguments.
+Windows SAL compilation and interactive testing remain pending.
 
 LEARNING COURSES AND QUIZLET INPUT
 
@@ -36,7 +149,7 @@ Rebuild all courses using central build.bat. Windows compilation, runtime
 self-tests and GUI/IME/audio testing remain pending; static checks are supplied.
 
 
-Main Project menu hotkeys: C = Copy projects >; E = Create projects >;
+Main Project menu hotkeys: B = Select projects >; K = Check projects >; 9 = Clipboards >; C = Copy projects >; E = Create projects >;
 G = Export projects >; 8 = Play projects >; H = Change projects >;
 1 = Help > (F1 retained); @ = Learn projects >.
 4 is reserved for Sort and is not assigned to another main-menu item.
@@ -2770,7 +2883,7 @@ Both ring uploads now appear under **File Version Control of projects > Subversi
 
 ## Backup hotkey
 
-**Backup projects** now uses **B** in the main menu. **Clipboards** uses **K** to keep the main menu hotkeys unique.
+**Save projects > Backup projects >** uses **B** inside Save. **Select projects >** uses **B** in the main menu; **Clipboards** uses **9**.
 
 
 ## Backup the TSE ring
@@ -2916,7 +3029,7 @@ Static include/dispatch/build checks passed; compilation with your Windows SAL c
 
 ## Backup projects
 
-Open **Alt+[**, then **2: Backup projects**. The label has the ASCII decimal 16 submenu indicator.
+Open **Alt+[**, then **A: Save projects > B: Backup projects**. The label has the ASCII decimal 16 submenu indicator.
 
 - **C: Backup current file**
 - **P: Backup all files in current project**
