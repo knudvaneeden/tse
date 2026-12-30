@@ -1,4 +1,4 @@
-// TSE Commander 1.0.0.0.17 - automatic native SAL sanity tests.
+// TSE Commander 1.0.0.0.18 - automatic native SAL sanity tests.
 // Compile this file with SC32 and execute tsecommandersanity inside TSE.
 #define TC_SANITY 1
 #include ["tsecommander.s"]
@@ -331,7 +331,7 @@ end
 proc tcTestLargeSpeed()
     integer previousI = GetBufferId(), savedActiveI = tcActive, savedVisibleI = tcVisible
     integer listI = CreateTempBuffer(), okI = TRUE, iI
-    integer enabledI = tcSpeedEnabled, secondsI = tcSpeedSeconds
+    integer enabledI = tcSpeedEnabled, secondsI = tcSpeedSeconds, containsI = tcSpeedContains
     string prefixS[20] = "TSECOMMANDER"
     if not listI
         tcCheck(FALSE,337,9,"Allocate large speed-search test panel")
@@ -341,6 +341,7 @@ proc tcTestLargeSpeed()
     tcVisible = 5
     tcSpeedEnabled = TRUE
     tcSpeedSeconds = 60
+    tcSpeedContains = TRUE
     AddLine("0 "+Format("":20,"":10)+"..")
     for iI = 1 to 30001
         if not AddLine("2 "+Format("0":20:'0')+"2026-12-30"+Format("sample",iI))
@@ -351,7 +352,7 @@ proc tcTestLargeSpeed()
     if okI
         okI = AddLine("2 "+Format("0":20:'0')+"2026-12-30"+"tsecommander.s")
     endif
-    tcCheck(okI and NumLines() == 30003 and TC_LIMIT == 50000,354,5,"Panel supports more than 30000 entries; limit is 50000")
+    tcCheck(okI and NumLines() == 30003 and TC_LIMIT == 50000,355,5,"Panel supports more than 30000 entries; limit is 50000")
     if okI
         SetBufferInt("row",1,listI)
         SetBufferInt("top",1,listI)
@@ -359,11 +360,80 @@ proc tcTestLargeSpeed()
         for iI = 1 to Length(prefixS)
             tcSpeedChar(Asc(SubStr(prefixS,iI,1)))
         endfor
-        tcCheck(tcName(listI) == "tsecommander.s" and GetBufferInt("row",listI) == 30003,362,9,"Uppercase speedkey typing finds TSECOMMANDER beyond entry 30000")
+        tcCheck(tcName(listI) == "tsecommander.s" and GetBufferInt("row",listI) == 30003,363,9,"Uppercase speedkey typing finds TSECOMMANDER beyond entry 30000")
+        SetBufferInt("row",1,listI)
+        tcSpeedClear()
+        prefixS = "COMMANDER"
+        for iI = 1 to Length(prefixS)
+            tcSpeedChar(Asc(SubStr(prefixS,iI,1)))
+        endfor
+        tcCheck(tcName(listI) == "tsecommander.s" and GetBufferInt("row",listI) == 30003,370,9,"Full-name typing finds internal substring beyond entry 30000")
     endif
     tcSpeedClear()
     tcSpeedEnabled = enabledI
     tcSpeedSeconds = secondsI
+    tcSpeedContains = containsI
+    tcActive = savedActiveI
+    tcVisible = savedVisibleI
+    AbandonFile(listI)
+    GotoBufferId(previousI)
+end
+
+// Small isolated panel: literal substring, prefix priority, cycling, and modes.
+proc tcTestSpeedModes()
+    integer previousI = GetBufferId(), savedActiveI = tcActive, savedVisibleI = tcVisible
+    integer savedContainsI = tcSpeedContains, listI = CreateTempBuffer(), okI
+    string recS[60] = "2 "+Format("0":20:'0')+"2026-12-30"
+    if not listI
+        tcCheck(FALSE,388,9,"Allocate full-name speed-search test panel")
+        return()
+    endif
+    tcActive = listI
+    tcVisible = 2
+    okI = AddLine("0 "+Format("":20,"":10)+"..")
+    okI = AddLine(recS+"alpha-commander.ini") and okI
+    okI = AddLine(recS+"commander.s") and okI
+    okI = AddLine(recS+"tsecommander.s") and okI
+    okI = AddLine("1"+SubStr(recS,2,255)+"my documents") and okI
+    tcCheck(okI and NumLines() == 5,398,5,"Create full-name search fixtures")
+    if okI
+        SetBufferInt("valid",TRUE,listI)
+        SetBufferInt("row",1,listI)
+        SetBufferInt("top",1,listI)
+        tcSpeedContains = TRUE
+        tcSpeedText = "COMMANDER"
+        tcSpeedFind(FALSE)
+        tcCheck(tcName(listI) == "commander.s",406,9,"Prefer prefix match while typing")
+        tcSpeedFind(TRUE)
+        tcCheck(tcName(listI) == "tsecommander.s",408,9,"Ctrl+L includes internal matches")
+        tcSpeedFind(TRUE)
+        tcCheck(tcName(listI) == "alpha-commander.ini",410,9,"Ctrl+L wraps to earlier substring")
+        tcSpeedFind(TRUE)
+        tcCheck(tcName(listI) == "commander.s",412,9,"Ctrl+L cycles back to prefix")
+        tcSpeedText = ".INI"
+        tcSpeedFind(FALSE)
+        tcCheck(tcName(listI) == "alpha-commander.ini",415,9,"Match extension case-insensitively and literally")
+        tcSpeedText = "DOCU"
+        tcSpeedFind(FALSE)
+        tcCheck(tcName(listI) == "my documents",418,9,"Match internal directory name")
+        tcSpeedText = "y doc"
+        tcSpeedFind(FALSE)
+        tcCheck(tcName(listI) == "my documents",421,9,"Match substring containing a space")
+        tcSpeedText = "nonexistent"
+        tcSpeedFind(FALSE)
+        tcCheck(tcName(listI) == "my documents" and Pos("no match",tcStatus) > 0,424,9,"No match retains highlighted item")
+        tcSpeedContains = FALSE
+        tcSpeedText = ".ini"
+        tcSpeedFind(FALSE)
+        tcCheck(tcName(listI) == "my documents" and Pos("no match",tcStatus) > 0,428,9,"Prefix mode refuses internal substring")
+        tcSpeedText = "COMMANDER"
+        tcSpeedFind(FALSE)
+        tcCheck(tcName(listI) == "commander.s",431,9,"Prefix mode still finds filename")
+        tcSpeedFind(TRUE)
+        tcCheck(tcName(listI) == "commander.s",433,9,"Prefix mode next excludes substring matches")
+    endif
+    tcSpeedClear()
+    tcSpeedContains = savedContainsI
     tcActive = savedActiveI
     tcVisible = savedVisibleI
     AbandonFile(listI)
@@ -383,37 +453,37 @@ proc tcTestFiles()
         temporaryS = tcDirectory(CurrDir())
     endif
     if temporaryS == ""
-        tcCheck(FALSE,386,9,"Locate a safe temporary directory")
+        tcCheck(FALSE,456,9,"Locate a safe temporary directory")
         return()
     endif
     rootS = MakeTempName(temporaryS,"tmp")
     if rootS == "" or FileExists(rootS) or not MkDir(rootS)
-        tcCheck(FALSE,391,9,"Create unique test root")
+        tcCheck(FALSE,461,9,"Create unique test root")
         return()
     endif
-    tcLog("tsecommandersanity.s",394,5,"INFO","Temporary test root: "+rootS)
+    tcLog("tsecommandersanity.s",464,5,"INFO","Temporary test root: "+rootS)
     leftS = tcJoin(rootS,"left")
     rightS = tcJoin(rootS,"right")
     nestedS = tcJoin(leftS,"nested folder")
     childS = tcJoin(nestedS,"child")
     emptyS = tcJoin(nestedS,"empty")
     okI = MkDir(leftS) and MkDir(rightS) and MkDir(nestedS) and MkDir(childS) and MkDir(emptyS)
-    tcCheck(okI,401,5,"Create directories, nested folders and empty directory")
+    tcCheck(okI,471,5,"Create directories, nested folders and empty directory")
     if not okI
         return()
     endif
     srcS = tcJoin(leftS,"alpha.txt")
     dstS = tcJoin(rightS,"alpha.txt")
     hiddenS = tcJoin(nestedS,".hidden")
-    tcCheck(tcWriteFixture(srcS,"alpha data"),408,5,"Create source text file")
-    tcCheck(tcWriteFixture(tcJoin(leftS,"beta.txt"),"beta data"),409,5,"Create second source file")
-    tcCheck(tcWriteFixture(tcJoin(leftS,"gamma.txt"),"gamma data"),410,5,"Create third source file")
-    tcCheck(tcWriteFixture(tcJoin(childS,"with spaces.txt"),"nested data"),411,5,"Create nested file with spaces")
-    tcCheck(tcWriteFixture(hiddenS,"hidden data"),412,5,"Create dot-prefixed file")
+    tcCheck(tcWriteFixture(srcS,"alpha data"),478,5,"Create source text file")
+    tcCheck(tcWriteFixture(tcJoin(leftS,"beta.txt"),"beta data"),479,5,"Create second source file")
+    tcCheck(tcWriteFixture(tcJoin(leftS,"gamma.txt"),"gamma data"),480,5,"Create third source file")
+    tcCheck(tcWriteFixture(tcJoin(childS,"with spaces.txt"),"nested data"),481,5,"Create nested file with spaces")
+    tcCheck(tcWriteFixture(hiddenS,"hidden data"),482,5,"Create dot-prefixed file")
     tcLeft = CreateTempBuffer()
     tcRight = CreateTempBuffer()
     if not tcLeft or not tcRight
-        tcCheck(FALSE,416,9,"Allocate left and right panel buffers")
+        tcCheck(FALSE,486,9,"Allocate left and right panel buffers")
         if tcLeft
             AbandonFile(tcLeft)
         endif
@@ -436,24 +506,24 @@ proc tcTestFiles()
 #ifdef LINUX
     // A non-existent pathname and a non-mountpoint can leave a stale errno.
     FileExists(tcJoin(rightS,"nonexistent.txt"))
-    tcCheck(tcLinuxOne('env LC_ALL=C mountpoint -- "'+rightS+'"') == rightS+" is not a mountpoint",439,5,"Linux non-mountpoint probe")
-    tcCheck(tcLinuxDestFree(tcJoin(rightS,"nonexistent.txt")) and not tcLinuxDestFree(srcS),440,5,"Linux listing distinguishes absent and existing destinations")
+    tcCheck(tcLinuxOne('env LC_ALL=C mountpoint -- "'+rightS+'"') == rightS+" is not a mountpoint",509,5,"Linux non-mountpoint probe")
+    tcCheck(tcLinuxDestFree(tcJoin(rightS,"nonexistent.txt")) and not tcLinuxDestFree(srcS),510,5,"Linux listing distinguishes absent and existing destinations")
 #endif
     tcRefresh()
-    tcCheck(GetBufferInt("valid",tcLeft) and GetBufferInt("valid",tcRight),443,5,"Complete left and empty right panel scans")
-    tcCheck(tcFindRow(tcLeft,"alpha.txt") > 0 and tcFindRow(tcLeft,"nested folder") > 0,444,5,"List files and directory in left panel")
-    tcCheck(tcOther() == tcRight,445,5,"Other panel resolution")
+    tcCheck(GetBufferInt("valid",tcLeft) and GetBufferInt("valid",tcRight),513,5,"Complete left and empty right panel scans")
+    tcCheck(tcFindRow(tcLeft,"alpha.txt") > 0 and tcFindRow(tcLeft,"nested folder") > 0,514,5,"List files and directory in left panel")
+    tcCheck(tcOther() == tcRight,515,5,"Other panel resolution")
     tcGo(tcLeft,nestedS)
-    tcCheck(tcFindRow(tcLeft,".hidden") > 0,447,5,"Dot-prefixed files visible when hidden display is on")
+    tcCheck(tcFindRow(tcLeft,".hidden") > 0,517,5,"Dot-prefixed files visible when hidden display is on")
 #ifdef LINUX
     tcShowHidden = FALSE
     tcScan(tcLeft)
-    tcCheck(tcFindRow(tcLeft,".hidden") == 0,451,5,"Linux hidden file filter")
+    tcCheck(tcFindRow(tcLeft,".hidden") == 0,521,5,"Linux hidden file filter")
     tcShowHidden = TRUE
 #endif
     tcGo(tcLeft,leftS)
-    tcCheck(GetBufferStr("dir",tcLeft) == leftS,455,5,"Navigate to another directory and back")
-    tcCheck(tcDirectory(tcParent(nestedS)) == leftS,456,5,"Parent directory navigation")
+    tcCheck(GetBufferStr("dir",tcLeft) == leftS,525,5,"Navigate to another directory and back")
+    tcCheck(tcDirectory(tcParent(nestedS)) == leftS,526,5,"Parent directory navigation")
     tcTestMouseLogic()
     tcTestMouseNavigation(leftS,rightS,nestedS)
     if EquiStr(Trim(Query(MacroCmdLine)),"mouse")
@@ -463,25 +533,25 @@ proc tcTestFiles()
     if rowI > 0
         SetBufferInt("row",rowI,tcLeft)
         tcSelection(tcLeft,0)
-        tcCheck(tcSelected(tcLeft) == 1,466,9,"Spacebar mark toggle selects file")
+        tcCheck(tcSelected(tcLeft) == 1,536,9,"Spacebar mark toggle selects file")
         tcSelection(tcLeft,0)
-        tcCheck(tcSelected(tcLeft) == 0,468,9,"Spacebar second toggle clears file")
+        tcCheck(tcSelected(tcLeft) == 0,538,9,"Spacebar second toggle clears file")
         tcSelection(tcLeft,1)
-        tcCheck(tcSelected(tcLeft) == 4,470,9,"Mark all files and folders except parent")
+        tcCheck(tcSelected(tcLeft) == 4,540,9,"Mark all files and folders except parent")
         tcSelection(tcLeft,2)
-        tcCheck(tcSelected(tcLeft) == 0,472,9,"Clear all marks")
+        tcCheck(tcSelected(tcLeft) == 0,542,9,"Clear all marks")
         SetBufferInt("anchor",rowI,tcLeft)
         tcArrow(1,TRUE)
-        tcCheck(tcSelected(tcLeft) == 2,475,9,"Extend contiguous range with arrow")
+        tcCheck(tcSelected(tcLeft) == 2,545,9,"Extend contiguous range with arrow")
         tcArrow(-1,TRUE)
-        tcCheck(tcSelected(tcLeft) == 1,477,9,"Shrink contiguous range")
+        tcCheck(tcSelected(tcLeft) == 1,547,9,"Shrink contiguous range")
         tcSelection(tcLeft,2)
         tcSpeedText = "gamma"
         tcSpeedFind(FALSE)
-        tcCheck(tcName(tcLeft) == "gamma.txt",481,9,"Speed search matches off-screen filename")
+        tcCheck(tcName(tcLeft) == "gamma.txt",551,9,"Speed search matches off-screen filename")
         tcSpeedClear()
     else
-        tcCheck(FALSE,484,9,"Select alpha.txt for keyboard tests")
+        tcCheck(FALSE,554,9,"Select alpha.txt for keyboard tests")
     endif
     for iI = 1 to 3
         tcChangeSort(iI)
@@ -490,23 +560,23 @@ proc tcTestFiles()
     // Open a disposable file in TSE; the destructive guard must refuse it.
     if EditFile('"'+srcS+'"')
         openedI = GetBufferId()
-        tcCheck(not tcApply(srcS,"","",3),493,9,"Refuse deleting file open in TSE")
+        tcCheck(not tcApply(srcS,"","",3),563,9,"Refuse deleting file open in TSE")
         AbandonFile(openedI)
         GotoBufferId(tcLeft)
     else
-        tcCheck(FALSE,497,9,"Open test file in TSE")
+        tcCheck(FALSE,567,9,"Open test file in TSE")
     endif
-    tcCheck(tcApply(srcS,dstS,rightS,1),499,5,"Copy single file left to right")
-    tcCheck(tcReadFixture(dstS,"alpha data") and tcReadFixture(srcS,"alpha data"),500,5,"Verify copy contents and unchanged source")
-    tcCheck(not tcApply(srcS,dstS,rightS,1),501,5,"Refuse overwrite of existing file")
-    tcCheck(tcReadFixture(dstS,"alpha data"),502,5,"Existing destination remains unchanged")
+    tcCheck(tcApply(srcS,dstS,rightS,1),569,5,"Copy single file left to right")
+    tcCheck(tcReadFixture(dstS,"alpha data") and tcReadFixture(srcS,"alpha data"),570,5,"Verify copy contents and unchanged source")
+    tcCheck(not tcApply(srcS,dstS,rightS,1),571,5,"Refuse overwrite of existing file")
+    tcCheck(tcReadFixture(dstS,"alpha data"),572,5,"Existing destination remains unchanged")
     dstS = tcJoin(rightS,"nested folder")
-    tcCheck(tcApply(nestedS,dstS,rightS,1),504,5,"Recursive directory copy")
-    tcCheck(tcReadFixture(tcJoin(tcJoin(dstS,"child"),"with spaces.txt"),"nested data"),505,5,"Copied nested file content")
-    tcCheck(tcDirectory(tcJoin(dstS,"empty")) <> "",506,5,"Copied empty directory")
-    tcCheck(tcReadFixture(tcJoin(dstS,".hidden"),"hidden data"),507,5,"Copied hidden file")
-    tcCheck(not tcApply(nestedS,dstS,rightS,1),508,5,"Refuse merging existing directory")
-    tcCheck(not tcApply(nestedS,tcJoin(childS,"nested folder"),childS,1),509,5,"Refuse recursive copy into source descendant")
+    tcCheck(tcApply(nestedS,dstS,rightS,1),574,5,"Recursive directory copy")
+    tcCheck(tcReadFixture(tcJoin(tcJoin(dstS,"child"),"with spaces.txt"),"nested data"),575,5,"Copied nested file content")
+    tcCheck(tcDirectory(tcJoin(dstS,"empty")) <> "",576,5,"Copied empty directory")
+    tcCheck(tcReadFixture(tcJoin(dstS,".hidden"),"hidden data"),577,5,"Copied hidden file")
+    tcCheck(not tcApply(nestedS,dstS,rightS,1),578,5,"Refuse merging existing directory")
+    tcCheck(not tcApply(nestedS,tcJoin(childS,"nested folder"),childS,1),579,5,"Refuse recursive copy into source descendant")
 #ifdef LINUX
     // Create only a test-local symbolic link. Never operate on its target via the link.
     linkS = tcJoin(nestedS,"testlink")
@@ -515,44 +585,44 @@ proc tcTestFiles()
         if linkResultI
             AbandonFile(linkResultI)
         endif
-        tcCheck(tcLinuxType(linkS) == "symbolic link",518,9,"Create test symbolic link")
-        tcCheck(not tcSafePath(linkS),519,9,"Refuse symbolic link navigation")
-        tcCheck(not tcTree(nestedS,"",0,FALSE,0),520,9,"Refuse recursive tree containing symbolic link")
+        tcCheck(tcLinuxType(linkS) == "symbolic link",588,9,"Create test symbolic link")
+        tcCheck(not tcSafePath(linkS),589,9,"Refuse symbolic link navigation")
+        tcCheck(not tcTree(nestedS,"",0,FALSE,0),590,9,"Refuse recursive tree containing symbolic link")
         linkResultI = tcLinuxCapture('rm -- "'+linkS+'"')
         if linkResultI
             AbandonFile(linkResultI)
         endif
-        tcCheck(tcLinuxDestFree(linkS),525,9,"Remove only test symbolic link")
-        tcCheck(tcDirectory(childS) <> "",526,9,"Symbolic link target remains intact")
+        tcCheck(tcLinuxDestFree(linkS),595,9,"Remove only test symbolic link")
+        tcCheck(tcDirectory(childS) <> "",596,9,"Symbolic link target remains intact")
     else
-        tcLog("tsecommandersanity.s",528,9,"WARN","Skip symlink fixture: command length limit.")
+        tcLog("tsecommandersanity.s",598,9,"WARN","Skip symlink fixture: command length limit.")
     endif
 #endif
-    tcCheck(not tcApply(leftS,"","",3),531,5,"Refuse deleting open panel directory")
+    tcCheck(not tcApply(leftS,"","",3),601,5,"Refuse deleting open panel directory")
     srcS = tcJoin(leftS,"beta.txt")
     dstS = tcJoin(rightS,"beta.txt")
-    tcCheck(tcApply(srcS,dstS,rightS,2),534,5,"Move single file left to right")
-    tcCheck(not FileExists(srcS) and tcReadFixture(dstS,"beta data"),535,5,"Move removes source and preserves content")
+    tcCheck(tcApply(srcS,dstS,rightS,2),604,5,"Move single file left to right")
+    tcCheck(not FileExists(srcS) and tcReadFixture(dstS,"beta data"),605,5,"Move removes source and preserves content")
     renameS = tcJoin(rightS,"renamed.txt")
-    tcCheck(tcApply(dstS,renameS,rightS,2),537,5,"Rename a file")
-    tcCheck(not FileExists(dstS) and tcReadFixture(renameS,"beta data"),538,5,"Verify rename")
-    tcCheck(tcApply(renameS,tcJoin(leftS,"renamed.txt"),leftS,1),539,5,"Copy right to left")
-    tcCheck(tcApply(renameS,"","",3),540,5,"Delete a single file")
-    tcCheck(not FileExists(renameS),541,5,"Verify single file deleted")
+    tcCheck(tcApply(dstS,renameS,rightS,2),607,5,"Rename a file")
+    tcCheck(not FileExists(dstS) and tcReadFixture(renameS,"beta data"),608,5,"Verify rename")
+    tcCheck(tcApply(renameS,tcJoin(leftS,"renamed.txt"),leftS,1),609,5,"Copy right to left")
+    tcCheck(tcApply(renameS,"","",3),610,5,"Delete a single file")
+    tcCheck(not FileExists(renameS),611,5,"Verify single file deleted")
     dstS = tcJoin(rightS,"nested folder")
     renameS = tcJoin(rightS,"renamed folder")
-    tcCheck(tcApply(dstS,renameS,rightS,2),544,5,"Rename directory recursively preflighted")
-    tcCheck(tcDirectory(renameS) <> "" and not FileExists(dstS),545,5,"Verify directory rename")
+    tcCheck(tcApply(dstS,renameS,rightS,2),614,5,"Rename directory recursively preflighted")
+    tcCheck(tcDirectory(renameS) <> "" and not FileExists(dstS),615,5,"Verify directory rename")
     dstS = tcJoin(leftS,"moved folder")
-    tcCheck(tcApply(renameS,dstS,leftS,2),547,5,"Move entire directory from right to left")
-    tcCheck(not FileExists(renameS) and tcReadFixture(tcJoin(tcJoin(dstS,"child"),"with spaces.txt"),"nested data"),548,5,"Verify moved directory content and source removal")
+    tcCheck(tcApply(renameS,dstS,leftS,2),617,5,"Move entire directory from right to left")
+    tcCheck(not FileExists(renameS) and tcReadFixture(tcJoin(tcJoin(dstS,"child"),"with spaces.txt"),"nested data"),618,5,"Verify moved directory content and source removal")
     renameS = tcJoin(rightS,"renamed folder")
-    tcCheck(tcApply(dstS,renameS,rightS,2),550,5,"Move directory back to right panel")
-    tcCheck(tcApply(renameS,"","",3),551,5,"Recursive directory delete")
-    tcCheck(not FileExists(renameS),552,5,"Verify tree removed")
+    tcCheck(tcApply(dstS,renameS,rightS,2),620,5,"Move directory back to right panel")
+    tcCheck(tcApply(renameS,"","",3),621,5,"Recursive directory delete")
+    tcCheck(not FileExists(renameS),622,5,"Verify tree removed")
     tcRefresh()
-    tcCheck(GetBufferInt("valid",tcLeft) and GetBufferInt("valid",tcRight),554,5,"Refresh after mutations")
-    tcCheck(tcFindRow(tcRight,"alpha.txt") > 0,555,5,"Destination panel shows copied file")
+    tcCheck(GetBufferInt("valid",tcLeft) and GetBufferInt("valid",tcRight),624,5,"Refresh after mutations")
+    tcCheck(tcFindRow(tcRight,"alpha.txt") > 0,625,5,"Destination panel shows copied file")
     AbandonFile(tcLeft)
     AbandonFile(tcRight)
     GotoBufferId(originalI)
@@ -562,9 +632,9 @@ proc tcTestFiles()
         if okI
             okI = tcTree(rootS,"",2,FALSE,0)
         endif
-        tcCheck(okI and not FileExists(rootS),565,9,"Clean up isolated test tree")
+        tcCheck(okI and not FileExists(rootS),635,9,"Clean up isolated test tree")
     else
-        tcLog("tsecommandersanity.s",567,9,"WARN","Failures: test folder retained for inspection: "+rootS)
+        tcLog("tsecommandersanity.s",637,9,"WARN","Failures: test folder retained for inspection: "+rootS)
     endif
 end
 
@@ -573,32 +643,33 @@ proc Main()
     tcErrors = 0
     tcFindIni()
     tcLogStart("tsecommandersanity")
-    tcLog("tsecommandersanity.s",576,5,"INFO","TSE Commander 1.0.0.0.17 sanity tests started.")
-    tcLog("tsecommandersanity.s",577,5,"INFO","CurrMacroFilename(): "+CurrMacroFilename())
-    tcLog("tsecommandersanity.s",578,5,"INFO","Log destination: "+tcLogPath)
+    tcLog("tsecommandersanity.s",646,5,"INFO","TSE Commander 1.0.0.0.18 sanity tests started.")
+    tcLog("tsecommandersanity.s",647,5,"INFO","CurrMacroFilename(): "+CurrMacroFilename())
+    tcLog("tsecommandersanity.s",648,5,"INFO","Log destination: "+tcLogPath)
     if tcLogEnabled
-        tcCheck(tcLogId <> 0 and SplitPath(tcLogPath,_DRIVE_|_PATH_) == SplitPath(CurrMacroFilename(),_DRIVE_|_PATH_),580,9,"Log path is in CurrMacroFilename() directory")
+        tcCheck(tcLogId <> 0 and SplitPath(tcLogPath,_DRIVE_|_PATH_) == SplitPath(CurrMacroFilename(),_DRIVE_|_PATH_),650,9,"Log path is in CurrMacroFilename() directory")
     endif
 #ifdef LINUX
-    tcCheck(tcLinuxOne('sh -c "echo TC_SHELL_OK"') == "TC_SHELL_OK",583,5,"Linux Capture passes double-quoted shell script argument")
+    tcCheck(tcLinuxOne('sh -c "echo TC_SHELL_OK"') == "TC_SHELL_OK",653,5,"Linux Capture passes double-quoted shell script argument")
     tcTestListCompletion()
-    tcCheck(tcLinuxRecord(tcLinuxDecodeRecord("directory|4096|2026-12-30 20:00:00 +0000|.|#")),585,5,"Linux record above root decodes")
-    tcCheck(SubStr(tcLinuxDecodeRecord("regular empty file|0|2026-12-30 20:00:00 +0000|./a b.txt|#"),35,255) == "a b.txt",586,5,"Linux record preserves spaces")
-    tcCheck(SubStr(tcLinuxDecodeRecord("regular file|4|2026-12-30 20:00:00 +0000|./a|b |#"),35,255) == "a|b ",587,5,"Linux record preserves unsupported filename exactly")
-    tcCheck(tcLinuxDecodeRecord("regular file|4|2026-12-30|./truncated") == "" and tcLinuxDecodeRecord("U") == "U",588,5,"Linux record rejects truncation and handles unsafe marker")
+    tcCheck(tcLinuxRecord(tcLinuxDecodeRecord("directory|4096|2026-12-30 20:00:00 +0000|.|#")),655,5,"Linux record above root decodes")
+    tcCheck(SubStr(tcLinuxDecodeRecord("regular empty file|0|2026-12-30 20:00:00 +0000|./a b.txt|#"),35,255) == "a b.txt",656,5,"Linux record preserves spaces")
+    tcCheck(SubStr(tcLinuxDecodeRecord("regular file|4|2026-12-30 20:00:00 +0000|./a|b |#"),35,255) == "a|b ",657,5,"Linux record preserves unsupported filename exactly")
+    tcCheck(tcLinuxDecodeRecord("regular file|4|2026-12-30|./truncated") == "" and tcLinuxDecodeRecord("U") == "U",658,5,"Linux record rejects truncation and handles unsafe marker")
 #endif
-    tcCheck(tcSelfTest(),590,5,"Internal parser, path, formatting and 64-bit size tests")
+    tcCheck(tcSelfTest(),660,5,"Internal parser, path, formatting and 64-bit size tests")
     tcTestLargeSpeed()
+    tcTestSpeedModes()
     tcTestFiles()
-    tcLog("tsecommandersanity.s",593,5,"INFO",Format(tcTests," checks, ",tcErrors," failures."))
+    tcLog("tsecommandersanity.s",664,5,"INFO",Format(tcTests," checks, ",tcErrors," failures."))
     tcLogFinish()
     if tcLogPath <> ""
-        Warn(Format("TSE Commander 1.0.0.0.17 sanity: ",tcTests," checks, ",tcErrors," failures. Log: ",tcLogPath))
+        Warn(Format("TSE Commander 1.0.0.0.18 sanity: ",tcTests," checks, ",tcErrors," failures. Log: ",tcLogPath))
     else
         if tcLogEnabled
-            Warn(Format("TSE Commander 1.0.0.0.17 sanity: ",tcTests," checks, ",tcErrors," failures. Log NOT saved."))
+            Warn(Format("TSE Commander 1.0.0.0.18 sanity: ",tcTests," checks, ",tcErrors," failures. Log NOT saved."))
         else
-            Warn(Format("TSE Commander 1.0.0.0.17 sanity: ",tcTests," checks, ",tcErrors," failures. Logging off."))
+            Warn(Format("TSE Commander 1.0.0.0.18 sanity: ",tcTests," checks, ",tcErrors," failures. Logging off."))
         endif
     endif
 end

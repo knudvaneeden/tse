@@ -1,4 +1,4 @@
-// TSE Commander 1.0.0.0.17 - Windows and Linux (native SAL).
+// TSE Commander 1.0.0.0.18 - Windows and Linux (native SAL).
 // Linux: built-in SAL and standard OS commands; no helper script or runtime.
 // Copyright 2026 Knud van Eeden and OpenAI ChatGPT.
 // See tsecommander.txt for safety limits and test instructions.
@@ -64,6 +64,7 @@ integer tcExit, tcBase, tcHead, tcFocus, tcMark, tcDim
 string tcIni[255], tcStatus[255], tcEdit[255], tcFailure[255]
 string tcSpeedText[255] = ""
 integer tcSpeedEnabled, tcSpeedSeconds, tcSpeedTick, tcSpeedPanel
+integer tcSpeedContains = TRUE
 #ifdef LINUX
 integer tcMouseMode = 0, tcMouseSource = 0
 #endif
@@ -94,7 +95,7 @@ proc tcFindIni()
 end
 
 proc tcLogStart(string tagS)
-    string valueS[20] = Lower(Trim(GetProfileStr("General","logging","off",tcIni)))
+    string valueS[20] = Lower(Trim(GetProfileStr("General","logging","on",tcIni)))
     integer previousI = GetBufferId()
     string logDirS[255] = SplitPath(CurrMacroFilename(),_DRIVE_|_PATH_)
     tcLogEnabled = valueS == "on" or valueS == "1" or valueS == "true"
@@ -579,7 +580,7 @@ integer proc tcLinuxList(string dirS)
     // Inside the single script argument, sh handles the single quotes.
     resultI = tcLinuxCapture("sh -c "+Chr(34)+"env LC_ALL=C TZ=UTC find . -maxdepth 1 -depth -name '*[! -~]*' -exec echo U ';' -o -exec stat -c '%F|%s|%y|%n|#' -- {} + && echo TC_LIST_COMPLETE"+Chr(34))
     if not resultI
-        tcLog("tsecommander.s",582,9,"WARN",Format("Linux listing capture failed; DosIOResult: ",tcLinuxStatus," directory: ",dirS))
+        tcLog("tsecommander.s",583,9,"WARN",Format("Linux listing capture failed; DosIOResult: ",tcLinuxStatus," directory: ",dirS))
     endif
     if not ChDir(originalS)
         if resultI
@@ -673,7 +674,7 @@ integer proc tcLinuxListEnd(integer listI)
         Up()
     endif
     if GetText(1,Min(255,CurrLineLen())) <> "TC_LIST_COMPLETE" or CurrLine() < 2
-        tcLog("tsecommander.s",676,9,"WARN",Format("Linux listing missing success marker; final line ",CurrLine(),"/",NumLines(),": ",GetText(1,Min(160,CurrLineLen()))))
+        tcLog("tsecommander.s",677,9,"WARN",Format("Linux listing missing success marker; final line ",CurrLine(),"/",NumLines(),": ",GetText(1,Min(160,CurrLineLen()))))
         return(0)
     endif
     Up()
@@ -681,7 +682,7 @@ integer proc tcLinuxListEnd(integer listI)
     if tcLinuxRecord(recS) and SubStr(recS,1,1) == "d" and SubStr(recS,35,255) == "."
         return(CurrLine())
     endif
-    tcLog("tsecommander.s",684,5,"WARN",Format("Linux listing final line ",CurrLine(),"/",NumLines(),": ",GetText(1,Min(185,CurrLineLen()))))
+    tcLog("tsecommander.s",685,5,"WARN",Format("Linux listing final line ",CurrLine(),"/",NumLines(),": ",GetText(1,Min(185,CurrLineLen()))))
     return(0)
 end
 
@@ -713,7 +714,7 @@ proc tcScan(integer pI)
                     skippedI = skippedI+1
                 elseif not tcLinuxRecord(recS)
                     reasonS = "Linux directory returned an invalid record"
-                    tcLog("tsecommander.s",716,21,"WARN","Invalid Linux record: "+GetText(1,Min(210,CurrLineLen())))
+                    tcLog("tsecommander.s",717,21,"WARN","Invalid Linux record: "+GetText(1,Min(210,CurrLineLen())))
                     break
                 elseif not tcLeaf(nameS) or tcJoin(dirS,nameS) == ""
                     skippedI = skippedI+1
@@ -747,9 +748,9 @@ proc tcScan(integer pI)
     endif
     tcSort(pI)
     if GetBufferInt("valid",pI)
-        tcLog("tsecommander.s",750,9,"INFO","Scanned: "+GetBufferStr("dir",pI))
+        tcLog("tsecommander.s",751,9,"INFO","Scanned: "+GetBufferStr("dir",pI))
     else
-        tcLog("tsecommander.s",752,9,"WARN",GetBufferStr("scanError",pI))
+        tcLog("tsecommander.s",753,9,"WARN",GetBufferStr("scanError",pI))
     endif
 end
 
@@ -952,9 +953,9 @@ proc tcScan(integer pI)
     endif
     tcSort(pI)
     if GetBufferInt("valid",pI)
-        tcLog("tsecommander.s",955,9,"INFO","Scanned: "+GetBufferStr("dir",pI))
+        tcLog("tsecommander.s",956,9,"INFO","Scanned: "+GetBufferStr("dir",pI))
     else
-        tcLog("tsecommander.s",957,9,"WARN",GetBufferStr("scanError",pI))
+        tcLog("tsecommander.s",958,9,"WARN",GetBufferStr("scanError",pI))
     endif
 end
 
@@ -993,14 +994,16 @@ proc tcSpeedClear()
     endif
 end
 
-// Match filename prefixes case-insensitively, including every offscreen row.
-// Preserve all marks. Search starts at highlight and wraps around to row 2.
+// Match anywhere in a filename by default, ignoring case.
+// During typing prefer a prefix match; Ctrl+L cycles all matches in panel order.
+// Preserve marks. Search includes every offscreen row and wraps at the end.
 proc tcSpeedFind(integer nextI)
-    integer nI, currentI, startI, offsetI, rowI
-    string nameS[255]
+    integer nI, currentI, startI, offsetI, rowI, matchI = 0, posI
+    string nameS[255], needleS[255]
     if tcSpeedText == ""
         return()
     endif
+    needleS = Lower(tcSpeedText)
     GotoBufferId(tcActive)
     nI = NumLines()-1
     currentI = GetBufferInt("row",tcActive)
@@ -1016,13 +1019,20 @@ proc tcSpeedFind(integer nextI)
             rowI = 2+((startI-2+offsetI) mod nI)
             GotoLine(rowI)
             nameS = GetText(TC_NAMECOL,Max(0,CurrLineLen()-TC_NAMECOL+1))
-            if Length(nameS) >= Length(tcSpeedText) and EquiStr(SubStr(nameS,1,Length(tcSpeedText)),tcSpeedText)
-                tcMoveRow(tcActive,rowI-currentI)
-                SetBufferInt("anchor",rowI,tcActive)
-                tcStatus = "Speed: "+tcSpeedText+"  (Ctrl+L next)"
-                return()
+            posI = Pos(needleS,Lower(nameS))
+            if posI == 1 or (nextI and tcSpeedContains and posI > 0)
+                matchI = rowI
+                break
+            elseif tcSpeedContains and posI > 0 and not matchI
+                matchI = rowI
             endif
         endfor
+    endif
+    if matchI
+        tcMoveRow(tcActive,matchI-currentI)
+        SetBufferInt("anchor",matchI,tcActive)
+        tcStatus = "Speed: "+tcSpeedText+"  (Ctrl+L next)"
+        return()
     endif
     if GetBufferInt("valid",tcActive)
         tcStatus = "Speed: "+tcSpeedText+"  (no match)"
@@ -1261,7 +1271,7 @@ proc tcGo(integer pI, string pathS)
     endif
     SetBufferStr("dir",dirS,pI)
     tcStatus = ""
-    tcLog("tsecommander.s",1264,5,"INFO","Change directory: "+dirS)
+    tcLog("tsecommander.s",1274,5,"INFO","Change directory: "+dirS)
     tcScan(pI)
 end
 
@@ -1299,7 +1309,7 @@ proc tcEnter(integer pI, integer viewI)
                 AbandonFile(previewI)
                 GotoBufferId(pI)
             else
-                tcLog("tsecommander.s",1302,17,"INFO","Edit in TSE: "+pathS)
+                tcLog("tsecommander.s",1312,17,"INFO","Edit in TSE: "+pathS)
                 tcEdit = pathS
                 tcExit = 1
             endif
@@ -1370,7 +1380,7 @@ proc tcMkdir()
             tcStatus = "Name already exists."
         elseif tcWinMkdir(targetS,0)
             tcStatus = "Directory created."
-            tcLog("tsecommander.s",1373,13,"INFO","Created directory: "+targetS)
+            tcLog("tsecommander.s",1383,13,"INFO","Created directory: "+targetS)
             tcRefresh()
         else
             tcStatus = Format("Create directory failed (Windows error ",tcError(),").")
@@ -1604,7 +1614,7 @@ proc tcMkdir()
         targetS = tcJoin(dirS,inputS)
         if targetS <> "" and tcLinuxDestFree(targetS) and MkDir(targetS)
             tcStatus = "Directory created."
-            tcLog("tsecommander.s",1607,13,"INFO","Created directory: "+targetS)
+            tcLog("tsecommander.s",1617,13,"INFO","Created directory: "+targetS)
             tcRefresh()
         else
             tcStatus = "Cannot create directory (name exists or path inaccessible)."
@@ -1755,15 +1765,15 @@ end
 
 integer proc tcApply(string srcS, string dstS, string dstDirS, integer modeI)
     integer okI
-    tcLog("tsecommander.s",1758,5,"INFO",Format("Operation ",modeI," source: ",srcS))
+    tcLog("tsecommander.s",1768,5,"INFO",Format("Operation ",modeI," source: ",srcS))
     if dstS <> ""
-        tcLog("tsecommander.s",1760,9,"INFO","Destination: "+dstS)
+        tcLog("tsecommander.s",1770,9,"INFO","Destination: "+dstS)
     endif
     okI = tcApplyPlatform(srcS,dstS,dstDirS,modeI)
     if okI
-        tcLog("tsecommander.s",1764,9,"INFO","Operation completed.")
+        tcLog("tsecommander.s",1774,9,"INFO","Operation completed.")
     else
-        tcLog("tsecommander.s",1766,9,"ERROR",tcFailure)
+        tcLog("tsecommander.s",1776,9,"ERROR",tcFailure)
     endif
     return(okI)
 end
@@ -1891,7 +1901,7 @@ end
 
 proc tcChangeSort(integer modeI)
     SetBufferInt("sort",modeI,tcActive)
-    tcLog("tsecommander.s",1894,5,"INFO",Format("Sort mode: ",modeI))
+    tcLog("tsecommander.s",1904,5,"INFO",Format("Sort mode: ",modeI))
     tcSort(tcActive)
     SetBufferInt("row",1,tcActive)
     SetBufferInt("anchor",1,tcActive)
@@ -2042,7 +2052,7 @@ integer proc tcLinuxDragTarget(integer pI, integer xStartI, integer yStartI)
     integer stateI, xI, yI, heldTargetI = 0, targetI, movedI = FALSE
     integer startI = GetClockTicks(), nowI, pollsI = 0, pendingI = FALSE
     stateI = MouseStatus()
-    tcLog("tsecommander.s",2045,5,"INFO",Format("Linux drag start: MouseStatus=",stateI," MouseKey=",Query(MouseKey)," x=",Query(MouseX)-tcX," y=",Query(MouseY)-tcY))
+    tcLog("tsecommander.s",2055,5,"INFO",Format("Linux drag start: MouseStatus=",stateI," MouseKey=",Query(MouseKey)," x=",Query(MouseX)-tcX," y=",Query(MouseY)-tcY))
     if not tcLinuxLeftHeld(stateI)
         if stateI == 0
             return(0)
@@ -2065,15 +2075,15 @@ integer proc tcLinuxDragTarget(integer pI, integer xStartI, integer yStartI)
         // Some terminals never update a stationary press. Preserve ordinary
         // directory clicks, but NEVER infer a drop from the timeout.
         if tcLinuxLeftHeld(stateI) and not movedI and Query(MouseX)-tcX == xStartI and Query(MouseY)-tcY == yStartI and (nowI < startI or nowI-startI > 12 or pollsI > 60)
-            tcLog("tsecommander.s",2068,13,"INFO",Format("Linux stationary press: no release reported; click fallback, pending=",pendingI))
+            tcLog("tsecommander.s",2078,13,"INFO",Format("Linux stationary press: no release reported; click fallback, pending=",pendingI))
             return(0)
         endif
         if tcLinuxLeftHeld(stateI) and (nowI < startI or nowI-startI > 360 or pollsI > 1800)
-            tcLog("tsecommander.s",2072,13,"WARN","Linux drag timed out waiting for release")
+            tcLog("tsecommander.s",2082,13,"WARN","Linux drag timed out waiting for release")
             return(-1)
         endif
     until not tcLinuxLeftHeld(stateI)
-    tcLog("tsecommander.s",2076,5,"INFO",Format("Linux drag end: MouseStatus=",stateI," x=",Query(MouseX)-tcX," y=",Query(MouseY)-tcY," moved=",movedI," polls=",pollsI))
+    tcLog("tsecommander.s",2086,5,"INFO",Format("Linux drag end: MouseStatus=",stateI," x=",Query(MouseX)-tcX," y=",Query(MouseY)-tcY," moved=",movedI," polls=",pollsI))
     if stateI <> 0
         return(-1)
     endif
@@ -2183,7 +2193,7 @@ proc tcMouseClickAt(integer markI, integer xI, integer yI, integer interactiveI)
                 // A plain released click opens a real directory or the parent row.
                 // Modifier clicks above and a consumed/cancelled drag never open it.
                 if interactiveI and tcOpenDirClick and (kindS == "0" or kindS == "1")
-                    tcLog("tsecommander.s",2186,21,"INFO","Mouse open directory: "+tcName(pI))
+                    tcLog("tsecommander.s",2196,21,"INFO","Mouse open directory: "+tcName(pI))
                     tcEnter(pI,FALSE)
                 endif
             endif
@@ -2261,7 +2271,7 @@ end
 #endif
 
 proc tcMouseClick(integer markI)
-    tcLog("tsecommander.s",2264,5,"INFO",Format("Mouse click: mode=",markI," x=",Query(MouseX)-tcX," y=",Query(MouseY)-tcY))
+    tcLog("tsecommander.s",2274,5,"INFO",Format("Mouse click: mode=",markI," x=",Query(MouseX)-tcX," y=",Query(MouseY)-tcY))
 #ifdef LINUX
     if markI == 0 and tcMouseFallbackAt(Query(MouseX)-tcX,Query(MouseY)-tcY,FALSE)
         return()
@@ -2302,10 +2312,10 @@ proc tcHelp()
     AddLine("F4                     Edit highlighted file and exit")
     AddLine("Space / Ctrl+Space     Toggle highlighted mark")
     AddLine("Insert                 Toggle mark and advance")
-    AddLine("Type filename          Speed search entire panel")
+    AddLine("Type filename          Speed search full names across panel")
     AddLine("Ctrl+L                 Next matching filename")
-    AddLine("Backspace / Esc        Edit / clear speed prefix")
-    AddLine("Shift+Space            Space in active speed prefix")
+    AddLine("Backspace / Esc        Edit / clear speed search text")
+    AddLine("Shift+Space            Space in active speed search text")
     AddLine("Left click             Open directory; highlight file")
     AddLine("Ctrl+click / Right     Toggle mark; repeat for multiple")
     AddLine("Shift+click            Select continuous filename range")
@@ -2423,6 +2433,7 @@ proc tcSettings(string leftS, string rightS)
     tcOpenDirClick = GetProfileInt("General","openDirectoryOnClick",1,tcIni)
     tcDragEnabled = GetProfileInt("General","dragDrop",1,tcIni)
     tcSpeedEnabled = GetProfileInt("General","speedKey",1,tcIni)
+    tcSpeedContains = Lower(Trim(GetProfileStr("General","speedKeyMatch","contains",tcIni))) <> "prefix"
     tcSpeedSeconds = Max(1,Min(60,GetProfileInt("General","speedKeyTimeout",3,tcIni)))
     tcBase = GetProfileInt("Display","normal",31,tcIni)
     tcHead = GetProfileInt("Display","header",112,tcIni)
@@ -2527,7 +2538,7 @@ proc tcRun()
     string rightS[255] = ""
     string canonicalS[255] = ""
     if not tcSelfTest()
-        tcLog("tsecommander.s",2530,9,"ERROR","Internal self-test failed.")
+        tcLog("tsecommander.s",2541,9,"ERROR","Internal self-test failed.")
         Warn("TSE Commander: internal size/path self-test failed.")
         return()
     endif
@@ -2536,7 +2547,7 @@ proc tcRun()
         return()
     endif
     if not tcParseArgs(commandS,leftS,rightS)
-        tcLog("tsecommander.s",2539,9,"ERROR","Invalid startup parameters.")
+        tcLog("tsecommander.s",2550,9,"ERROR","Invalid startup parameters.")
         Warn('Usage: tsecommander [left-directory] [right-directory]. Quote spaces; arguments must total less than 128 characters.')
         return()
     endif
@@ -2589,7 +2600,7 @@ proc tcRun()
     tcRefresh()
     // Save the editor display, not a temporary panel buffer's display.
     GotoBufferId(tcOriginal)
-    if not PopWinOpen(1,1,Query(ScreenCols),Query(ScreenRows),1," TSE Commander 1.0.0.0.17 ",tcHead)
+    if not PopWinOpen(1,1,Query(ScreenCols),Query(ScreenRows),1," TSE Commander 1.0.0.0.18 ",tcHead)
         AbandonFile(tcLeft)
         AbandonFile(tcRight)
         GotoBufferId(tcOriginal)
@@ -2616,7 +2627,7 @@ proc tcRun()
 #ifdef LINUX
     if tcMouse
         mouseCursorI = SetMouseCursor(_MC_ARROW_)
-        tcLog("tsecommander.s",2619,9,"INFO",Format("Linux SetMouseCursor(_MC_ARROW_) returned ",mouseCursorI))
+        tcLog("tsecommander.s",2630,9,"INFO",Format("Linux SetMouseCursor(_MC_ARROW_) returned ",mouseCursorI))
     endif
 #endif
     while not tcExit
@@ -2637,7 +2648,7 @@ proc tcRun()
             tcMouseMode = 0
         endif
 #endif
-        // Plain ASCII letters/digits/punctuation feed the speed prefix.
+        // Plain ASCII letters/digits/punctuation feed the speed search text.
         // Space is always the mark-toggle key; Shift+Space can type a space.
         if keyI >= 33 and keyI <= 126
             tcSpeedChar(keyI)
@@ -2782,11 +2793,11 @@ end
 proc Main()
     tcFindIni()
     tcLogStart("tsecommander")
-    tcLog("tsecommander.s",2785,5,"INFO","TSE Commander 1.0.0.0.17 started.")
-    tcLog("tsecommander.s",2786,5,"INFO","CurrMacroFilename(): "+CurrMacroFilename())
-    tcLog("tsecommander.s",2787,5,"INFO","Log destination: "+tcLogPath)
+    tcLog("tsecommander.s",2796,5,"INFO","TSE Commander 1.0.0.0.18 started.")
+    tcLog("tsecommander.s",2797,5,"INFO","CurrMacroFilename(): "+CurrMacroFilename())
+    tcLog("tsecommander.s",2798,5,"INFO","Log destination: "+tcLogPath)
     tcRun()
-    tcLog("tsecommander.s",2789,5,"INFO","TSE Commander finished.")
+    tcLog("tsecommander.s",2800,5,"INFO","TSE Commander finished.")
     tcLogFinish()
 end
 #endif

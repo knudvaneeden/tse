@@ -1,5 +1,5 @@
 TSE COMMANDER
-Version 1.0.0.0.17 - 2026-12-30
+Version 1.0.0.0.18 - 2026-12-30
 Authors: Knud van Eeden and OpenAI ChatGPT
 Targets: Windows 11 Pro / TSE Pro 4.50.33; Linux / TSE 4.50.43
 
@@ -81,11 +81,11 @@ Shift+Home / End       Extend selection to first / last item
 Space / Ctrl+Space     Toggle highlighted item's selection
 Insert                 Toggle mark and advance
 Ctrl+A / Ctrl+D        Mark all / clear all
-Type filename          Speed search over the entire panel
-Ctrl+L                 Next matching filename
-Backspace              Edit speed prefix or go to parent directory
-Esc                    Clear speed prefix or exit
-Shift+Space            Insert a space in an active speed prefix
+Type part of name      Speed search anywhere in names, entire panel
+Ctrl+L                 Next matching filename (wraps)
+Backspace              Edit speed search text or go to parent directory
+Esc                    Clear speed search text or exit
+Shift+Space            Insert a space in an active speed search text
 Enter                  Open directory or edit file and exit
 F1                     Help
 F2                     Enter full absolute directory path
@@ -137,13 +137,27 @@ Windows and Linux mouse (Linux TSE 4.50.33+):
   Set mouse=0 to disable all mouse input, or dragDrop=0 to disable
   dragging while retaining clicks and scrolling.
 
+SPEED SEARCH
+============
+[General]
+speedKey=1
+speedKeyMatch=contains
+speedKeyTimeout=3
+
+Default: contains. Match a literal substring anywhere in the filename
+or directory name, case-insensitively, including every offscreen row.
+While typing, prefer a matching prefix if available. Ctrl+L visits all
+matches in panel order and wraps. Set speedKeyMatch=prefix for the
+original beginning-only behavior. Shift+Space inserts a literal space
+in a search; Space alone continues to toggle marks.
+
 LOGGING
 =======
 [General]
-logging=off
+logging=on
 
-Default: off. Set logging=on to enable session and sanity logs for
-diagnostics. 1/true are also accepted as enabled values.
+Default: on. Set logging=off to disable session and sanity logs.
+1/true are also accepted as enabled values.
 The log is written at session completion beside the executing macro
 (.mac). Keep the .s and .mac files together in the same directory:
   tsecommanderYYYYMMDDHHMMSS.log
@@ -241,12 +255,13 @@ SAFETY AND LIMITATIONS
 
 BUILD VERIFICATION
 ==================
-Linux SC32 4.50.26, 4.50.42 and 4.50.43 are used for source compilation
-checks. The Linux editor could not start in the available 32-bit user-
-mode emulation environment: SIGWINCH: Function not implemented. Thus
-runtime sanity test results are still to be obtained on a real Linux
-TSE installation. Windows branch was syntax-checked with the Linux
-SC32 compiler, but native Windows compilation/runtime remain untested.
+Version 16 was user-tested on Windows and Linux with zero failures
+in the final sanity runs. Version 17 compiled under Linux SC32 4.50.43.
+Version 18 source changes have been reviewed, but compilation and
+runtime verification are pending: the available 32-bit compiler
+cannot execute on the current build host without an emulator.
+Native Ubuntu Shift+left click and Windows e32.exe require further
+testing; the mouse implementation is unchanged in version 18.
 
 HISTORY
 =======
@@ -258,4 +273,5 @@ HISTORY
 - Linux native mouse input, experimental cross-panel drag and mouse sanity tests.
 
 - Use bracketed local include syntax in the sanity macro.
-- Version 1.0.0.0.17: logging disabled by default; enable with logging=on.
+- Version 1.0.0.0.17: logging disabled by default.
+- Version 1.0.0.0.18: full-name speed search by default, additional sanity tests, logging enabled by default.
