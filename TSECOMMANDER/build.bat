@@ -1,6 +1,6 @@
 @echo off
 setlocal
-rem TSE Commander 1.0.0.0.6 - build with TSE Pro SC32.
+rem TSE Commander 1.0.0.0.17 - build with TSE Pro SC32.
 rem Usage: build.bat ["full path to sc32.exe"]
 rem Or set TSE_SC32 below / in your environment.
 rem No other compiler or installation is required.
@@ -12,6 +12,9 @@ pushd "%~dp0" || exit /b 1
 "%TSE_SC32%" tsecommander.s
 if errorlevel 1 goto failed
 if not exist tsecommander.mac goto failed
+"%TSE_SC32%" tsecommandersanity.s
+if errorlevel 1 goto failed
+if not exist tsecommandersanity.mac goto failed
 echo tsecommander: build completed.
 popd
 exit /b 0

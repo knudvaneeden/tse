@@ -1,8 +1,9 @@
-// TSE Commander 1.0.0.0.6 - Windows, TSE Pro 4.50.33 (32-bit SAL).
-// Native SAL interface. Windows APIs only; no shell, external DLL or executable.
+// TSE Commander 1.0.0.0.17 - Windows and Linux (native SAL).
+// Linux: built-in SAL and standard OS commands; no helper script or runtime.
 // Copyright 2026 Knud van Eeden and OpenAI ChatGPT.
 // See tsecommander.txt for safety limits and test instructions.
 
+#ifndef LINUX
 dll "<kernel32.dll>"
     integer proc tcAlloc(integer addressI, integer sizeI, integer typeI, integer protectI) : "VirtualAlloc"
     integer proc tcFree(integer addressI, integer sizeI, integer typeI) : "VirtualFree"
@@ -36,23 +37,125 @@ dll "<user32.dll>"
     integer proc tcAncestor(integer hwndI, integer flagsI) : "GetAncestor"
 end
 
+#endif
+
 #define TC_DIR 16
 #define TC_LINK 1024
 #define TC_HIDDEN 2
 #define TC_SYSTEM 4
+#ifdef LINUX
+#define TC_MAXPATH 210
+#else
 #define TC_MAXPATH 220
+#endif
 #define TC_MAXDEPTH 48
 #define TC_NAMECOL 33
-#define TC_LIMIT 30000
+#define TC_LIMIT 50000
 #define TC_NT_END 0x80000006
 #define TC_NT_EMPTY 0xC000000F
 
 integer tcLeft, tcRight, tcActive, tcOriginal, tcWidth, tcHeight
-integer tcVisible, tcX, tcY, tcHist, tcRemember, tcShowHidden, tcShowSystem
-integer tcMouse, tcDragEnabled, tcExit, tcBase, tcHead, tcFocus, tcMark, tcDim
+integer tcVisible, tcHist, tcRemember, tcShowHidden
+integer tcX, tcY, tcMouse, tcDragEnabled, tcOpenDirClick = TRUE
+#ifndef LINUX
+integer tcShowSystem
+#endif
+integer tcExit, tcBase, tcHead, tcFocus, tcMark, tcDim
 string tcIni[255], tcStatus[255], tcEdit[255], tcFailure[255]
 string tcSpeedText[255] = ""
 integer tcSpeedEnabled, tcSpeedSeconds, tcSpeedTick, tcSpeedPanel
+#ifdef LINUX
+integer tcMouseMode = 0, tcMouseSource = 0
+#endif
+
+// Session and sanity logging. No log is created when configured off.
+integer tcLogEnabled = FALSE, tcLogId = 0
+string tcLogPath[255] = ""
+
+string proc tcTimestamp(integer compactI)
+    integer monthI, dayI, yearI, weekdayI, hourI, minuteI, secondI, hundredI
+    GetDate(monthI,dayI,yearI,weekdayI)
+    GetTime(hourI,minuteI,secondI,hundredI)
+    if compactI
+        return(Format(yearI:4:'0',monthI:2:'0',dayI:2:'0',hourI:2:'0',minuteI:2:'0',secondI:2:'0'))
+    endif
+    return(Format(yearI:4:'0','-',monthI:2:'0','-',dayI:2:'0',' ',hourI:2:'0',':',minuteI:2:'0',':',secondI:2:'0'))
+end
+
+proc tcFindIni()
+    string macroS[255] = CurrMacroFilename(), foundS[255] = ""
+    tcIni = SplitPath(macroS,_DRIVE_|_PATH_)+"tsecommander.ini"
+    if not FileExists(tcIni)
+        foundS = SearchPath("tsecommander.ini",Query(TSEPath),"mac")
+        if foundS <> ""
+            tcIni = foundS
+        endif
+    endif
+end
+
+proc tcLogStart(string tagS)
+    string valueS[20] = Lower(Trim(GetProfileStr("General","logging","off",tcIni)))
+    integer previousI = GetBufferId()
+    string logDirS[255] = SplitPath(CurrMacroFilename(),_DRIVE_|_PATH_)
+    tcLogEnabled = valueS == "on" or valueS == "1" or valueS == "true"
+    tcLogPath = ""
+    tcLogId = 0
+    if tcLogEnabled
+        // Keep logs beside the executing macro, not in either file panel.
+        if logDirS == ""
+            Warn("Cannot determine TSE Commander macro directory for logging.")
+            return()
+        endif
+        logDirS = AddTrailingSlash(logDirS)
+        if Length(logDirS) + Length(tagS) + 18 > 255
+            Warn("TSE Commander log path is too long.")
+            return()
+        endif
+        tcLogPath = logDirS+tagS+tcTimestamp(TRUE)+".log"
+        if FileExists(tcLogPath)
+            tcLogPath = MakeTempName(logDirS,"log")
+        endif
+        if tcLogPath == ""
+            Warn("Cannot allocate a log filename in: "+logDirS)
+            return()
+        endif
+        tcLogId = CreateTempBuffer()
+        GotoBufferId(previousI)
+        if not tcLogId
+            tcLogPath = ""
+            Warn("Cannot allocate TSE Commander log.")
+        endif
+    endif
+end
+
+proc tcLog(string sourceS, integer lineI, integer columnI, string levelS, string messageS)
+    integer previousI
+    if tcLogEnabled and tcLogId
+        previousI = GetBufferId()
+        GotoBufferId(tcLogId)
+        AddLine(Format(tcTimestamp(FALSE)," - ",sourceS," (",lineI,", ",columnI,") ",levelS," ",messageS))
+        GotoBufferId(previousI)
+    endif
+end
+
+proc tcLogFinish()
+    integer previousI = GetBufferId(), savedI = FALSE
+    if tcLogId
+        GotoBufferId(tcLogId)
+        if not FileExists(tcLogPath)
+            if SaveAs(tcLogPath,_DONT_PROMPT_)
+                savedI = FileExists(tcLogPath)
+            endif
+        endif
+        if not savedI
+            Warn("Could not save log: "+tcLogPath)
+            tcLogPath = ""
+        endif
+        AbandonFile(tcLogId)
+        tcLogId = 0
+        GotoBufferId(previousI)
+    endif
+end
 
 integer proc tcOther()
     if tcActive == tcLeft
@@ -65,11 +168,11 @@ string proc tcJoin(string pathS, string nameS)
     if Length(pathS) == 0
         return("")
     endif
-    if SubStr(pathS, Length(pathS), 1) <> '\'
+    if SubStr(pathS, Length(pathS), 1) <> GetDirSeparator()
         if Length(pathS) + Length(nameS) + 1 > TC_MAXPATH
             return("")
         endif
-        return(pathS + '\' + nameS)
+        return(pathS + GetDirSeparator() + nameS)
     endif
     if Length(pathS) + Length(nameS) > TC_MAXPATH
         return("")
@@ -93,6 +196,7 @@ integer proc tcASCII(string valueS)
     return(TRUE)
 end
 
+#ifndef LINUX
 integer proc tcLeaf(string nameS)
     integer iI
     string stemS[255], cS[1]
@@ -298,6 +402,359 @@ string proc tcParent(string pathS)
     return(SubStr(pathS,1,3))
 end
 
+#else
+forward proc tcSort(integer pI)
+integer tcLinuxStatus = 0
+// Linux native SAL backend. GNU find/stat are invoked directly, not via a script.
+integer proc tcLinuxCapture(string commandS)
+    integer previousI = GetBufferId(), outputI = CreateTempBuffer(), oldI, okI
+    if not outputI
+        return(0)
+    endif
+    oldI = Set(CaptureId,outputI)
+    okI = FALSE
+    tcLinuxStatus = -1
+    if Query(CaptureId) == outputI
+        okI = Capture(commandS,_STDOUT_|_STDERR_)
+        tcLinuxStatus = DosIOResult()
+    endif
+    Set(CaptureId,oldI)
+    GotoBufferId(previousI)
+    if not okI
+        AbandonFile(outputI)
+        return(0)
+    endif
+    return(outputI)
+end
+
+string proc tcLinuxOne(string commandS)
+    integer previousI = GetBufferId(), outputI = tcLinuxCapture(commandS)
+    string resultS[255] = ""
+    if outputI
+        GotoBufferId(outputI)
+        BegFile()
+        EndFile()
+        if NumLines() == 1 or (NumLines() == 2 and CurrLineLen() == 0)
+            BegFile()
+            resultS = GetText(1,Min(255,CurrLineLen()))
+        endif
+        AbandonFile(outputI)
+        GotoBufferId(previousI)
+    endif
+    return(resultS)
+end
+
+// Do not pass names with shell metacharacters, wildcards or control bytes.
+integer proc tcLeaf(string nameS)
+    integer iI
+    string cS[1] = ""
+    if not tcASCII(nameS) or nameS == "." or nameS == ".." or Length(nameS) > TC_MAXPATH
+        return(FALSE)
+    endif
+    if SubStr(nameS,Length(nameS),1) == " "
+        return(FALSE)
+    endif
+    for iI = 1 to Length(nameS)
+        cS = SubStr(nameS,iI,1)
+        if Pos(cS,"/\\*?"+Chr(34)+Chr(39)+"$`!;&|<>(){}[]")
+            return(FALSE)
+        endif
+    endfor
+    return(TRUE)
+end
+
+integer proc tcLinuxLexical(string pathS)
+    integer iI, startI = 2
+    if not tcASCII(pathS) or Length(pathS) > TC_MAXPATH or SubStr(pathS,1,1) <> "/"
+        return(FALSE)
+    endif
+    if pathS == "/"
+        return(TRUE)
+    endif
+    for iI = 2 to Length(pathS)+1
+        if iI > Length(pathS) or SubStr(pathS,iI,1) == "/"
+            if not tcLeaf(SubStr(pathS,startI,iI-startI))
+                return(FALSE)
+            endif
+            startI = iI+1
+        endif
+    endfor
+    return(TRUE)
+end
+
+string proc tcLinuxType(string pathS)
+    if not tcLinuxLexical(pathS)
+        return("")
+    endif
+    return(tcLinuxOne('env LC_ALL=C stat -c %F -- "'+pathS+'"'))
+end
+
+integer proc tcSafePath(string pathS)
+    integer iI
+    string kindS[255] = ""
+    if not tcLinuxLexical(pathS)
+        return(FALSE)
+    endif
+    for iI = 2 to Length(pathS)
+        if SubStr(pathS,iI,1) == "/"
+            if tcLinuxType(SubStr(pathS,1,iI-1)) <> "directory"
+                return(FALSE)
+            endif
+        endif
+    endfor
+    kindS = tcLinuxType(pathS)
+    return(kindS == "directory" or kindS == "regular file" or kindS == "regular empty file")
+end
+
+string proc tcDirectory(string inputS)
+    string resultS[255] = inputS
+    while Length(resultS) > 1 and SubStr(resultS,Length(resultS),1) == "/"
+        resultS = SubStr(resultS,1,Length(resultS)-1)
+    endwhile
+    if tcSafePath(resultS) and tcLinuxType(resultS) == "directory"
+        return(resultS)
+    endif
+    return("")
+end
+
+string proc tcParent(string pathS)
+    integer iI
+    for iI = Length(pathS) downto 2
+        if SubStr(pathS,iI,1) == "/"
+            return(SubStr(pathS,1,iI-1))
+        endif
+    endfor
+    return("/")
+end
+
+string proc tcLinuxIdentity(string pathS)
+    string resultS[255] = ""
+    integer iI
+    if not tcSafePath(pathS)
+        return("")
+    endif
+    resultS = tcLinuxOne('env LC_ALL=C stat -c %d:%i -- "'+pathS+'"')
+    if not Pos(":",resultS)
+        return("")
+    endif
+    for iI = 1 to Length(resultS)
+        if not Pos(SubStr(resultS,iI,1),"0123456789:")
+            return("")
+        endif
+    endfor
+    return(resultS)
+end
+
+// Compare inode/device identifiers of each ancestor, including bind aliases.
+integer proc tcUnder(string parentS, string childS)
+    string identityS[255] = tcLinuxIdentity(parentS), walkS[255] = childS, currentS[255] = ""
+    if identityS == "" or not tcSafePath(childS)
+        return(TRUE)
+    endif
+    repeat
+        currentS = tcLinuxIdentity(walkS)
+        if currentS == "" or currentS == identityS
+            return(TRUE)
+        endif
+        if walkS == "/"
+            return(FALSE)
+        endif
+        walkS = tcParent(walkS)
+    until FALSE
+    return(TRUE)
+end
+
+// Return a listing in a separate buffer. Root record precedes the success marker.
+// Use stat -c (one line per argument), not find -printf with backslash escapes.
+// Non-ASCII/control names are represented only by U, without the raw name.
+integer proc tcLinuxList(string dirS)
+    string originalS[255] = CurrDir()
+    integer resultI = 0
+    if not tcSafePath(dirS) or not ChDir(dirS)
+        return(0)
+    endif
+    // DosIOResult() can retain the errno of an earlier filesystem call.
+    // Only the shell, after find/stat actually succeeds, emits this marker.
+    // TSE Capture groups double-quoted argv arguments, not single-quoted ones.
+    // Inside the single script argument, sh handles the single quotes.
+    resultI = tcLinuxCapture("sh -c "+Chr(34)+"env LC_ALL=C TZ=UTC find . -maxdepth 1 -depth -name '*[! -~]*' -exec echo U ';' -o -exec stat -c '%F|%s|%y|%n|#' -- {} + && echo TC_LIST_COMPLETE"+Chr(34))
+    if not resultI
+        tcLog("tsecommander.s",582,9,"WARN",Format("Linux listing capture failed; DosIOResult: ",tcLinuxStatus," directory: ",dirS))
+    endif
+    if not ChDir(originalS)
+        if resultI
+            AbandonFile(resultI)
+        endif
+        return(0)
+    endif
+    return(resultI)
+end
+
+// Decode the captured stat record into the internal fixed-width format.
+// The final marker preserves trailing spaces and detects truncation.
+string proc tcLinuxDecodeRecord(string inputS)
+    string rawS[255] = inputS, kindS[1] = "", sizeS[20] = "", dateS[10] = "", nameS[255] = "", typeS[32] = ""
+    integer posI
+    if Length(rawS) < 1
+        return("")
+    endif
+    if rawS == "U"
+        return("U")
+    endif
+    if Length(rawS) < 2 or SubStr(rawS,Length(rawS)-1,2) <> "|#"
+        return("")
+    endif
+    rawS = SubStr(rawS,1,Length(rawS)-2)
+    posI = Pos("|",rawS)
+    if posI < 2 or posI > 33
+        return("")
+    endif
+    typeS = SubStr(rawS,1,posI-1)
+    rawS = SubStr(rawS,posI+1,255)
+    posI = Pos("|",rawS)
+    if posI < 2 or posI > 21
+        return("")
+    endif
+    sizeS = SubStr(rawS,1,posI-1)
+    rawS = SubStr(rawS,posI+1,255)
+    posI = Pos("|",rawS)
+    if posI < 11
+        return("")
+    endif
+    dateS = SubStr(rawS,1,10)
+    nameS = SubStr(rawS,posI+1,255)
+    if nameS <> "."
+        if SubStr(nameS,1,2) <> "./"
+            return("")
+        endif
+        nameS = SubStr(nameS,3,255)
+    endif
+    if nameS == "" or Length(nameS) > 221
+        return("")
+    endif
+    kindS = "l"
+    case typeS
+        when "directory" kindS = "d"
+        when "regular file", "regular empty file" kindS = "f"
+    endcase
+    return(kindS+" "+Format(sizeS:20)+" "+dateS+" "+nameS)
+end
+
+string proc tcLinuxReadRecord()
+    integer lenI = CurrLineLen()
+    if lenI < 1 or lenI > 255
+        return("")
+    endif
+    return(tcLinuxDecodeRecord(GetText(1,lenI)))
+end
+
+integer proc tcLinuxRecord(string recS)
+    integer iI
+    string sizeS[20] = Trim(SubStr(recS,3,20))
+    if Length(recS) < 35 or SubStr(recS,2,1) <> " " or SubStr(recS,23,1) <> " " or SubStr(recS,34,1) <> " " or sizeS == ""
+        return(FALSE)
+    endif
+    if not Pos(SubStr(recS,1,1),"dflbcpsD")
+        return(FALSE)
+    endif
+    for iI = 1 to Length(sizeS)
+        if not Pos(SubStr(sizeS,iI,1),"0123456789")
+            return(FALSE)
+        endif
+    endfor
+    return(TRUE)
+end
+
+integer proc tcLinuxListEnd(integer listI)
+    string recS[255] = ""
+    GotoBufferId(listI)
+    EndFile()
+    if CurrLineLen() == 0 and CurrLine() > 1
+        Up()
+    endif
+    if GetText(1,Min(255,CurrLineLen())) <> "TC_LIST_COMPLETE" or CurrLine() < 2
+        tcLog("tsecommander.s",676,9,"WARN",Format("Linux listing missing success marker; final line ",CurrLine(),"/",NumLines(),": ",GetText(1,Min(160,CurrLineLen()))))
+        return(0)
+    endif
+    Up()
+    recS = tcLinuxReadRecord()
+    if tcLinuxRecord(recS) and SubStr(recS,1,1) == "d" and SubStr(recS,35,255) == "."
+        return(CurrLine())
+    endif
+    tcLog("tsecommander.s",684,5,"WARN",Format("Linux listing final line ",CurrLine(),"/",NumLines(),": ",GetText(1,Min(185,CurrLineLen()))))
+    return(0)
+end
+
+proc tcScan(integer pI)
+    integer listI, endI, iI, skippedI = 0, countI = 0
+    string dirS[255] = GetBufferStr("dir",pI), recS[255] = "", nameS[255] = "", kindS[1] = "", sizeS[20] = "", reasonS[255] = ""
+    GotoBufferId(pI)
+    EmptyBuffer()
+    AddLine("0 " + Format("":20,"":10) + "..")
+    SetBufferInt("row",1,pI)
+    SetBufferInt("anchor",1,pI)
+    SetBufferInt("top",1,pI)
+    SetBufferInt("valid",FALSE,pI)
+    SetBufferInt("skips",0,pI)
+    SetBufferInt("marked",0,pI)
+    SetBufferStr("scanError","",pI)
+    listI = tcLinuxList(dirS)
+    if listI
+        endI = tcLinuxListEnd(listI)
+        if not endI
+            reasonS = "Linux directory enumeration failed"
+        else
+            for iI = 1 to endI-1
+                GotoBufferId(listI)
+                GotoLine(iI)
+                recS = tcLinuxReadRecord()
+                nameS = SubStr(recS,35,255)
+                if recS == "U"
+                    skippedI = skippedI+1
+                elseif not tcLinuxRecord(recS)
+                    reasonS = "Linux directory returned an invalid record"
+                    tcLog("tsecommander.s",716,21,"WARN","Invalid Linux record: "+GetText(1,Min(210,CurrLineLen())))
+                    break
+                elseif not tcLeaf(nameS) or tcJoin(dirS,nameS) == ""
+                    skippedI = skippedI+1
+                elseif tcShowHidden or SubStr(nameS,1,1) <> "."
+                    kindS = "3"
+                    case SubStr(recS,1,1)
+                        when "d" kindS = "1"
+                        when "f" kindS = "2"
+                    endcase
+                    sizeS = Trim(SubStr(recS,3,20))
+                    GotoBufferId(pI)
+                    if countI >= TC_LIMIT or not AddLine(kindS+" "+Format(sizeS:20:'0')+SubStr(recS,24,10)+nameS)
+                        reasonS = Format("Listing limit (",TC_LIMIT,") or buffer error")
+                        break
+                    endif
+                    countI = countI+1
+                endif
+            endfor
+        endif
+        AbandonFile(listI)
+    else
+        reasonS = "Cannot enumerate directory"
+    endif
+    GotoBufferId(pI)
+    SetBufferInt("skips",skippedI,pI)
+    if reasonS == ""
+        SetBufferInt("valid",TRUE,pI)
+    else
+        SetBufferStr("scanError",reasonS,pI)
+        tcStatus = "Incomplete listing: "+reasonS
+    endif
+    tcSort(pI)
+    if GetBufferInt("valid",pI)
+        tcLog("tsecommander.s",750,9,"INFO","Scanned: "+GetBufferStr("dir",pI))
+    else
+        tcLog("tsecommander.s",752,9,"WARN",GetBufferStr("scanError",pI))
+    endif
+end
+
+#endif
+
 // Unsigned 64-bit size converted to decimal without overflowing SAL integers.
 string proc tcSize(integer hiI, integer loI)
     integer iI, jI, digitI, carryI, valI, wordI
@@ -326,12 +783,15 @@ string proc tcSize(integer hiI, integer loI)
     return(decS)
 end
 
+#ifndef LINUX
 string proc tcDate(integer mI)
     if tcTime(AdjPtr(mI,24),AdjPtr(mI,1100))
         return(Format(PeekWord(AdjPtr(mI,1100)):4:'0','-',PeekWord(AdjPtr(mI,1102)):2:'0','-',PeekWord(AdjPtr(mI,1106)):2:'0'))
     endif
     return("----------")
 end
+
+#endif
 
 // Fixed columns: type(1), tag(2), size(3..22), UTC date(23..32), name(33..).
 proc tcSort(integer pI)
@@ -363,6 +823,7 @@ proc tcSort(integer pI)
     PopBlock()
 end
 
+#ifndef LINUX
 // Directory handle opened synchronously with FILE_LIST_DIRECTORY.
 // NtQueryDirectoryFile returns NTSTATUS directly; the normal end of
 // the list cannot be mistaken for an error by a separate DLL call.
@@ -490,7 +951,14 @@ proc tcScan(integer pI)
         tcStatus = "Incomplete listing: " + reasonS
     endif
     tcSort(pI)
+    if GetBufferInt("valid",pI)
+        tcLog("tsecommander.s",955,9,"INFO","Scanned: "+GetBufferStr("dir",pI))
+    else
+        tcLog("tsecommander.s",957,9,"WARN",GetBufferStr("scanError",pI))
+    endif
 end
+
+#endif
 
 proc tcRefresh()
     tcScan(tcLeft)
@@ -556,7 +1024,11 @@ proc tcSpeedFind(integer nextI)
             endif
         endfor
     endif
-    tcStatus = "Speed: "+tcSpeedText+"  (no match)"
+    if GetBufferInt("valid",tcActive)
+        tcStatus = "Speed: "+tcSpeedText+"  (no match)"
+    else
+        tcStatus = "Speed: "+tcSpeedText+"  (not found in incomplete listing)"
+    endif
 end
 
 proc tcSpeedChar(integer keyI)
@@ -760,7 +1232,11 @@ proc tcDraw()
     VGotoXY(1,1)
     ClrScr()
     Set(Attr,oldAttrI)
+#ifdef LINUX
+    tcField(1,1," TSE Commander  |  Tab: switch  |  Alt+F1/F2: paths  |  F1: help",tcWidth,tcHead)
+#else
     tcField(1,1," TSE Commander  |  Tab: switch  |  Alt+F1/F2: drives  |  F1: help",tcWidth,tcHead)
+#endif
     tcPanel(tcLeft,1,splitI-1)
     tcPanel(tcRight,splitI+1,tcWidth-splitI)
     for rI = 2 to 4+tcVisible
@@ -768,7 +1244,11 @@ proc tcDraw()
     endfor
     tcField(1,tcHeight-3,tcStatus,tcWidth,tcBase)
     tcField(1,tcHeight-2,"Highlighted: "+highlightedS,tcWidth,tcBase)
+#ifdef LINUX
+    tcField(1,tcHeight-1,"[F11 Range]  [F12 Copy]  Right-click/Space: Mark  Type: Search",tcWidth,tcHead)
+#else
     tcField(1,tcHeight-1,"Type: Speed search  Space: Mark  Ctrl/Shift+Click: Select  Drag: Copy",tcWidth,tcHead)
+#endif
     tcField(1,tcHeight,"F1 Help F2 Path F3 View F4 Edit F5 Copy F6 Move F7 MkDir F8 Del F9 Sort F10 Exit",tcWidth,tcHead)
     UnBufferVideo()
 end
@@ -781,6 +1261,7 @@ proc tcGo(integer pI, string pathS)
     endif
     SetBufferStr("dir",dirS,pI)
     tcStatus = ""
+    tcLog("tsecommander.s",1264,5,"INFO","Change directory: "+dirS)
     tcScan(pI)
 end
 
@@ -818,6 +1299,7 @@ proc tcEnter(integer pI, integer viewI)
                 AbandonFile(previewI)
                 GotoBufferId(pI)
             else
+                tcLog("tsecommander.s",1302,17,"INFO","Edit in TSE: "+pathS)
                 tcEdit = pathS
                 tcExit = 1
             endif
@@ -833,15 +1315,16 @@ proc tcPath(integer pI)
     string inputS[255] = GetBufferStr("dir",pI)
     integer acceptedI
     if tcHist
-        acceptedI = Ask("Directory (absolute drive path):",inputS,tcHist)
+        acceptedI = Ask("Directory (absolute path):",inputS,tcHist)
     else
-        acceptedI = Ask("Directory (absolute drive path):",inputS)
+        acceptedI = Ask("Directory (absolute path):",inputS)
     endif
     if acceptedI
         tcGo(pI,inputS)
     endif
 end
 
+#ifndef LINUX
 proc tcDrive(integer pI)
     integer maskI, iI
     string listS[80] = "", inputS[255] = ""
@@ -861,6 +1344,13 @@ proc tcDrive(integer pI)
     endif
 end
 
+#else
+proc tcDrive(integer pI)
+    tcPath(pI)
+end
+#endif
+
+#ifndef LINUX
 proc tcMkdir()
     string inputS[255] = "", targetS[255], dirS[255]
     dirS = GetBufferStr("dir",tcActive)
@@ -880,6 +1370,7 @@ proc tcMkdir()
             tcStatus = "Name already exists."
         elseif tcWinMkdir(targetS,0)
             tcStatus = "Directory created."
+            tcLog("tsecommander.s",1373,13,"INFO","Created directory: "+targetS)
             tcRefresh()
         else
             tcStatus = Format("Create directory failed (Windows error ",tcError(),").")
@@ -892,7 +1383,7 @@ end
 integer proc tcTree(string srcS, string dstS, integer modeI, integer protectI, integer depthI)
     integer aI, mI, hI, statusI, firstI, resultI, errorI
     string nameS[255], childS[255], targetS[255]
-    if depthI > TC_MAXDEPTH or not tcSafePath(srcS)
+    if depthI > TC_MAXDEPTH or MacroStackAvail() < 3500 or not tcSafePath(srcS)
         tcFailure = "Unsafe, changed, or too-deep path: " + srcS
         return(FALSE)
     endif
@@ -1019,7 +1510,7 @@ integer proc tcGuard(string srcS, string destinationDirS, integer destructiveI)
     return(TRUE)
 end
 
-integer proc tcApply(string srcS, string dstS, string dstDirS, integer modeI)
+integer proc tcApplyPlatform(string srcS, string dstS, string dstDirS, integer modeI)
     integer aI, flagsI, errorI
     tcFailure = ""
     if not tcSafePath(srcS) or not tcGuard(srcS,dstDirS,modeI <> 1)
@@ -1064,6 +1555,217 @@ integer proc tcApply(string srcS, string dstS, string dstDirS, integer modeI)
         tcFailure = "Cross-volume directory move is disabled; copy, verify, then delete."
     endif
     return(FALSE)
+end
+
+#else
+integer proc tcLinuxDestFree(string pathS)
+    integer previousI = GetBufferId(), listI, endI, iI, freeI = TRUE
+    string parentS[255] = tcParent(pathS), nameS[255] = "", recS[255] = ""
+    if not tcLinuxLexical(pathS) or pathS == "/"
+        return(FALSE)
+    endif
+    nameS = SubStr(pathS,Length(parentS)+1,255)
+    if parentS <> "/"
+        nameS = SubStr(nameS,2,255)
+    endif
+    listI = tcLinuxList(parentS)
+    if not listI
+        return(FALSE)
+    endif
+    endI = tcLinuxListEnd(listI)
+    if not endI
+        freeI = FALSE
+    else
+        for iI = 1 to endI-1
+            GotoLine(iI)
+            recS = tcLinuxReadRecord()
+            if recS <> "U" and (not tcLinuxRecord(recS) or SubStr(recS,35,255) == nameS)
+                freeI = FALSE
+                break
+            endif
+        endfor
+    endif
+    AbandonFile(listI)
+    GotoBufferId(previousI)
+    return(freeI)
+end
+
+proc tcMkdir()
+    string inputS[255] = "", targetS[255] = "", dirS[255] = GetBufferStr("dir",tcActive)
+    if not GetBufferInt("valid",tcActive) or not tcSafePath(dirS)
+        tcStatus = "Current directory is not available."
+        return()
+    endif
+    if Ask("New directory name:",inputS)
+        if not tcLeaf(inputS)
+            tcStatus = "Invalid directory name."
+            return()
+        endif
+        targetS = tcJoin(dirS,inputS)
+        if targetS <> "" and tcLinuxDestFree(targetS) and MkDir(targetS)
+            tcStatus = "Directory created."
+            tcLog("tsecommander.s",1607,13,"INFO","Created directory: "+targetS)
+            tcRefresh()
+        else
+            tcStatus = "Cannot create directory (name exists or path inaccessible)."
+        endif
+    endif
+end
+
+// Recursive native SAL operations; enumerate every child independently of filters.
+integer proc tcTree(string srcS, string dstS, integer modeI, integer protectI, integer depthI)
+    integer previousI = GetBufferId(), listI, endI, iI, okI = TRUE
+    string recS[255] = "", nameS[255] = "", childS[255] = "", targetS[255] = ""
+    if depthI > TC_MAXDEPTH or MacroStackAvail() < 3500 or not tcSafePath(srcS)
+        tcFailure = "Unsafe, inaccessible or too-deep path: "+srcS
+        return(FALSE)
+    endif
+    if protectI and GetBufferId(srcS)
+        tcFailure = "File open in TSE: "+srcS
+        return(FALSE)
+    endif
+    if tcLinuxType(srcS) <> "directory"
+        if modeI == 0
+            return(TRUE)
+        elseif modeI == 1
+            if tcLinuxDestFree(dstS) and CopyFile(srcS,dstS,FALSE)
+                return(TRUE)
+            endif
+        elseif EraseDiskFile(srcS)
+            return(TRUE)
+        endif
+        tcFailure = "File operation failed: "+srcS
+        return(FALSE)
+    endif
+    // No copy/delete through mount points (including same-device bind mounts).
+    if tcLinuxOne('env LC_ALL=C mountpoint -- "'+srcS+'"') <> (srcS+" is not a mountpoint")
+        tcFailure = "Mount point or unresolved mount status: "+srcS
+        return(FALSE)
+    endif
+    listI = tcLinuxList(srcS)
+    if not listI
+        tcFailure = "Cannot enumerate: "+srcS
+        return(FALSE)
+    endif
+    endI = tcLinuxListEnd(listI)
+    if not endI
+        tcFailure = "Incomplete directory: "+srcS
+        okI = FALSE
+    elseif modeI == 1
+        if not tcLinuxDestFree(dstS) or not MkDir(dstS)
+            tcFailure = "Cannot create destination: "+dstS
+            okI = FALSE
+        endif
+    endif
+    if okI
+        for iI = 1 to endI-1
+            GotoBufferId(listI)
+            GotoLine(iI)
+            recS = tcLinuxReadRecord()
+            nameS = SubStr(recS,35,255)
+            if not tcLinuxRecord(recS) or not tcLeaf(nameS) or not Pos(SubStr(recS,1,1),"df")
+                tcFailure = "Unsupported entry or link in "+srcS
+                okI = FALSE
+                break
+            endif
+            childS = tcJoin(srcS,nameS)
+            targetS = ""
+            if dstS <> ""
+                targetS = tcJoin(dstS,nameS)
+                if targetS == ""
+                    tcFailure = "Destination path too long."
+                    okI = FALSE
+                    break
+                endif
+            endif
+            if childS == "" or not tcTree(childS,targetS,modeI,protectI,depthI+1)
+                if childS == ""
+                    tcFailure = "Source path too long."
+                endif
+                okI = FALSE
+                break
+            endif
+        endfor
+    endif
+    AbandonFile(listI)
+    GotoBufferId(previousI)
+    if okI and modeI == 2
+        if not RmDir(srcS)
+            tcFailure = "Cannot remove directory: "+srcS
+            okI = FALSE
+        endif
+    endif
+    return(okI)
+end
+
+integer proc tcGuard(string srcS, string destinationDirS, integer destructiveI)
+    if destinationDirS <> "" and tcUnder(srcS,destinationDirS)
+        tcFailure = "Destination is inside source or cannot be resolved."
+        return(FALSE)
+    endif
+    if destructiveI
+        if tcUnder(srcS,GetBufferStr("dir",tcLeft)) or tcUnder(srcS,GetBufferStr("dir",tcRight))
+            tcFailure = "Source contains an open panel or cannot be resolved."
+            return(FALSE)
+        endif
+    endif
+    return(TRUE)
+end
+
+integer proc tcApplyPlatform(string srcS, string dstS, string dstDirS, integer modeI)
+    string srcIdS[255] = "", dstIdS[255] = "", identityS[255] = ""
+    tcFailure = ""
+    if srcS == "/" or not tcSafePath(srcS) or not tcGuard(srcS,dstDirS,modeI <> 1)
+        if tcFailure == ""
+            tcFailure = "Source is unsafe or no longer exists."
+        endif
+        return(FALSE)
+    endif
+    if modeI <> 3 and (not tcSafePath(dstDirS) or not tcLinuxDestFree(dstS))
+        tcFailure = "Destination exists or is inaccessible: "+dstS
+        return(FALSE)
+    endif
+    if not tcTree(srcS,dstS,0,modeI <> 1,0)
+        return(FALSE)
+    endif
+    if modeI == 1
+        return(tcTree(srcS,dstS,1,FALSE,0))
+    elseif modeI == 3
+        return(tcTree(srcS,"",2,TRUE,0))
+    endif
+    identityS = tcLinuxIdentity(srcS)
+    srcIdS = GetToken(identityS,":",1)
+    dstIdS = GetToken(tcLinuxIdentity(dstDirS),":",1)
+    if srcIdS == "" or srcIdS <> dstIdS
+        tcFailure = "Cross-filesystem move refused; copy, verify, then delete."
+        return(FALSE)
+    endif
+    if tcLinuxDestFree(dstS) and RenameDiskFile(srcS,dstS)
+        if tcLinuxIdentity(dstS) == identityS and not FileExists(srcS)
+            return(TRUE)
+        endif
+        tcFailure = "Rename reported success but identity verification failed. Inspect both panels."
+        return(FALSE)
+    endif
+    tcFailure = "Move or rename failed: "+srcS
+    return(FALSE)
+end
+
+#endif
+
+integer proc tcApply(string srcS, string dstS, string dstDirS, integer modeI)
+    integer okI
+    tcLog("tsecommander.s",1758,5,"INFO",Format("Operation ",modeI," source: ",srcS))
+    if dstS <> ""
+        tcLog("tsecommander.s",1760,9,"INFO","Destination: "+dstS)
+    endif
+    okI = tcApplyPlatform(srcS,dstS,dstDirS,modeI)
+    if okI
+        tcLog("tsecommander.s",1764,9,"INFO","Operation completed.")
+    else
+        tcLog("tsecommander.s",1766,9,"ERROR",tcFailure)
+    endif
+    return(okI)
 end
 
 // Perform a batch using a stable snapshot of the displayed marks. No overwrite.
@@ -1189,6 +1891,7 @@ end
 
 proc tcChangeSort(integer modeI)
     SetBufferInt("sort",modeI,tcActive)
+    tcLog("tsecommander.s",1894,5,"INFO",Format("Sort mode: ",modeI))
     tcSort(tcActive)
     SetBufferInt("row",1,tcActive)
     SetBufferInt("anchor",1,tcActive)
@@ -1212,6 +1915,16 @@ integer proc tcPanelAt(integer xI, integer yI)
     return(tcRight)
 end
 
+// Only an opposite panel is a valid drop target. Shared with sanity tests.
+integer proc tcDropTarget(integer pI, integer xI, integer yI)
+    integer targetI = tcPanelAt(xI,yI)
+    if targetI and targetI <> pI
+        return(targetI)
+    endif
+    return(0)
+end
+
+#ifndef LINUX
 // The actual held state comes from user32. MouseStatus refreshes the
 // TSE screen-cell coordinates. Guard against dropping outside the window
 // or after loss of focus; never trigger a copy merely on a click.
@@ -1292,7 +2005,7 @@ integer proc tcDrag(integer pI, integer xStartI, integer yStartI, integer useMar
     MouseStatus()
     xI = Query(MouseX)-tcX
     yI = Query(MouseY)-tcY
-    targetI = tcPanelAt(xI,yI)
+    targetI = tcDropTarget(pI,xI,yI)
     if tcForeground() <> rootI or not tcPointerOver(rootI)
         tcStatus = "Drag cancelled."
         return(TRUE)
@@ -1314,20 +2027,129 @@ integer proc tcDrag(integer pI, integer xStartI, integer yStartI, integer useMar
     return(FALSE)
 end
 
-// markI: 0 ordinary press (possibly drag), 1 Ctrl/right toggle,
-// 2 Shift contiguous range from the most recent selection anchor.
-proc tcMouseClick(integer markI)
-    integer xI, yI, pI, lineI, useMarksI
-    string kindS[1]
+#else
+
+// Linux 4.50.43 can return a button mask rather than a GetKey() value.
+integer proc tcLinuxLeftHeld(integer stateI)
+    return(stateI == 1 or stateI == <LeftBtn>)
+end
+
+// Linux terminals may report mouse movement and release through native SAL.
+// Require a held left button over the destination AND release there. Never
+// trust a stale mouse position alone; a missed release cannot block forever.
+// 0 = ordinary click, -1 = cancelled, positive = opposite panel buffer id.
+integer proc tcLinuxDragTarget(integer pI, integer xStartI, integer yStartI)
+    integer stateI, xI, yI, heldTargetI = 0, targetI, movedI = FALSE
+    integer startI = GetClockTicks(), nowI, pollsI = 0, pendingI = FALSE
+    stateI = MouseStatus()
+    tcLog("tsecommander.s",2045,5,"INFO",Format("Linux drag start: MouseStatus=",stateI," MouseKey=",Query(MouseKey)," x=",Query(MouseX)-tcX," y=",Query(MouseY)-tcY))
+    if not tcLinuxLeftHeld(stateI)
+        if stateI == 0
+            return(0)
+        endif
+        return(-1)
+    endif
+    repeat
+        xI = Query(MouseX)-tcX
+        yI = Query(MouseY)-tcY
+        if xI <> xStartI or yI <> yStartI
+            movedI = TRUE
+        endif
+        heldTargetI = tcDropTarget(pI,xI,yI)
+        Delay(1)
+        // Let TSE check the terminal input without consuming a keyboard event.
+        pendingI = KeyPressed()
+        stateI = MouseStatus()
+        pollsI = pollsI+1
+        nowI = GetClockTicks()
+        // Some terminals never update a stationary press. Preserve ordinary
+        // directory clicks, but NEVER infer a drop from the timeout.
+        if tcLinuxLeftHeld(stateI) and not movedI and Query(MouseX)-tcX == xStartI and Query(MouseY)-tcY == yStartI and (nowI < startI or nowI-startI > 12 or pollsI > 60)
+            tcLog("tsecommander.s",2068,13,"INFO",Format("Linux stationary press: no release reported; click fallback, pending=",pendingI))
+            return(0)
+        endif
+        if tcLinuxLeftHeld(stateI) and (nowI < startI or nowI-startI > 360 or pollsI > 1800)
+            tcLog("tsecommander.s",2072,13,"WARN","Linux drag timed out waiting for release")
+            return(-1)
+        endif
+    until not tcLinuxLeftHeld(stateI)
+    tcLog("tsecommander.s",2076,5,"INFO",Format("Linux drag end: MouseStatus=",stateI," x=",Query(MouseX)-tcX," y=",Query(MouseY)-tcY," moved=",movedI," polls=",pollsI))
+    if stateI <> 0
+        return(-1)
+    endif
     xI = Query(MouseX)-tcX
     yI = Query(MouseY)-tcY
+    targetI = tcDropTarget(pI,xI,yI)
+    if movedI and targetI and targetI == heldTargetI
+        return(targetI)
+    endif
+    if movedI or xI <> xStartI or yI <> yStartI
+        return(-1)
+    endif
+    return(0)
+end
+
+integer proc tcDrag(integer pI, integer xStartI, integer yStartI, integer useMarksI)
+    integer targetI
+    if not tcDragEnabled
+        return(FALSE)
+    endif
+    targetI = tcLinuxDragTarget(pI,xStartI,yStartI)
+    if targetI > 0
+        tcActive = pI
+        tcStatus = "Drop: confirm copy to the other panel."
+        tcBatch(1,useMarksI)
+        return(TRUE)
+    elseif targetI < 0
+        tcStatus = "Drag cancelled; use F12 Copy then click opposite panel, or F5."
+        return(TRUE)
+    endif
+    return(FALSE)
+end
+
+#endif
+
+// Parent rows and drag-disabled directories still wait for a stationary
+// release when the platform reports held-button state.
+integer proc tcDirectoryClickReleased(integer pI, integer xI, integer yI)
+#ifdef LINUX
+    if not tcDragEnabled
+        // Explicitly disabled dragging: ordinary clicks do not need a hold.
+        return(TRUE)
+    endif
+    return(tcLinuxDragTarget(pI,xI,yI) == 0)
+#else
+    integer rootI = tcForeground(), startI = GetClockTicks(), nowI
+    while tcPrimaryDown()
+        MouseStatus()
+        if tcForeground() <> rootI or Query(MouseX)-tcX <> xI or Query(MouseY)-tcY <> yI or (tcAsyncKey(27) & 0x8000)
+            return(FALSE)
+        endif
+        Delay(1)
+        nowI = GetClockTicks()
+        if nowI < startI or nowI-startI > 360
+            return(FALSE)
+        endif
+    endwhile
+    MouseStatus()
+    return(tcForeground() == rootI and Query(MouseX)-tcX == xI and Query(MouseY)-tcY == yI)
+#endif
+end
+
+// markI: 0 ordinary press (possibly drag), 1 Ctrl/right toggle,
+// 2 Shift contiguous range from the most recent selection anchor.
+// interactiveI: 0 = test selection only; 1 = real mouse event;
+// 2 = simulated released click for directory-navigation tests.
+proc tcMouseClickAt(integer markI, integer xI, integer yI, integer interactiveI)
+    integer pI, lineI, useMarksI
+    string kindS[1]
     pI = tcPanelAt(xI,yI)
     if not pI or yI > 3+tcVisible
         return()
     endif
     tcActive = pI
     if yI == 2
-        if not markI
+        if not markI and interactiveI == 1
             tcPath(pI)
         endif
     elseif yI >= 4
@@ -1344,17 +2166,117 @@ proc tcMouseClick(integer markI)
                 tcRange(pI)
             else
                 useMarksI = GetText(2,1) == "*"
-                if kindS == "1" or kindS == "2"
+                if interactiveI == 1 and (kindS == "1" or kindS == "2")
                     if tcDrag(pI,xI,yI,useMarksI)
                         return()
                     endif
                 endif
-                // A plain click selects only the pointed item implicitly.
+                if interactiveI == 1 and tcOpenDirClick and (kindS == "0" or (kindS == "1" and not tcDragEnabled))
+                    if not tcDirectoryClickReleased(pI,xI,yI)
+                        tcStatus = "Directory click cancelled."
+                        return()
+                    endif
+                endif
                 // Do this AFTER drag detection so a marked group can be dragged.
                 tcSelection(pI,2)
                 SetBufferInt("anchor",lineI,pI)
+                // A plain released click opens a real directory or the parent row.
+                // Modifier clicks above and a consumed/cancelled drag never open it.
+                if interactiveI and tcOpenDirClick and (kindS == "0" or kindS == "1")
+                    tcLog("tsecommander.s",2186,21,"INFO","Mouse open directory: "+tcName(pI))
+                    tcEnter(pI,FALSE)
+                endif
             endif
         endif
+    endif
+end
+
+#ifdef LINUX
+// Native key code wins; keyboard flags can recover a modifier if the
+// terminal reports it separately from the mouse key.
+integer proc tcMouseMarkMode(integer keyI, integer flagsI)
+    if keyI == <Shift LeftBtn>
+        return(2)
+    elseif keyI == <Ctrl LeftBtn> or keyI == <RightBtn>
+        return(1)
+    elseif keyI == <LeftBtn>
+        if flagsI & (_LEFT_SHIFT_KEY_|_RIGHT_SHIFT_KEY_)
+            return(2)
+        elseif flagsI & _CTRL_KEY_
+            return(1)
+        endif
+    endif
+    return(0)
+end
+
+proc tcMouseArm(integer modeI)
+    if tcMouseMode == modeI
+        tcMouseMode = 0
+        tcStatus = "Mouse action cancelled."
+    else
+        tcMouseMode = modeI
+        tcMouseSource = tcActive
+        if modeI == 1
+            tcStatus = "Range: click the last file in this panel (Esc cancels)."
+        else
+            tcStatus = "Copy: click opposite panel to confirm (Esc cancels)."
+        endif
+    endif
+end
+
+// One-shot mouse alternatives for terminals without modifiers or drag.
+// testI prevents any real file operation; copy target uses the same guard.
+integer proc tcMouseFallbackAt(integer xI, integer yI, integer testI)
+    integer modeI, sourceI, targetI
+    if yI == tcHeight-1 and xI >= 1 and xI <= 23
+        if xI <= 11
+            tcMouseArm(1)
+        elseif xI >= 14
+            tcMouseArm(2)
+        endif
+        return(TRUE)
+    endif
+    modeI = tcMouseMode
+    if not modeI
+        return(FALSE)
+    endif
+    sourceI = tcMouseSource
+    tcMouseMode = 0
+    targetI = tcPanelAt(xI,yI)
+    if modeI == 1 and targetI == sourceI and yI >= 4 and yI <= 3+tcVisible
+        tcMouseClickAt(2,xI,yI,FALSE)
+        tcStatus = "Range selected."
+    elseif modeI == 2 and tcDropTarget(sourceI,xI,yI)
+        tcActive = sourceI
+        if testI
+            tcStatus = "Copy target accepted (test only)."
+        else
+            tcBatch(1,TRUE)
+        endif
+    else
+        tcStatus = "Mouse action cancelled."
+    endif
+    return(TRUE)
+end
+#endif
+
+proc tcMouseClick(integer markI)
+    tcLog("tsecommander.s",2264,5,"INFO",Format("Mouse click: mode=",markI," x=",Query(MouseX)-tcX," y=",Query(MouseY)-tcY))
+#ifdef LINUX
+    if markI == 0 and tcMouseFallbackAt(Query(MouseX)-tcX,Query(MouseY)-tcY,FALSE)
+        return()
+    endif
+    tcMouseMode = 0
+#endif
+    tcMouseClickAt(markI,Query(MouseX)-tcX,Query(MouseY)-tcY,TRUE)
+end
+
+// The wheel scrolls the panel beneath the pointer, not the other panel.
+proc tcMouseWheelAt(integer xI, integer yI, integer deltaI)
+    integer pI = tcPanelAt(xI,yI)
+    if pI
+        tcActive = pI
+        tcMoveRow(pI,deltaI)
     endif
 end
 
@@ -1371,7 +2293,11 @@ proc tcHelp()
     AddLine("Enter                  Open directory or edit file and exit")
     AddLine("Backspace              Parent directory")
     AddLine("F2                     Enter full directory path")
+#ifdef LINUX
+    AddLine("Alt+F1 / Alt+F2        Enter left / right absolute path")
+#else
     AddLine("Alt+F1 / Alt+F2        Select left / right drive")
+#endif
     AddLine("F3                     Read-only disk preview (up to 1 MiB)")
     AddLine("F4                     Edit highlighted file and exit")
     AddLine("Space / Ctrl+Space     Toggle highlighted mark")
@@ -1380,11 +2306,21 @@ proc tcHelp()
     AddLine("Ctrl+L                 Next matching filename")
     AddLine("Backspace / Esc        Edit / clear speed prefix")
     AddLine("Shift+Space            Space in active speed prefix")
+    AddLine("Left click             Open directory; highlight file")
     AddLine("Ctrl+click / Right     Toggle mark; repeat for multiple")
     AddLine("Shift+click            Select continuous filename range")
+    AddLine("Wheel                  Scroll the panel under the pointer")
     AddLine("Shift+Up/Down          Extend or shrink anchored range")
     AddLine("Ctrl+Up/Down           Move highlight without changing marks")
+#ifndef LINUX
     AddLine("Drag item across       Copy; confirm before writing")
+#else
+    AddLine("Linux: mouse support requires TSE 4.50.33+ and terminal support.")
+    AddLine("Drag item across*      Experimental; confirm copy before writing")
+    AddLine("Click F11 Range, then same-panel end row (or press F11).")
+    AddLine("Click F12 Copy, then opposite panel (or press F12).")
+    AddLine("Right-click toggles marks; Esc cancels pending mouse action.")
+#endif
     AddLine("Ctrl+A / Ctrl+D        Mark all / clear all")
     AddLine("F5 / F6                Copy / move to other panel")
     AddLine("Shift+F6               Rename highlighted item")
@@ -1480,8 +2416,11 @@ proc tcSettings(string leftS, string rightS)
     endif
     tcRemember = GetProfileInt("General","rememberDirectories",1,tcIni)
     tcShowHidden = GetProfileInt("General","showHidden",1,tcIni)
+#ifndef LINUX
     tcShowSystem = GetProfileInt("General","showSystem",0,tcIni)
+#endif
     tcMouse = GetProfileInt("General","mouse",1,tcIni)
+    tcOpenDirClick = GetProfileInt("General","openDirectoryOnClick",1,tcIni)
     tcDragEnabled = GetProfileInt("General","dragDrop",1,tcIni)
     tcSpeedEnabled = GetProfileInt("General","speedKey",1,tcIni)
     tcSpeedSeconds = Max(1,Min(60,GetProfileInt("General","speedKeyTimeout",3,tcIni)))
@@ -1492,7 +2431,11 @@ proc tcSettings(string leftS, string rightS)
     tcDim = GetProfileInt("Display","link",23,tcIni)
     defaultS = tcDirectory(CurrDir())
     if defaultS == ""
+#ifdef LINUX
+        defaultS = tcDirectory("/")
+#else
         defaultS = tcDirectory("C:\")
+#endif
     endif
     dirS = tcDirectory(GetProfileStr("LeftPanel","directory",defaultS,tcIni))
     if dirS == ""
@@ -1542,15 +2485,18 @@ integer proc tcSelfTest()
     if tcParseArgs('"C:\left',leftS,rightS) or tcParseArgs('C:\a D:\b E:\c',leftS,rightS)
         return(FALSE)
     endif
+#ifndef LINUX
     if not tcDirComplete(TC_NT_END,FALSE) or not tcDirComplete(TC_NT_EMPTY,TRUE) or tcDirComplete(TC_NT_EMPTY,FALSE) or tcDirComplete(0xC0000022,FALSE)
         return(FALSE)
     endif
+#endif
     if tcFit("abcdef",4) <> "abc~" or tcFit("a",3) <> "a  "
         return(FALSE)
     endif
     if tcSize(0,0) <> "0" or tcSize(0,-1) <> "4294967295" or tcSize(1,0) <> "4294967296" or tcSize(-1,-1) <> "18446744073709551615"
         return(FALSE)
     endif
+#ifndef LINUX
     if not tcLeaf("folder name.txt") or tcLeaf("..") or tcLeaf("CON.txt") or tcLeaf("a/b") or tcLeaf("bad.")
         return(FALSE)
     endif
@@ -1560,16 +2506,28 @@ integer proc tcSelfTest()
     if not tcUnder("volume\folder","volume\folder\child") or tcUnder("volume\folder","volume\folder2")
         return(FALSE)
     endif
+#else
+    if not tcLeaf("folder name.txt") or tcLeaf("..") or tcLeaf("a/b") or tcLeaf("a*")
+        return(FALSE)
+    endif
+    if tcJoin("/","test") <> "/test" or tcParent("/test") <> "/" or tcParent("/") <> "/"
+        return(FALSE)
+    endif
+#endif
     return(TRUE)
 end
 
-proc Main()
+proc tcRun()
     integer keyI, cursorI, tempI
+#ifdef LINUX
+    integer mouseCursorI = 0
+#endif
     string commandS[255] = Query(MacroCmdLine)
     string leftS[255] = ""
     string rightS[255] = ""
     string canonicalS[255] = ""
     if not tcSelfTest()
+        tcLog("tsecommander.s",2530,9,"ERROR","Internal self-test failed.")
         Warn("TSE Commander: internal size/path self-test failed.")
         return()
     endif
@@ -1578,6 +2536,7 @@ proc Main()
         return()
     endif
     if not tcParseArgs(commandS,leftS,rightS)
+        tcLog("tsecommander.s",2539,9,"ERROR","Invalid startup parameters.")
         Warn('Usage: tsecommander [left-directory] [right-directory]. Quote spaces; arguments must total less than 128 characters.')
         return()
     endif
@@ -1621,12 +2580,16 @@ proc Main()
     tcEdit = ""
     tcSpeedText = ""
     tcSpeedPanel = 0
+#ifdef LINUX
+    tcMouseMode = 0
+    tcMouseSource = 0
+#endif
     tcStatus = "Ready. Operations use marked items or the highlighted item."
     tcSettings(leftS,rightS)
     tcRefresh()
     // Save the editor display, not a temporary panel buffer's display.
     GotoBufferId(tcOriginal)
-    if not PopWinOpen(1,1,Query(ScreenCols),Query(ScreenRows),1," TSE Commander 1.0.0.0.6 ",tcHead)
+    if not PopWinOpen(1,1,Query(ScreenCols),Query(ScreenRows),1," TSE Commander 1.0.0.0.17 ",tcHead)
         AbandonFile(tcLeft)
         AbandonFile(tcRight)
         GotoBufferId(tcOriginal)
@@ -1650,6 +2613,12 @@ proc Main()
         return()
     endif
     cursorI = SetCursorOff()
+#ifdef LINUX
+    if tcMouse
+        mouseCursorI = SetMouseCursor(_MC_ARROW_)
+        tcLog("tsecommander.s",2619,9,"INFO",Format("Linux SetMouseCursor(_MC_ARROW_) returned ",mouseCursorI))
+    endif
+#endif
     while not tcExit
         if tcMouse
             HideMouse()
@@ -1657,8 +2626,17 @@ proc Main()
         tcDraw()
         if tcMouse
             ShowMouse()
+#ifdef LINUX
+            SetMouseCursor(_MC_ARROW_)
+#endif
         endif
         keyI = GetKey(_EQUATEENHANCED_KBD_)
+#ifdef LINUX
+        // Any unrelated input cancels a queued mouse action.
+        if keyI <> <LeftBtn> and keyI <> <F11> and keyI <> <F12> and keyI <> <Escape>
+            tcMouseMode = 0
+        endif
+#endif
         // Plain ASCII letters/digits/punctuation feed the speed prefix.
         // Space is always the mark-toggle key; Shift+Space can type a space.
         if keyI >= 33 and keyI <= 126
@@ -1669,12 +2647,29 @@ proc Main()
             endif
             case keyI
             when <Escape>
+#ifdef LINUX
+                if tcMouseMode
+                    tcMouseMode = 0
+                    tcStatus = "Mouse action cancelled."
+                elseif tcSpeedText <> ""
+#else
                 if tcSpeedText <> ""
+#endif
                     tcSpeedClear()
                 else
                     tcExit = 1
                 endif
             when <F10> tcExit = 1
+#ifdef LINUX
+            when <F11>
+                if tcMouse
+                    tcMouseArm(1)
+                endif
+            when <F12>
+                if tcMouse
+                    tcMouseArm(2)
+                endif
+#endif
             when <Ctrl l>
                 if tcSpeedText <> ""
                     tcSpeedTick = GetClockTicks()
@@ -1736,7 +2731,11 @@ proc Main()
             when <Alt F2> tcDrive(tcRight)
             when <LeftBtn>
                 if tcMouse
+#ifdef LINUX
+                    tcMouseClick(tcMouseMarkMode(keyI,GetKeyFlags()))
+#else
                     tcMouseClick(0)
+#endif
                 endif
             when <Shift LeftBtn>
                 if tcMouse
@@ -1748,16 +2747,21 @@ proc Main()
                 endif
             when <WheelUp>
                 if tcMouse
-                    tcMoveRow(tcActive,-3)
+                    tcMouseWheelAt(Query(MouseX)-tcX,Query(MouseY)-tcY,-3)
                 endif
             when <WheelDown>
                 if tcMouse
-                    tcMoveRow(tcActive,3)
+                    tcMouseWheelAt(Query(MouseX)-tcX,Query(MouseY)-tcY,3)
                 endif
             endcase
         endif
     endwhile
     tcSave()
+#ifdef LINUX
+    if mouseCursorI
+        SetMouseCursor(mouseCursorI)
+    endif
+#endif
     PopWinClose()
     if cursorI
         SetCursorOn()
@@ -1773,3 +2777,16 @@ proc Main()
         endif
     endif
 end
+
+#ifndef TC_SANITY
+proc Main()
+    tcFindIni()
+    tcLogStart("tsecommander")
+    tcLog("tsecommander.s",2785,5,"INFO","TSE Commander 1.0.0.0.17 started.")
+    tcLog("tsecommander.s",2786,5,"INFO","CurrMacroFilename(): "+CurrMacroFilename())
+    tcLog("tsecommander.s",2787,5,"INFO","Log destination: "+tcLogPath)
+    tcRun()
+    tcLog("tsecommander.s",2789,5,"INFO","TSE Commander finished.")
+    tcLogFinish()
+end
+#endif

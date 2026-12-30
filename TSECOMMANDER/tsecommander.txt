@@ -1,302 +1,261 @@
 TSE COMMANDER
-Version 1.0.0.0.6 - 2026-12-27
-Target: The SemWare Editor Professional 4.50.33 / Windows 11 Pro
+Version 1.0.0.0.17 - 2026-12-30
 Authors: Knud van Eeden and OpenAI ChatGPT
+Targets: Windows 11 Pro / TSE Pro 4.50.33; Linux / TSE 4.50.43
 
 INSTALLATION
 ============
+All application and test code is SAL. No Python, C, C#, PowerShell,
+Wine, additional language runtime, or separately compiled helper is
+required. Windows uses native Windows APIs; Linux uses native SAL
+file operations and the standard Linux utilities env, stat, find,
+mountpoint (GNU coreutils/findutils and util-linux). These are called
+from the SAL source, not a separate script. The Linux sanity test also
+uses standard ln and rm for a link fixture. No additional compiler is
+required other than SC32. The source selects Linux via the compiler's
+predefined LINUX symbol. Compile separately for each platform.
 
-1. Unzip the four files into a directory of your choice.
-2. Run build.bat from CMD or TCC. SC32.EXE must be available to the
-   command processor. You may instead supply its full path:
+Windows:
+  Unzip into a directory of your choice. Run build.bat from CMD or TCC,
+  or compile the two source files directly with:
+      sc32 tsecommander.s
+      sc32 tsecommandersanity.s
+  You can specify build.bat "F:\WORDPROC\TSE\SC32.EXE" if needed.
+  Copy the resulting .mac files and tsecommander.ini into a TSE macro
+  search directory. Keep both .s files together when compiling.
+  After an update, restart TSE to discard cached macro code. Use the
+  full path of the newly compiled macro if old copies also exist.
 
-       build.bat "F:\WORDPROC\TSE\SC32.EXE"
+Linux:
+  Copy the two .s files and tsecommander.ini into the tse directory.
+  cd tse
+  ./sc32 tsecommander.s
+  ./sc32 tsecommandersanity.s
+  ./e -etsecommander.mac
+  ./e -etsecommandersanity.mac
+  Alternatively place the compiled .mac files and ini in the mac
+  subdirectory. A terminal of at least 84 columns and 22 rows is needed
+  for the two-panel interface. The sanity test does not use this layout.
 
-   Alternatively, compile directly: sc32 tsecommander.s
-
-3. Put tsecommander.mac and tsecommander.ini together in a TSE macro
-   search directory (for example the MAC subdirectory of TSE).
-4. In TSE, press Alt+M (Execute Macro) and enter tsecommander, or use
-   your preferred ExecuteMacro key/menu.
-5. The editor must have at least 84 columns and 22 rows. Widen it
-   for longer names. On the first run, test in disposable directories.
-
-No separate executable, .NET compiler, PowerShell, external DLL, or
-third-party tool is required. The Windows kernel32.dll, ntdll.dll and user32.dll system APIs are
-used for filesystem and drag-and-drop operations; the two-panel interface is written
-in native SAL. The source is not compiled in this distribution.
-
-USAGE
-=====
+  If stat, find or mountpoint is missing or fails, Linux filesystem
+  operations are refused rather than assuming an incomplete listing
+  is complete. There are no installation-time downloads by the macro.
 
 STARTUP PARAMETERS
-------------------
+==================
+In the TSE Execute Macro prompt (Alt+M), enter e.g.:
 
-In TSE's Execute Macro prompt (Alt+M), enter any of:
-
+  Windows:
     tsecommander
-    tsecommander F:\BBC\TAAL
     tsecommander F:\BBC\TAAL G:\LANGUAGE\COMPUTER
     tsecommander "C:\Program Files" "D:\My Documents"
     tsecommander "" "D:\My Documents"
 
-The optional first argument sets the left directory, the second the
-right directory. A missing argument or "" retains the corresponding
-INI default. Use absolute drive-letter paths and double quotes for
-paths with spaces. A trailing backslash within double quotes is
-literal, not an escape character. Both explicit paths are validated;
-an invalid argument, unmatched quote, or extra argument aborts the
-launch instead of silently opening an unintended directory.
+  Linux:
+    tsecommander
+    tsecommander /home/knud /tmp
+    tsecommander "/home/knud/My Documents" /tmp
+    tsecommander "" /tmp
 
-From another SAL macro, including PROJ0200:
+The first argument selects the left panel, the second the right panel.
+Missing arguments or an empty quoted argument use the stored defaults.
+Keep the combined argument text below 128 characters. Explicit paths
+are validated before opening the panels. Invalid parameters abort the
+launch. With rememberDirectories=1 the final paths are saved in the INI.
 
-    ExecMacro('tsecommander F:\BBC\TAAL G:\LANGUAGE\COMPUTER')
-    ExecMacro('tsecommander "C:\Program Files" "D:\My Documents"')
+From another SAL macro, e.g. PROJ0200:
+  ExecMacro('tsecommander /home/knud /tmp')
+  ExecMacro('tsecommander F:\BBC\TAAL G:\LANGUAGE\COMPUTER')
 
-The native TSE MacroCmdLine variable has a documented 128-character
-capacity. Keep the combined argument text (including quotes and
-spaces) below 128 characters; a boundary-length string is rejected
-to avoid using a potentially truncated directory. No separate
-command-line parameter extension or -p option is required.
-
-Startup arguments override the INI directories for this session.
-When rememberDirectories=1, the directories in use at exit are saved
-as usual; with rememberDirectories=0 the stored defaults remain.
-
-TSE Commander covers the whole available TSE editor display, inside
-a one-character outer border. All interior rows are cleared and
-painted. The function-key bar is on the last interior row; the
-preceding rows show mouse hints, the highlighted name and status.
-The original editor window is restored when the macro exits.
-If you resize the TSE window, exit and restart the macro.
-
-The left and right panels independently display directories. The
-highlighted green row and the > indicator identify the active panel.
-Directories are shown in brackets; ! and <LINK> indicate a reparse
-point that cannot be entered or operated on.
-
-File sizes are bytes; modification dates are UTC. Very large sizes
-that do not fit the display column are abbreviated. The highlighted
-name is repeated on the bottom line. Paths and names can be clipped
-on screen without changing the actual filename used in operations.
-A tilde (~) indicates clipped display text.
-
-Selecting and navigating
-------------------------
+OPERATION
+=========
 Tab / Shift+Tab        Switch active panel
 Left / Right           Activate corresponding panel
 Up / Down              Move highlight and set range anchor
-Ctrl+Up / Ctrl+Down    Move highlight without changing existing marks
+Ctrl+Up / Ctrl+Down    Move highlight without changing marks
 Shift+Up / Shift+Down  Extend or shrink a continuous selection
-Shift+PgUp/PgDn        Extend or shrink a selection by one page
-Shift+Home/End         Extend selection to first/last row
-Space / Ctrl+Space     Toggle mark on highlighted item (no advance)
-Page Up / Page Down    Scroll one page
+PgUp / PgDn            Scroll one page
+Shift+PgUp / PgDn      Extend selection by one page
 Home / End             First / last entry
-Enter                  Open directory; on file, edit in TSE and exit
-Backspace              Parent directory
-F2                     Enter full absolute directory path
-Alt+F1 / Alt+F2        Show drive letters; enter letter for left/right
-Insert                 Toggle mark on item and advance
-Ctrl+A                 Mark all supported items in active panel
-Ctrl+D                 Clear marks in active panel
-Ctrl+U                 Swap complete panels
-Ctrl+R                 Refresh both panels (clears marks)
-
-Speedkey / incremental filename search
---------------------------------------
-Type letters, digits or punctuation to locate a filename or directory
-by its prefix, ignoring case. Search covers the full active panel list,
-not only visible rows, and wraps from bottom to top. The highlight
-scrolls into view automatically. Existing marks remain unchanged.
-
-For example, type "spell" to jump to SPELLLEX or spellchk.s.
-Keep typing to narrow the match.
-Ctrl+L                 Jump to next match (wraps)
-Backspace              Remove last character of active prefix
-Escape                 Clear prefix; Escape again exits
-Shift+Space            Enter a space in an active prefix
-Space                  Toggle the highlighted row, clear prefix
-
-A pause of speedKeyTimeout seconds (default 3) starts a new prefix
-on the next typed character. Backspace/Escape still edit/clear the
-displayed prefix until another action clears it. Switch panels,
-navigate or use a file operation to end the current search.
-The search covers supported, currently listed entries only; hidden/
-system filters and the existing filename limitations still apply.
-
-Mouse
------
-Left click a row: activate its panel and select the item alone
-(existing marks clear on release if no drag takes place).
-Ctrl+left click a row: toggle its mark without clearing other marks;
-repeat on different rows for a noncontiguous selection.
-Shift+left click: select the continuous range from the most recent
-plain or Ctrl click (or ordinary keyboard navigation) to the clicked
-row. Repeated Shift selections retain the anchor. Parent and link
-entries cannot be marked. Right click also toggles a mark.
-Left click the path heading: enter a new directory.
-Mouse wheel: scroll the active panel. Enter opens the focused item.
-
-Drag-and-drop (enabled by default)
-----------------------------------
-1. Highlight a file or mark several using Ctrl+click or Shift+click.
-2. Hold the left mouse button on a file and drag into the other panel.
-3. Release anywhere in the other panel's directory display.
-4. Confirm the copy. Existing targets are never overwritten.
-
-Dragging a marked file copies the whole marked group. Dragging an
-unmarked file copies only that file, even if other rows are marked.
-Both left-to-right and right-to-left are supported. Release outside
-the opposite panel to cancel the drag. The drop destination is that
-panel's current directory, not an individual child folder under
-the mouse pointer. Drag-and-drop performs COPY only, not MOVE;
-use F6 for moving. The same confirmation and safety checks as F5
-apply. Mouse double-click opening is not yet implemented.
-
-File operations
----------------
+Shift+Home / End       Extend selection to first / last item
+Space / Ctrl+Space     Toggle highlighted item's selection
+Insert                 Toggle mark and advance
+Ctrl+A / Ctrl+D        Mark all / clear all
+Type filename          Speed search over the entire panel
+Ctrl+L                 Next matching filename
+Backspace              Edit speed prefix or go to parent directory
+Esc                    Clear speed prefix or exit
+Shift+Space            Insert a space in an active speed prefix
+Enter                  Open directory or edit file and exit
 F1                     Help
-F3                     Read-only disk preview (up to 1 MiB)
-F4                     Edit file in normal TSE ring and exit commander
-F5                     Copy marked item(s) to other panel
-F6                     Move marked item(s) to other panel
-Shift+F6               Rename highlighted item in its own directory
-F7                     Create a named subdirectory in active panel
-F8                     Permanently delete marked item(s)
-F9                     Cycle name, size, date sort (ascending)
-Ctrl+F3                Sort by name
-Ctrl+F5                Sort by modification date
-Ctrl+F6                Sort by size
-F10 / Escape           Exit commander
+F2                     Enter full absolute directory path
+Alt+F1 / Alt+F2        Windows drive choice; Linux directory path
+F3                     Read-only text preview (up to 1 MiB)
+F4                     Edit highlighted file in TSE
+F5                     Copy marked items or highlighted item
+F6                     Move marked items or highlighted item
+Shift+F6               Rename highlighted item
+F7                     New directory
+F8                     Permanent delete (two confirmations)
+F9                     Cycle name, size and date sorting
+Ctrl+F3 / F5 / F6      Sort by name / date / size
+Ctrl+U                 Swap panels
+Ctrl+R                 Refresh both panels (clears marks)
+F10                    Exit
 
-If no items are marked, F5/F6/F8 operate on the highlighted item.
-Otherwise all marked items in the active panel are used, NOT merely
-the highlighted item. The other panel's marks are not used. Directories
-are grouped before ordinary files, with the parent entry first.
+Windows and Linux mouse (Linux TSE 4.50.33+):
+  Left click a directory or [..] to open it. Left click a file to
+  highlight it. Click a panel heading to change path.
+  openDirectoryOnClick=0 restores highlight-only directory clicks.
+  Ctrl+left click or right click toggles individual marks.
+  Shift+left click selects an anchored continuous range.
+  Drag an item or marked group to the opposite panel; release and
+  confirm copying. Drop targets the opposite panel's current folder.
+  Mouse wheel scrolls the panel beneath the pointer.
+  Linux uses native SAL mouse events and position queries. Linux drag
+  is experimental: it requires the terminal to report a held left
+  button over the destination and a release at that destination.
+  The Linux 4.50.43 raw MouseStatus left-button mask (1) is accepted.
+  A moving drag without a verified release is cancelled; a stationary
+  press with no release report falls back to an ordinary click. The usual copy
+  confirmation and filesystem safety checks still apply.
+  Terminal-dependent wheel events, Ctrl/Shift combinations or drag
+  events may be unavailable. Linux offers click-only alternatives:
+  right-click toggles marks; click [F11 Range] then an end row in the
+  same panel; select or mark sources, click [F12 Copy], then click
+  the opposite panel and confirm. F11/F12 also work as keyboard keys.
+  Esc cancels the pending action. Windows drag continues to use Win32.
+  Linux attempts modifier recovery through GetKeyFlags(). Physical
+  mouse logs include raw/effective key codes, flags, and drag states.
+  TSE is asked for an arrow mouse cursor under Linux. The terminal or
+  desktop may still control the visible pointer and show an I-beam.
+  For XTerm, use -xrm "XTerm*pointerShape: left_ptr" at launch.
+  XTerm can intercept Ctrl+left for its own menu and Shift+left for
+  terminal selection; the official xterm manual describes shiftEscape
+  and the VT100 translations resource. These are terminal settings.
+  INI [General]: mouse=1, dragDrop=1 (both enabled by default).
+  Set mouse=0 to disable all mouse input, or dragDrop=0 to disable
+  dragging while retaining clicks and scrolling.
 
-F3 displays the saved disk file in a temporary read-only list, then
-returns to the commander. F4/Enter exits the commander and opens the
-file in the normal TSE ring so it can be edited. Run the macro again
-to return to the last saved panel directories.
+LOGGING
+=======
+[General]
+logging=off
+
+Default: off. Set logging=on to enable session and sanity logs for
+diagnostics. 1/true are also accepted as enabled values.
+The log is written at session completion beside the executing macro
+(.mac). Keep the .s and .mac files together in the same directory:
+  tsecommanderYYYYMMDDHHMMSS.log
+  tsecommandersanityYYYYMMDDHHMMSS.log
+A unique fallback name is used if a log name already exists. The
+macro directory must be writable. The current directory and panel
+paths do not determine the log location. No existing log is overwritten.
+The saved log's existence is checked before its path is reported.
+The log records the exact CurrMacroFilename() value and log destination.
+When logging is enabled, the sanity tests verify that the log path
+has the same directory. With logging off, this one check is skipped;
+all other sanity tests remain available.
+Linux directory listings use GNU find and batched stat records with
+an end marker, rather than find printf newline escapes. Invalid or
+failed listings remain blocked for file operations and are logged.
+An explicit completion marker emitted by the shell after a successful
+find/stat command is required. DosIOResult() is diagnostic only,
+because it may retain an earlier filesystem error. The shell's script
+argument is double-quoted for TSE Capture, with single quotes inside
+the script for the find and stat arguments.
+
+Format (local date and time, source file and source position):
+  YYYY-MM-DD HH:MM:SS - filename (linenumber, columnnumber) INFO|WARN|ERROR <message>
+Example (illustrative, not a test result):
+  2026-12-30 19:00:00 - tsecommandersanity.s (65, 5) INFO PASS: Create source text file
+
+AUTOMATIC SANITY TESTS
+======================
+Compile tsecommandersanity.s, then execute tsecommandersanity.mac.
+The sanity source includes the real application source and exercises
+its functions, not a separate implementation. It automatically makes
+a unique temporary tree with file contents, nested and empty folders.
+It tests parser/path/size helpers, scanning both panels, hidden files,
+parent/path navigation, marks and range selection, speed search,
+sorting, speedkey typing beyond 30,000 entries, preview-style file
+loading, copying both directions,
+recursive copying, no-overwrite/no-merge, copy into own descendant
+refusal, protection of open files and panel folders, file and directory
+move and rename, recursive deletion, refresh, and on Linux the
+symbolic-link guard. In addition, the automatic mouse logic tests
+inject coordinates into the actual application handlers and verify:
+  - panel and heading hit-testing; ignored outside and divider clicks;
+  - opening a directory/parent by a normal click in either panel;
+  - highlight, toggle, multiple marking, and Shift range selection;
+  - switching panels, empty-row clicks, scroll and clamp behavior;
+  - valid opposite-panel drops and rejected same-panel/outside drops.
+Successful tests clean up the temporary tree;
+failures retain the test tree for inspection. Enable logging=on for
+individual check results in the log; the summary is always displayed. Optional physical mouse event test:
+  From the TSE Execute Macro prompt (Alt+M), enter:
+      tsecommandersanity mouse
+  During the automatic tests, this also opens a disposable test view.
+  Follow the instructions: left click, right click, Ctrl+left click,
+  Shift+left click, wheel down, and (Linux only) drag left to right.
+  With logging=on, each step logs actual key, expected key, and popup-relative x/y.
+  Press Escape to skip the remaining interactive steps. No files are
+  copied by this mouse event test. Linux drag failure indicates that
+  native gesture detection needs further testing on your terminal.
+  Automatic tests alone cannot establish that the real terminal sends
+  mouse events. Interactive dialogs and Windows physical drag still
+  need manual testing. Do not
+use important data for initial interactive filesystem tests.
 
 SAFETY AND LIMITATIONS
 ======================
+- F5/F6 confirm before changes. F8 permanently deletes, not to the
+  Recycle Bin or Trash; it requires confirmation and the word DELETE.
+- Existing destinations are refused. No merging. Stop on first failure;
+  earlier successes and partial copies/deletes are not rolled back.
+- A recursive preflight precedes tree operations. Links, reparse points,
+  unsupported names and special entries in a selected tree are refused.
+  Linux also refuses crossing a mount point inside a copied/deleted tree.
+- Copy includes hidden/system children and empty directories, regardless
+  of displayed filters. Linux dot names are hidden when showHidden=0.
+- Windows files can move across volumes; directory moves across volumes
+  are refused. Linux refuses all cross-filesystem moves. Use copy,
+  independently verify contents, and only then delete if desired.
+- Windows path limit 220 characters; Linux 210. Printable ASCII only.
+  Windows reserved names, Linux special shell/wildcard characters (and
+  names ending with spaces) are refused. Linux uses absolute / paths;
+  Windows uses absolute drive-letter paths. Symbolic links are not
+  followed. Linux paths are case-sensitive; speed search ignores case.
+- The 50,000 row limit and true scan errors mark a panel incomplete;
+  mutations from incomplete listings are refused. Unsupported entries
+  are counted; tree operations refuse unsupported descendants.
+- Depth limit 48, with additional available macro-stack guard. Directory
+  copy is a data copy; no promise of ACL, owner, extended attributes or
+  directory timestamps preservation. Linux no system-file attribute.
+- No transaction, rollback, undo, overwrite mode or synchronization.
+  Do not operate on a tree being modified concurrently by other programs.
+  The preflight checks are not designed to prevent filesystem races.
+- No need to change the TSE working directory manually. Linux enumerates
+  via temporary ChDir and restores the previous directory afterward.
+- On initial Linux deployment, test on disposable data before production.
 
-- F5/F6 ask before making changes. F8 asks for confirmation and for
-  the literal word DELETE. F8 deletes PERMANENTLY, not to Recycle Bin.
-  Make backups and test using nonessential data before using F8.
-- Existing destination files and directories are never intentionally
-  overwritten or merged. On the first conflict or failure, processing
-  stops; inspect both panels. Earlier successful operations and
-  partially copied/deleted trees are not rolled back.
-- Recursive copy and permanent deletion perform a preflight scan.
-  Directory moves/renames similarly check their contents. Symbolic
-  links, junctions and other reparse points are refused, including
-  in ancestor paths. Unsupported names inside a tree cause refusal.
-- Moves of files between Windows volumes use MoveFileEx with copy
-  allowed. Directory moves between volumes are deliberately refused:
-  use F5, independently verify all copied data, then F8 if desired.
-- Source paths are checked against both open panel directories before
-  a move/delete, and an attempt is made to refuse files already in
-  the TSE ring. Access permissions and sharing restrictions are
-  respected. File attributes are not forcibly cleared.
-- All entries in a selected tree are processed, including hidden
-  and system children, regardless of the listing filter.
-- Version 1 intentionally supports only printable ASCII filenames
-  and paths (full path up to 220 characters). Unicode names and
-  unsupported entries are skipped and counted in the footer. The
-  Windows Unicode enumerator detects those names without converting
-  them to lossy ANSI equivalents. Do not treat a skipped listing
-  as a complete representation of a directory.
-- Absolute drive-letter paths only. UNC paths, arbitrary Unicode
-  filenames, case-only renames and reparse-point navigation are not
-  supported. Windows volume GUID resolution must succeed for mutations,
-  so some mapped/network/removable drives may be browse-only.
-- Tree depth limit: 48. Listing limit: 30,000 supported entries per
-  panel. True incomplete listings disable mutations in that panel.
-  The panel footer identifies the reason, including a Win32 error
-  code and native status for enumeration failures where available.
-  NtQueryDirectoryFile returns completion status directly, rather
-  than relying on a separate GetLastError call after FindNextFileW.
-- Directory copy is a data copy; it does not promise to reproduce
-  directory ACLs, timestamps, owners or all special metadata.
-- No transaction, rollback, undo, background progress/cancellation,
-  overwrite mode, or directory synchronization. Do not run operations
-  against trees being modified by another process: the checks are not
-  designed to prevent concurrent filesystem races.
-- F3 is intended for ordinary text files. Sizes shown are from the
-  last scan. Refresh if an external program has changed files.
+BUILD VERIFICATION
+==================
+Linux SC32 4.50.26, 4.50.42 and 4.50.43 are used for source compilation
+checks. The Linux editor could not start in the available 32-bit user-
+mode emulation environment: SIGWINCH: Function not implemented. Thus
+runtime sanity test results are still to be obtained on a real Linux
+TSE installation. Windows branch was syntax-checked with the Linux
+SC32 compiler, but native Windows compilation/runtime remain untested.
 
-INI SETTINGS
-============
+HISTORY
+=======
+- Initial two-panel file manager with Windows native filesystem API.
+- Mouse selection, drag copying, keyboard marking and speed search.
+- Improved Windows directory listing and incomplete-listing reporting.
+- Two optional starting-directory parameters and compiler fixes.
+- Shared Windows/Linux SAL source, logging, standalone SAL sanity tests.
+- Linux native mouse input, experimental cross-panel drag and mouse sanity tests.
 
-[General]
-rememberDirectories=1   Remember both panel paths and sort on exit
-showHidden=1            Include hidden entries in both panels
-showSystem=0            Include system entries in both panels
-mouse=1                 Enable mouse handling
-dragDrop=1              Enable drag-and-drop copying
-speedKey=1              Enable incremental filename search
-speedKeyTimeout=3       Seconds before next typed key starts new prefix
-
-[LeftPanel] and [RightPanel]
-directory               Initial directory, empty = TSE current directory
-sort                   1=name, 2=size, 3=UTC modification date
-
-[Display]
-normal, header, cursor, marked, link
-    TSE video attributes, decimal 0..255
-    Attribute = background * 16 + foreground
-
-The INI is normally found beside the macro; the macro search path
-is used as a fallback. No working-directory change is required.
-If a saved directory is unavailable, the current TSE directory is
-tried, followed by C:\.
-
-FIRST-RUN TEST CHECKLIST
-========================
-
-This release was statically checked using the TSE SAL help reference,
-but SC32 and a Windows/TSE runtime were not available during creation.
-The constant-string parameter reassignment reported by SC32 in
-version 1.0.0.0.1 was removed in tcJoin and tcFit.
-
-Create two disposable directories (for example C:\TEMP\TC_LEFT and
-C:\TEMP\TC_RIGHT) with some small text files, a nested subdirectory,
-and an empty directory.
-
-1. Compile with SC32 and execute the macro: the internal pure
-   size/path self-test must pass before the screen is opened.
-2. Use F2 to set each panel, Tab to switch, and Enter/Backspace to
-   navigate. Try Alt+F1/Alt+F2 with a valid drive.
-3. Mark multiple files, copy using F5, and compare the copies.
-   Try copying again; the existing files must remain unchanged.
-4. Copy a nested folder; verify every child including empty folders.
-5. Move a disposable file and rename another using Shift+F6.
-6. Make a directory using F7. Test F3 and F4 with a text file.
-7. Sort by each mode and test scrolling, row highlighting and marks.
-   Type a name known to be off-screen (for example spell). Check
-   case-insensitive prefix search, Ctrl+L wrap, no-match status,
-   Backspace, timeout, and Space toggling without moving the row.
-   Test the same sequence in the right panel. Verify normal scans
-   show an item count rather than INCOMPLETE. Test empty folders and
-   any inaccessible folder: the latter must give a specific reason.
-8. Test repeated Ctrl+left-click, toggling one mark off, then
-   Shift+click to select a range. Test Shift+Up/Down extending and
-   shrinking a range, Ctrl+Up/Down moving focus, and Ctrl+Space.
-   Test dragging a marked group and an unmarked file in both
-   directions, cancelling the confirmation, and dropping outside
-   the destination panel. Repeat with TSE in overwrite mode. Test
-   scrolling and right-click marking.
-9. On expendable copies only, cancel F8 at each confirmation, then
-   test a deliberate confirmed deletion.
-10. Verify that no underlying SAL source (including #DEFINE lines)
-    shows around or below the panels, including in an enlarged editor
-    window. Check the last interior row contains F1 through F10.
-    Exit and restart; verify both last directories and sorts were
-    remembered and the original editor display is restored.
-
-For a compiler error or unexpected behavior, record the exact error
-message and line number or the operation and paths used. Do not use
-the program on valuable files until these checks pass locally.
+- Use bracketed local include syntax in the sanity macro.
+- Version 1.0.0.0.17: logging disabled by default; enable with logging=on.
