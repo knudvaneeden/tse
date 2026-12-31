@@ -1,4 +1,4 @@
-// TSE Commander 1.0.0.0.20 - automatic native SAL sanity tests.
+// TSE Commander 1.0.0.0.21 - automatic native SAL sanity tests.
 // Freeware. Compile with SC32 and execute tsecommandersanity inside TSE.
 #define TC_SANITY 1
 #include ["tsecommander.s"]
@@ -643,33 +643,34 @@ proc Main()
     tcErrors = 0
     tcFindIni()
     tcLogStart("tsecommandersanity")
-    tcLog("tsecommandersanity.s",646,5,"INFO","TSE Commander 1.0.0.0.20 sanity tests started.")
+    tcLog("tsecommandersanity.s",646,5,"INFO","TSE Commander 1.0.0.0.21 sanity tests started.")
     tcLog("tsecommandersanity.s",647,5,"INFO","CurrMacroFilename(): "+CurrMacroFilename())
     tcLog("tsecommandersanity.s",648,5,"INFO","Log destination: "+tcLogPath)
+    tcCheck(tcSelfTest(),649,5,"Internal self-test before shell capture or other sanity tests")
     if tcLogEnabled
-        tcCheck(tcLogId <> 0 and SplitPath(tcLogPath,_DRIVE_|_PATH_) == SplitPath(CurrMacroFilename(),_DRIVE_|_PATH_),650,9,"Log path is in CurrMacroFilename() directory")
+        tcCheck(tcLogId <> 0 and SplitPath(tcLogPath,_DRIVE_|_PATH_) == SplitPath(CurrMacroFilename(),_DRIVE_|_PATH_),651,9,"Log path is in CurrMacroFilename() directory")
     endif
 #ifdef LINUX
-    tcCheck(tcLinuxOne('sh -c "echo TC_SHELL_OK"') == "TC_SHELL_OK",653,5,"Linux Capture passes double-quoted shell script argument")
+    tcCheck(tcLinuxOne('sh -c "echo TC_SHELL_OK"') == "TC_SHELL_OK",654,5,"Linux Capture passes double-quoted shell script argument")
     tcTestListCompletion()
-    tcCheck(tcLinuxRecord(tcLinuxDecodeRecord("directory|4096|2026-12-30 20:00:00 +0000|.|#")),655,5,"Linux record above root decodes")
-    tcCheck(SubStr(tcLinuxDecodeRecord("regular empty file|0|2026-12-30 20:00:00 +0000|./a b.txt|#"),35,255) == "a b.txt",656,5,"Linux record preserves spaces")
-    tcCheck(SubStr(tcLinuxDecodeRecord("regular file|4|2026-12-30 20:00:00 +0000|./a|b |#"),35,255) == "a|b ",657,5,"Linux record preserves unsupported filename exactly")
-    tcCheck(tcLinuxDecodeRecord("regular file|4|2026-12-30|./truncated") == "" and tcLinuxDecodeRecord("U") == "U",658,5,"Linux record rejects truncation and handles unsafe marker")
+    tcCheck(tcLinuxRecord(tcLinuxDecodeRecord("directory|4096|2026-12-30 20:00:00 +0000|.|#")),656,5,"Linux record above root decodes")
+    tcCheck(SubStr(tcLinuxDecodeRecord("regular empty file|0|2026-12-30 20:00:00 +0000|./a b.txt|#"),35,255) == "a b.txt",657,5,"Linux record preserves spaces")
+    tcCheck(SubStr(tcLinuxDecodeRecord("regular file|4|2026-12-30 20:00:00 +0000|./a|b |#"),35,255) == "a|b ",658,5,"Linux record preserves unsupported filename exactly")
+    tcCheck(tcLinuxDecodeRecord("regular file|4|2026-12-30|./truncated") == "" and tcLinuxDecodeRecord("U") == "U",659,5,"Linux record rejects truncation and handles unsafe marker")
 #endif
-    tcCheck(tcSelfTest(),660,5,"Internal parser, path, formatting and 64-bit size tests")
+    tcCheck(tcSelfTest(),661,5,"Repeat internal self-test after initial platform checks")
     tcTestLargeSpeed()
     tcTestSpeedModes()
     tcTestFiles()
-    tcLog("tsecommandersanity.s",664,5,"INFO",Format(tcTests," checks, ",tcErrors," failures."))
+    tcLog("tsecommandersanity.s",665,5,"INFO",Format(tcTests," checks, ",tcErrors," failures."))
     tcLogFinish()
     if tcLogPath <> ""
-        Warn(Format("TSE Commander 1.0.0.0.20 sanity: ",tcTests," checks, ",tcErrors," failures. Log: ",tcLogPath))
+        Warn(Format("TSE Commander 1.0.0.0.21 sanity: ",tcTests," checks, ",tcErrors," failures. Log: ",tcLogPath))
     else
         if tcLogEnabled
-            Warn(Format("TSE Commander 1.0.0.0.20 sanity: ",tcTests," checks, ",tcErrors," failures. Log NOT saved."))
+            Warn(Format("TSE Commander 1.0.0.0.21 sanity: ",tcTests," checks, ",tcErrors," failures. Log NOT saved."))
         else
-            Warn(Format("TSE Commander 1.0.0.0.20 sanity: ",tcTests," checks, ",tcErrors," failures. Logging off."))
+            Warn(Format("TSE Commander 1.0.0.0.21 sanity: ",tcTests," checks, ",tcErrors," failures. Logging off."))
         endif
     endif
 end

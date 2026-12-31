@@ -1,4 +1,4 @@
-// TSE Commander 1.0.0.0.20 - Windows and Linux (native SAL).
+// TSE Commander 1.0.0.0.21 - Windows and Linux (native SAL).
 // Linux: built-in SAL and standard OS commands; no helper script or runtime.
 // Freeware by Knud van Eeden and OpenAI ChatGPT.
 // See tsecommander.txt for safety limits and test instructions.
@@ -95,7 +95,7 @@ proc tcFindIni()
 end
 
 proc tcLogStart(string tagS)
-    string valueS[20] = Lower(Trim(GetProfileStr("General","logging","off",tcIni)))
+    string valueS[20] = Lower(Trim(GetProfileStr("General","logging","on",tcIni)))
     integer previousI = GetBufferId()
     string logDirS[255] = SplitPath(CurrMacroFilename(),_DRIVE_|_PATH_)
     tcLogEnabled = valueS == "on" or valueS == "1" or valueS == "true"
@@ -2482,49 +2482,64 @@ integer proc tcSelfTest()
     string leftS[255] = ""
     string rightS[255] = ""
     if not tcParseArgs("",leftS,rightS) or leftS <> "" or rightS <> ""
+        tcLog("tsecommander.s",2485,9,"ERROR",Format("Self-test: empty argument parser; left=[",leftS,"] right=[",rightS,"]"))
         return(FALSE)
     endif
     if not tcParseArgs('C:\left "D:\right folder"',leftS,rightS) or leftS <> 'C:\left' or rightS <> 'D:\right folder'
+        tcLog("tsecommander.s",2489,9,"ERROR",Format("Self-test: two arguments, quoted spaces; left=[",leftS,"] right=[",rightS,"]"))
         return(FALSE)
     endif
     if not tcParseArgs('"" "D:\"',leftS,rightS) or leftS <> "" or rightS <> 'D:\'
+        tcLog("tsecommander.s",2493,9,"ERROR",Format("Self-test: empty argument and trailing backslash; left=[",leftS,"] right=[",rightS,"]"))
         return(FALSE)
     endif
     if not tcParseArgs('C:\left',leftS,rightS) or leftS <> 'C:\left' or rightS <> ""
+        tcLog("tsecommander.s",2497,9,"ERROR",Format("Self-test: single argument; left=[",leftS,"] right=[",rightS,"]"))
         return(FALSE)
     endif
     if tcParseArgs('"C:\left',leftS,rightS) or tcParseArgs('C:\a D:\b E:\c',leftS,rightS)
+        tcLog("tsecommander.s",2501,9,"ERROR",Format("Self-test: invalid argument rejection; left=[",leftS,"] right=[",rightS,"]"))
         return(FALSE)
     endif
 #ifndef LINUX
     if not tcDirComplete(TC_NT_END,FALSE) or not tcDirComplete(TC_NT_EMPTY,TRUE) or tcDirComplete(TC_NT_EMPTY,FALSE) or tcDirComplete(0xC0000022,FALSE)
+        tcLog("tsecommander.s",2506,9,"ERROR","Self-test: Windows directory completion classification")
         return(FALSE)
     endif
 #endif
     if tcFit("abcdef",4) <> "abc~" or tcFit("a",3) <> "a  "
+        tcLog("tsecommander.s",2511,9,"ERROR",Format("Self-test: formatting; repeat tcFit(abcdef,4)=[",tcFit("abcdef",4),"] tcFit(a,3)=[",tcFit("a",3),"] length=",Length(tcFit("a",3))))
         return(FALSE)
     endif
     if tcSize(0,0) <> "0" or tcSize(0,-1) <> "4294967295" or tcSize(1,0) <> "4294967296" or tcSize(-1,-1) <> "18446744073709551615"
+        tcLog("tsecommander.s",2515,9,"ERROR",Format("Self-test: 64-bit size; repeat (0,0)=[",tcSize(0,0),"] (0,-1)=[",tcSize(0,-1),"]"))
+        tcLog("tsecommander.s",2516,9,"ERROR",Format("Self-test: 64-bit size; repeat (1,0)=[",tcSize(1,0),"] (-1,-1)=[",tcSize(-1,-1),"]"))
         return(FALSE)
     endif
 #ifndef LINUX
     if not tcLeaf("folder name.txt") or tcLeaf("..") or tcLeaf("CON.txt") or tcLeaf("a/b") or tcLeaf("bad.")
+        tcLog("tsecommander.s",2521,9,"ERROR","Self-test: Windows filename validation")
         return(FALSE)
     endif
     if tcJoin('C:\',"test") <> 'C:\test' or tcParent('C:\test') <> 'C:\' or tcParent('C:\') <> 'C:\'
+        tcLog("tsecommander.s",2525,9,"ERROR",Format("Self-test: Windows join/parent; separator=[",GetDirSeparator(),"]"))
         return(FALSE)
     endif
     if not tcUnder("volume\folder","volume\folder\child") or tcUnder("volume\folder","volume\folder2")
+        tcLog("tsecommander.s",2529,9,"ERROR","Self-test: Windows descendant path validation")
         return(FALSE)
     endif
 #else
     if not tcLeaf("folder name.txt") or tcLeaf("..") or tcLeaf("a/b") or tcLeaf("a*")
+        tcLog("tsecommander.s",2534,9,"ERROR",Format("Self-test: Linux filename validation; valid=",tcLeaf("folder name.txt")," parent=",tcLeaf("..")," slash=",tcLeaf("a/b")," wildcard=",tcLeaf("a*")))
         return(FALSE)
     endif
     if tcJoin("/","test") <> "/test" or tcParent("/test") <> "/" or tcParent("/") <> "/"
+        tcLog("tsecommander.s",2538,9,"ERROR",Format("Self-test: Linux join/parent; separator=[",GetDirSeparator(),"] join=[",tcJoin("/","test"),"] parent(test)=[",tcParent("/test"),"] parent(root)=[",tcParent("/"),"]"))
         return(FALSE)
     endif
 #endif
+    tcLog("tsecommander.s",2542,5,"INFO","Internal parser, formatting, size and path self-test passed.")
     return(TRUE)
 end
 
@@ -2538,7 +2553,7 @@ proc tcRun()
     string rightS[255] = ""
     string canonicalS[255] = ""
     if not tcSelfTest()
-        tcLog("tsecommander.s",2541,9,"ERROR","Internal self-test failed.")
+        tcLog("tsecommander.s",2556,9,"ERROR","Internal self-test failed.")
         Warn("TSE Commander: internal size/path self-test failed.")
         return()
     endif
@@ -2547,7 +2562,7 @@ proc tcRun()
         return()
     endif
     if not tcParseArgs(commandS,leftS,rightS)
-        tcLog("tsecommander.s",2550,9,"ERROR","Invalid startup parameters.")
+        tcLog("tsecommander.s",2565,9,"ERROR","Invalid startup parameters.")
         Warn('Usage: tsecommander [left-directory] [right-directory]. Quote spaces; arguments must total less than 128 characters.')
         return()
     endif
@@ -2600,7 +2615,7 @@ proc tcRun()
     tcRefresh()
     // Save the editor display, not a temporary panel buffer's display.
     GotoBufferId(tcOriginal)
-    if not PopWinOpen(1,1,Query(ScreenCols),Query(ScreenRows),1," TSE Commander 1.0.0.0.20 ",tcHead)
+    if not PopWinOpen(1,1,Query(ScreenCols),Query(ScreenRows),1," TSE Commander 1.0.0.0.21 ",tcHead)
         AbandonFile(tcLeft)
         AbandonFile(tcRight)
         GotoBufferId(tcOriginal)
@@ -2627,7 +2642,7 @@ proc tcRun()
 #ifdef LINUX
     if tcMouse
         mouseCursorI = SetMouseCursor(_MC_ARROW_)
-        tcLog("tsecommander.s",2630,9,"INFO",Format("Linux SetMouseCursor(_MC_ARROW_) returned ",mouseCursorI))
+        tcLog("tsecommander.s",2645,9,"INFO",Format("Linux SetMouseCursor(_MC_ARROW_) returned ",mouseCursorI))
     endif
 #endif
     while not tcExit
@@ -2793,11 +2808,11 @@ end
 proc Main()
     tcFindIni()
     tcLogStart("tsecommander")
-    tcLog("tsecommander.s",2796,5,"INFO","TSE Commander 1.0.0.0.20 started.")
-    tcLog("tsecommander.s",2797,5,"INFO","CurrMacroFilename(): "+CurrMacroFilename())
-    tcLog("tsecommander.s",2798,5,"INFO","Log destination: "+tcLogPath)
+    tcLog("tsecommander.s",2811,5,"INFO","TSE Commander 1.0.0.0.21 started.")
+    tcLog("tsecommander.s",2812,5,"INFO","CurrMacroFilename(): "+CurrMacroFilename())
+    tcLog("tsecommander.s",2813,5,"INFO","Log destination: "+tcLogPath)
     tcRun()
-    tcLog("tsecommander.s",2800,5,"INFO","TSE Commander finished.")
+    tcLog("tsecommander.s",2815,5,"INFO","TSE Commander finished.")
     tcLogFinish()
 end
 #endif

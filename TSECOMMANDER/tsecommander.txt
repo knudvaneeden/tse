@@ -1,5 +1,5 @@
 TSE COMMANDER
-Version 1.0.0.0.20 - 2026-12-31
+Version 1.0.0.0.21 - 2026-12-31
 Authors: Knud van Eeden and OpenAI ChatGPT
 Freeware.
 Targets: Windows 11 Pro / TSE Pro 4.50.33; Linux / TSE 4.50.43
@@ -155,9 +155,9 @@ in a search; Space alone continues to toggle marks.
 LOGGING
 =======
 [General]
-logging=off
+logging=on
 
-Default: off. Set logging=on to enable session and sanity logs.
+Default: on for this diagnostic release. Set logging=off to disable session and sanity logs.
 1/true are also accepted as enabled values.
 The log is written at session completion beside the executing macro
 (.mac). Keep the .s and .mac files together in the same directory:
@@ -265,7 +265,15 @@ as plain clicks, and wheel input was not received. Native Ubuntu
 Shift+left click also requires further testing. Version 19 changed
 only the freeware notice and version labels. Version 20 is the frozen
 baseline, with logging disabled by default; no mouse changes were made.
-Runtime verification of version 20 is pending.
+An Ubuntu 20.04 WSL tester reported a version 20 startup self-test
+failure, while the separate sanity macro passed 117 checks with
+logging disabled. Version 21 logs the failed subtest and repeated
+observed values, and sanity runs the same self-test before as well
+as after its initial platform checks. The startup guard remains
+mandatory; no file operation is permitted if it fails.
+Compile both .s files with the same SC32 and restart TSE to avoid
+cached macros. Run both macros and send their diagnostic log files.
+Version 21 has not yet been compiled or runtime-tested here.
 
 HISTORY
 =======
@@ -281,3 +289,4 @@ HISTORY
 - Version 1.0.0.0.18: full-name speed search by default, additional sanity tests, logging enabled by default.
 - Version 1.0.0.0.19: freeware notice and version labels; no functional changes.
 - Version 1.0.0.0.20: frozen baseline; logging disabled by default.
+- Version 1.0.0.0.21: diagnostic release for startup self-test discrepancy; logging enabled.
