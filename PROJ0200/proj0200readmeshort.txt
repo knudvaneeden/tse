@@ -22,24 +22,53 @@ To install:
    Use the SAL compiler matching your TSE installation. C# game and learning helpers use
    the Windows .NET Framework csc.exe; the build checks that it is available.
 
+Create project accepts a name or full filename; .pj is added automatically.
+For example, C:\TEMP\DDDPJ saves C:\TEMP\DDDPJ.pj even if DDDPJ is an
+existing directory. The containing directory must exist. This creates a
+project file; source directories are assigned separately and are not copied.
+
+Blood (.blood) includes a compiler runner, compiler settings with error
+jumping, Hello World and multiple-error examples, syntax highlighting and
+Ctags declaration support. Install Blood, LLVM and the required Visual
+Studio toolchain locally, then configure COMBLOOD.BAT. See DOCS/blood_readme.md.
+
+Remove projects > provides project removal, saved-buffer cleanup and Folding tools.
+
+View projects > TSELIST... opens a LIST-inspired directory browser and
+text, hex, binary or decimal ASCII viewer. Browse with native speed search,
+enter paths with Alt+P, find text with highlighting, or explicitly open the
+original for editing. F1 shows the keys; colors are configurable in its INI.
+See TSELIST/tselist_readme.txt.
+
 Select projects > KEYBOARDLANGUAGE... opens a keyboard-layout selector
-for installed and mapped Windows layouts. It uses a native TSE list and
-Windows PowerShell. See KEYBOARDLANGUAGE/keyboardlanguage_readme.txt.
+showing 69 language names alphabetically in a native TSE list. Markers show
+the active layout (*), unconfigured mapped layouts (!), and names without
+a dedicated mapping (?). Available configured layouts can be selected.
+It uses Windows PowerShell; missing layouts require Windows configuration.
+See KEYBOARDLANGUAGE/keyboardlanguage_readme.txt.
 Backup projects is available under Save projects > Backup projects >.
 
-Check projects > SPELLLEX... provides spelling checks with automatic
-language detection, live typing/highlighting of errors on the visible page
-(on/off), and configurable multilingual suggestions up to 20. English keeps
-its original ten-suggestion behavior and native SemWare dictionary.
-The compiled spell.dll and spelllex.exe are included. Central build compiles
-only the TSE SAL macro; no C compiler or Hunspell installation is needed.
+Check projects > SPELLLEX... provides automatic language detection,
+live highlighting of spelling errors and F12 actions on the current word.
+Live mode also supports interactive File, Rest of File, Block and Word
+checks. Colors, word key, buffered display and suggestions are configurable.
+Multilingual suggestions support up to 20; English retains its original ten.
+The compiled DLL and EXE are supplied; central build compiles SAL only.
 
-SPELLLEX DICTIONARY LANGUAGES (15)
+SPELLLEX LANGUAGES (15 supported; 14 converted dictionaries included)
 Danish, Dutch, English, Esperanto, Finnish, French, German, Hungarian,
 Icelandic, Italian, Norwegian (Bokmal), Portuguese, Slovenian, Spanish,
-and Swedish. Character-notation helpers support letters outside TSE's
-normal code page. This is byte-oriented TSE spelling, not arbitrary UTF-8
-spell checking. See SPELLLEX/README.txt and its dictionary license notices.
+and Swedish. English requires your authorized local semware.lex copied
+into SPELLLEX; an existing copy is kept. The other dictionaries are installed
+from the three spelling-data ZIPs. No C compiler or Hunspell installation
+is needed. Notation helpers cover letters outside TSE's normal code page;
+this is byte-oriented spelling, not arbitrary UTF-8 spell checking.
+
+Keep personal dictionaries in SPELLLEX/USERLEXFILES. Close TSE when upgrading;
+extract over the installation without deleting this directory or private
+settings. The build copies older root-level word lists without overwriting
+existing copies or deleting originals. Review any differing-file warnings.
+See SPELLLEX/README.txt for usage and dictionary license notices.
 
 TSECommander: Run projects > TSECommander... opens a native two-panel file
 manager with keyboard/mouse navigation, filename typing, Space selection,
@@ -232,7 +261,7 @@ Framework csc.exe compiles its helper. Detailed readmes are in each folder.
 Content:
 1] 62 language learning entries, listed above, with separate courses,
    settings and progress. This count is separate from computer languages.
-2] 100 computer languages/products with 103 compiler/configuration rules,
+2] 101 computer languages/products with 104 compiler/configuration rules,
    syntax highlight files, compiler wrappers and Ctags support where applicable.
    Install the external products locally and edit their BAT paths as needed.
 3] 35 independent games, including Chess Replay and optional Stockfish play.
@@ -276,7 +305,7 @@ Compiler commands, paths, options, error handling and related files are
 configurable. The PROJ0200HELLOWORLD directory contains the working examples.
 Compiler selection matters when several languages share a file extension.
 
-There are 100 named language/product integrations and 103 compiler/configuration
+There are 101 named language/product integrations and 104 compiler/configuration
 rule entries. These include programming languages, dialects, databases, build
 tools and document/data formats. BBC BASIC Console, Fortran and HTML each
 have two rule entries. These are configured package integrations; external
@@ -294,6 +323,7 @@ AutoHotkey v2
 Awk
 BBC BASIC Console (two rule entries)
 Bison, with Borland C++
+Blood
 BrainF
 C (Borland C)
 C# (.NET)
@@ -994,3 +1024,35 @@ These lists describe packaged facilities, not proof that external compilers,
 Windows voices or other tools are installed on your computer. Consult the
 component readmes for paths and limitations. Step-by-step instructions are
 available in the full readme.
+
+Opening a project also accepts a full filename without .pj. The extension is
+added automatically; an existing .PJ extension is recognized.
+
+Removing a saved project deletes its .pj file and any adjacent same-name .hst
+history snapshot and .tag file after confirmation. Source files are kept.
+
+Project directory scans include only the project's Known file types. Defaults
+cover every supplied Hello World file. Existing projects keep their own saved
+list: add missing extensions there when introducing another computer language.
+
+Compiler profiles: choose a project default per extension (.sql, .bas, .asm,
+etc.) and optional individual-file overrides under Run projects > Run block
+or files > Compiler profiles. This selects the product for PROJ0200 run actions;
+ordinary TSE Ctrl-F9 retains its normal extension rules. Project settings are
+saved inside .pj. See DOCS/compiler_profiles.md for setup and usage.
+
+
+Learning courses include a connected Google Translate pane on the right, with
+the course language as source and English as destination. Use Current phrase,
+Typed answer or Translate text; Follow exercise is optional and off by default.
+The Google Translate button hides/shows the pane. Internet and Microsoft
+WebView2 Runtime are required for translation; offline practice remains usable.
+The SDK support files are included once for the combined installation, and
+standalone course builds can prepare their own copy. See DOCS/learning_google_translate.md.
+
+Bundled Hello World examples automatically select their matching product when
+run through PROJ0200, including Oracle/MySQL and other SQL products, BBC BASIC
+versus Visual Basic, Node.js versus JavaScript, and CMD versus TCC. No manual
+profile assignments are needed for these filenames. Explicit per-file profiles
+still take priority. Other filenames use project defaults or normal extension
+settings. Ordinary TSE Ctrl-F9 remains unchanged.

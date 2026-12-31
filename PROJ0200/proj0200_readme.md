@@ -1,6 +1,6 @@
-PROJ0200 package inventory (1.0.0.0.667): 100 products, 103 compiler/configuration rules.
+PROJ0200 package inventory (1.0.0.0.680): 101 products, 104 compiler/configuration rules.
 
-Updated: 28 December 2026.
+Updated: 31 December 2026.
 
 Download PROJ0200: <https://cutt.ly/synyNcYT>
 
@@ -8,24 +8,24 @@ INSTALLATION - FOUR ZIP FILES
 
 Download these matching files:
 
-- proj02001.0.0.0.667.zip (main program)
-- proj02001.0.0.0.667_spellcheck1.zip (spelling data, part 1)
-- proj02001.0.0.0.667_spellcheck2.zip (spelling data, part 2)
-- proj02001.0.0.0.667_spellcheck3.zip (spelling data, part 3)
+- proj02001.0.0.0.680.zip (main program)
+- proj02001.0.0.0.680_spellcheck1.zip (spelling data, part 1)
+- proj02001.0.0.0.680_spellcheck2.zip (spelling data, part 2)
+- proj02001.0.0.0.680_spellcheck3.zip (spelling data, part 3)
 
 Download all four ZIPs into your Windows Downloads folder. Extract only
 the main ZIP into the PROJ0200 installation folder. Leave all three spelling
 ZIPs compressed in Downloads, then run build.bat with the full path of your
 sc32.exe as usual. The installer automatically finds the Windows Downloads
 folder, including redirected locations. ZIPs beside build.bat or in its
-parent folder are also supported. Use all four version 667 ZIPs listed above together.
+parent folder are also supported. Use all four version 680 ZIPs listed above together.
 The build verifies their hashes, extracts the dictionaries and verifies all
 installed files before compiling SAL. It uses built-in Windows PowerShell;
 no C compiler, gh.exe or additional archive utility is required.
 
 Each spelling pack is a normal independent ZIP, not a split-archive fragment.
-The main ZIP holds the SPELLLEX runtime, SAL files and settings; its 15
-shipped dictionaries are in the three packs. All dictionary/source/license
+The main ZIP holds the SPELLLEX runtime, SAL files and settings; its 14
+converted dictionaries are in the three packs. All dictionary/source/license
 notices are retained in the main program and duplicated in all three packs.
 All four downloads are below 50 MB. Their names match the existing
 uploader's proj02001.0.0.0.*.zip wildcard; the uploader need not be changed.
@@ -44,11 +44,83 @@ committed in unpublished Git history can still cause rejection; splitting
 new downloads does not remove that history. This package changes no Git
 history, tracked files or uploader settings.
 
+CREATING A PROJECT FILE
+
+Create projects > Create project... accepts a bare name or a full project-file
+path. The .pj extension is optional. For example, C:\TEMP\DDDPJ creates
+C:\TEMP\DDDPJ.pj even when C:\TEMP\DDDPJ already exists as a directory.
+The creation prompt accepts literal text and does not open a directory browser.
+You can also specify C:\TEMP\DDDPJ\DDDPJ.pj to store the project file inside
+that existing directory. The containing directory must exist. Bare names use
+the configured project-file directory. Wildcards and trailing directory
+separators are rejected; an existing .pj file still requires overwrite
+confirmation. Escape/right-click cancels. The prompt uses its dedicated
+GetFreeHistory history. The creation confirmation shows the saved project path.
+
+Creating a project creates its .pj metadata file, not a new source directory.
+The later assigned-directory/file settings choose existing sources to include;
+they do not copy source files. Save/Finish commits those settings. Cancel
+keeps the existing deferred-create behavior. View projects > View current
+active project... reports the project file location.
+
+BLOOD COMPUTER LANGUAGE
+
+Blood (.blood) is integrated using the supplied blood1.0.0.0.5 package.
+The COMBLOOD.BAT runner, TSE compiler rule, native blood.syn and blood.txt,
+Hello World, multiple-error source and standalone readme are retained
+unchanged. Import PROJ0200COMPILERSETTINGS/combloodbatcompilersetting_blood.txt
+into TSE's compiler configuration. Make PROJ0200COMPILERS accessible to the
+compiler command, or use COMBLOOD.BAT's full path in the imported rule.
+Edit only Part 1 of COMBLOOD.BAT for your local Blood, LLVM and Visual Studio
+installations. The wrapper scopes its environment and delegates Visual
+Studio setup to CMD when launched from TCC. External toolchains are not
+installed or bundled by PROJ0200's build.
+
+Load projects' existing language-example choices resolve .blood and the
+COMBLOOD/settings aliases to the Hello World, compiler settings, multiple-error
+and Ctags examples. The native syntax mapping associates .blood with blood.syn.
+The Ctags configuration adds ProjBlood: simple single-line fn definitions
+(with optional pub) and namespace declarations. Regenerate tags after updating.
+It is a limited declaration regex parser, not a complete Blood grammar parser.
+See DOCS/blood_readme.md for paths, controls and diagnostic limits.
+The user confirmed standalone execution and error jumping; this combined
+PROJ0200 integration still needs Windows runtime verification.
+
+VIEW PROJECTS - TSELIST
+
+V: View projects > I: TSELIST... opens the bundled LIST-inspired native SAL
+file browser and viewer, based on TSELIST 1.0.0.0.14. Select a file with Enter;
+Alt+P enters a path or wildcard. Alt+CursorUp or Alt+B goes to the parent
+folder. Ordinary letters perform native directory speed search. Escape or
+right-click returns; Alt+X exits the viewer/browser.
+
+Viewer keys: T text, H hex, B binary, A decimal ASCII, X toggle, F find,
+Shift+F backward find, Ctrl+L repeat, Alt+H toggle search highlighting,
+G displayed line, E explicitly edit the original, F5 refresh. Enter or F1
+opens the interactive keyboard assignments. Colors and highlighting settings
+are configurable in tselist.ini. Search highlighting changes screen colors
+only; it does not change file contents.
+
+Central build.bat compiles TSELIST/tselist.s using your supplied SC32.
+The bundled adaptation reads tselist.ini beside its macro and gives the
+line-number prompt a dedicated GetFreeHistory history. The six-file package
+includes both readmes and standalone launch/build scripts. No AutoLoad entry
+is added. The viewer reads through a read-only handle into a temporary buffer;
+text is loaded into memory. Hex output defaults to at most 1 MiB. Binary-mode
+searches match rendered text rather than raw bytes. Unicode rendering and
+filenames, streaming large-file viewing and archive viewing are not provided.
+Windows compilation and runtime validation of this integration remain
+pending. See TSELIST/tselist_readme.md for controls and limitations.
+
 SELECT PROJECTS - KEYBOARDLANGUAGE
 
 B: Select projects > K: KEYBOARDLANGUAGE: Select keyboard language... opens
-the bundled KEYBOARDLANGUAGE 1.0.0.0.7 selector. Choose an installed, mapped
-Windows keyboard layout in its native SAL list; Enter/double-click selects,
+the bundled KEYBOARDLANGUAGE 1.0.0.0.11 selector. Its native SAL list shows
+all 69 approved language names alphabetically. Markers distinguish the
+current layout (*), a mapped layout not configured in Windows (!), and a
+language without a dedicated layout mapping (?). A blank marker indicates
+a configured layout. Choose an installed, mapped Windows keyboard layout;
+Enter/double-click selects,
 Escape/right-click cancels. Missing/unmapped layouts are not installed by
 this tool. Selecting a layout does not add Unicode editing support to TSE.
 
@@ -70,33 +142,48 @@ its nested Backup menu.
 CHECK PROJECTS - SPELLLEX
 
 K: Check projects > S: SPELLLEX: Check spelling... opens SPELLLEX
-1.0.0.0.24. It includes 15 dictionaries, automatic language detection,
-switchable live typing/highlighting on the visible page, character-notation
-helpers and configurable multilingual suggestions (1-20, default 20).
-English retains the original ten-suggestion compatibility behavior.
+1.0.0.0.35. It provides automatic language detection and switchable live
+highlighting on the visible page, with F12 actions on the word at the cursor.
+Invoke spellchk again during live spelling for File, Rest of File, Block,
+Word, dictionary/options selection or turning live mode off. F12 can be
+changed or disabled in spelllex.ini. Buffered display updates reduce flicker.
+Multilingual suggestions are configurable up to 20; English retains its
+original ten-suggestion compatibility behavior.
 
-Dictionaries: Danish, Dutch, English, Esperanto, Finnish, French, German,
-Hungarian, Icelandic, Italian, Norwegian (Bokmal), Portuguese, Slovenian,
-Spanish and Swedish. The original English semware.lex is retained from the
-provided package. All dictionary/source/license notices remain included.
+The three data ZIPs contain 14 converted dictionaries: Danish, Dutch,
+Esperanto, Finnish, French, German, Hungarian, Icelandic, Italian,
+Norwegian (Bokmal), Portuguese, Slovenian, Spanish and Swedish.
+English is supported using your authorized native semware.lex. Keep an
+existing copy in SPELLLEX, or copy it there from your TSE installation.
+It is not included in this publication runtime. Existing English data is
+not removed or overwritten by the dictionary installer. Dictionary source
+and license notices from SPELLLEX 35 are included in every data pack and
+in the main runtime.
 
-The uploaded 32-bit spell.dll and spelllex.exe are supplied ready compiled
-in the main ZIP; the dictionary files are installed from the three data ZIPs.
-There are no C sources, headers, C compilation scripts or private original
-reference DLL in SPELLLEX. Central build.bat runs buildspellchk.bat /sc32
-with your supplied SC32 path; it compiles SAL only. No Borland C compiler
-or Hunspell installation is required for this runtime. The executable is a
-command-line dictionary utility; the SAL checker uses the DLL.
+The supplied 32-bit spell.dll and spelllex.exe are ready compiled and kept
+unchanged. No C sources, headers, C compilation scripts or private reference
+DLL are distributed here. Central build.bat runs buildspellchk.bat /sc32
+using your provided SAL compiler path; no C compiler, Python or Hunspell
+installation is required. The executable is a command-line dictionary tool;
+the SAL checker uses the DLL.
 
-Close TSE before replacing a loaded DLL, rebuild and start a fresh session.
-Use the bundled full-path macro rather than an already-loaded older spellchk.
-Keep the complete runtime folder together. Re-run the SAL build if moving
-it, as the supplied component generates a folder-specific DLL/path include.
-See SPELLLEX/README.txt, README_RUNTIME.txt and README_SHORT.txt for current
-code-page, setup and license information. No component algorithm or data
-was changed here. Windows SAL compilation and execution of this integrated
-release remain pending; archive/PE/header/export/build-routing checks are
-performed separately. No automatic startup entry is introduced by PROJ0200.
+Personal user*.lex, personal*.lex and wrong*.lex word lists belong in
+SPELLLEX/USERLEXFILES. Close TSE before upgrading a loaded DLL. Extract the
+new main ZIP over the installation without deleting the SPELLLEX folder.
+Keep USERLEXFILES and spelllex.local.ini; review any customized spelllex.ini
+before replacing it. The central build invokes the component's additive
+migration: root-level personal word lists are copied without overwriting
+existing destinations or deleting originals. Review DIFFERENT-file warnings
+before removing any old copy. The package includes only USERLEXFILES/README.txt,
+not empty user dictionaries that could overwrite personal lists.
+
+Rebuild and restart TSE after replacing the runtime. Re-run the SAL build
+if the installation moves, as the DLL binding include contains its folder.
+All runtime files remain together in SPELLLEX; see SPELLLEX/README.txt for
+controls, notation, installation and limitations. No AutoLoad entry is added.
+Engine and dictionary bytes are unchanged from the supplied version 35.
+The integration has static/archive checks; Windows SAL and runtime/English
+regression tests remain pending.
 
 K selects Check projects. Clipboards uses 9 to avoid a duplicate main-menu
 hotkey. Key 4 remains reserved.
@@ -306,7 +393,7 @@ The language inventory remains 100 products and 103 compiler rules.
 
 ## Current language and product inventory
 
-100 named language/product integrations are covered by 103 compiler/configuration
+101 named language/product integrations are covered by 104 compiler/configuration
 rules. BBC BASIC Console, Fortran and HTML each have two entries. External
 compiler installations remain separate from package configuration. PJL and
 the bundled parser/data-structure tools are additional package facilities.
@@ -322,6 +409,7 @@ the bundled parser/data-structure tools are additional package facilities.
 - Awk
 - BBC BASIC Console (two rule entries)
 - Bison, with Borland C++
+- Blood
 - BrainF
 - C (Borland C)
 - C# (.NET)
@@ -513,9 +601,9 @@ loading shortcut keys. Mark lines before selecting Fold marked lines.
 Version 1.0.0.0.604 includes the supplied compiled goose.syn in
 PROJ0200SYNTAXHIGHLIGHTS. Goose syntax no longer needs initial conversion.
 
-Version 1.0.0.0.603 adds Folding under Delete projects.
+Version 1.0.0.0.603 adds Folding under Remove projects.
 
-Delete projects > Folding... opens fold/unfold/save actions and usage help.
+Remove projects > Folding... opens fold/unfold/save actions and usage help.
 The integrated source adds a -menu option to Folding 1.0.0.0.3; its INI is retained.
 No AutoLoad entry is added. After loading, the editor has these Folding keys:
 F11 fold the marked line block; Shift+F11 unfold at cursor; Ctrl+F11 unfold all.
@@ -2852,9 +2940,9 @@ With pause asks Continue after each compile call; No stops further calls. Withou
 **C: Change projects** now contains **Change project...** and **Rename project...**. Their existing actions and help text are retained.
 
 
-## Delete projects hotkey
+## Remove projects hotkey
 
-**Delete projects** now uses **J** in the main menu. **Session tools** uses **D** to keep main menu hotkeys unique. Submenu actions are unchanged.
+**Remove projects** now uses **J** in the main menu. **Session tools** uses **D** to keep main menu hotkeys unique. Submenu actions are unchanged.
 
 
 ## Automatic Subversion ring-upload hotkey
@@ -2897,9 +2985,9 @@ Both ring uploads now appear under **File Version Control of projects > Subversi
 **Load projects > N: Load all non-binary files from a given directory into the TSE ring** adapts `loadfifa.s`. Ask offers the current directory and edit history. Only that directory is scanned, without subdirectories. Files with extensions listed in `proj0200_binarytypes.txt` are excluded; all other extensions, including those outside Known file types, are eligible. This is an extension-based filter, not a binary-content detector. Existing documents and unsaved edits remain open, and project membership does not change. No files are deleted or saved. The operation stops without loading files if the binary exclusion list cannot be read.
 
 
-## Delete projects submenu
+## Remove projects submenu
 
-**D: Delete projects** contains **D: Delete project...** and **N: Delete all saved files in the TSE ring without asking**. Delete project retains its existing confirmation and removes a project record without deleting source files. The ring option adapts the supplied `remofibc.s`: it unloads saved documents from the editor ring without per-file questions, while retaining the current document, modified/unsaved documents and unnamed buffers. Disk files and project membership remain unchanged. A completion summary reports the files closed. It uses the package implementation and does not require an external unload macro or add the attachment's F12 binding.
+**J: Remove projects** contains **D: Delete project...** and **N: Delete all saved files in the TSE ring without asking**. Delete project retains its existing confirmation and removes a project record without deleting source files. The ring option adapts the supplied `remofibc.s`: it unloads saved documents from the editor ring without per-file questions, while retaining the current document, modified/unsaved documents and unnamed buffers. Disk files and project membership remain unchanged. A completion summary reports the files closed. It uses the package implementation and does not require an external unload macro or add the attachment's F12 binding.
 
 
 ## Subversion upload of the editor ring
@@ -5447,3 +5535,38 @@ remain pending. Static course/source/build wiring checks are included.
 60] Welsh - 1000 cards, version 1.0.0.0.1
 61] Yiddish - 1000 cards, version 1.0.0.0.6
 62] Zulu - 1000 cards, version 1.0.0.0.6
+
+Opening a project also accepts a full filename without .pj. The extension is
+added automatically; an existing .PJ extension is recognized.
+
+Removing a saved project deletes its .pj file and any adjacent same-name .hst
+history snapshot and .tag file after confirmation. Source files are kept.
+
+Project directory scans include only the project's Known file types. Defaults
+cover every supplied Hello World file. Existing projects keep their own saved
+list: add missing extensions there when introducing another computer language.
+
+Compiler profiles: choose a project default per extension (.sql, .bas, .asm,
+etc.) and optional individual-file overrides under Run projects > Run block
+or files > Compiler profiles. This selects the product for PROJ0200 run actions;
+ordinary TSE Ctrl-F9 retains its normal extension rules. Project settings are
+saved inside .pj. See DOCS/compiler_profiles.md for setup and usage.
+
+To copy updated compiler wrappers from PROJ0200COMPILERS to F:\BBC\taal\,
+run copy_compiler_updates.bat from the extracted package.
+
+Learning courses include a connected Google Translate pane on the right, with
+the course language as source and English as destination. Use Current phrase,
+Typed answer or Translate text; Follow exercise is optional and off by default.
+The Google Translate button hides/shows the pane. Internet and Microsoft
+WebView2 Runtime are required for translation; offline practice remains usable.
+The SDK support files are included once for the combined installation, and
+standalone course builds can prepare their own copy. See DOCS/learning_google_translate.md.
+
+Bundled Hello World examples automatically select their matching product when
+run through PROJ0200, including Oracle/MySQL and other SQL products, BBC BASIC
+versus Visual Basic, Node.js versus JavaScript, and CMD versus TCC. No manual
+profile assignments are needed for these filenames. Explicit per-file profiles
+still take priority. Other filenames use project defaults or normal extension
+settings. Ordinary TSE Ctrl-F9 remains unchanged. No compiler BAT updates or
+working-directory copies are needed for this feature.
