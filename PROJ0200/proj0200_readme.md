@@ -1,10 +1,16 @@
-PROJ0200 package inventory (1.0.0.0.694): 101 products, 104 compiler/configuration rules.
+PROJ0200 package inventory (1.0.0.0.697): 101 products, 104 compiler/configuration rules.
 
-Updated: 1 January 2027, 19:56:46.
+Updated: 1 January 2027, 22:25:34.
 
 Download PROJ0200: <https://cutt.ly/synyNcYT>
 
 ## Installation and release changes
+
+Replaced all 470 occurrences of 205 distinct old Google short URLs throughout the main package with their matching Bitly addresses from the supplied 2,085-row mapping. All 62 course buttons, the central language overview, and all 204 language reference entries now use Bitly, including the previously existing Sambahsa Bitly link. If retaining an older personal course INI during installation, update only its languageLinksUrl setting from the new course INI (or remove that setting to use the new built-in default). No practice data or progress settings have changed. The provided destinations were matched exactly; live redirects were not independently tested.
+
+The Run projects > Run AI chooser now returns after an explicit launch with the next selectable entry highlighted. It skips section headings and divider lines, wraps to the first actual entry at the end, and remembers the next position while TSE remains running. Escape closes the picker; no subsequent link is launched automatically. A failed URL launch keeps the failed entry selected for retry. Multi-word URL labels, such as perplexity computer, now resolve the actual URL.
+
+All 62 installed language courses now have a Language links button beside Google Translate. It opens the corresponding user-supplied language resources page in the default browser, without sending exercise text or progress. For example, Slovenian opens https://bit.ly/3Z2HDOD. Change languageLinksUrl in the individual course INI if a short link changes; if that setting is missing, the shipped URL is used. The @ Learn projects menu also contains the central entry "Language: Natural: Can you give some links about many languages: Overview", which opens https://bit.ly/3On9Pqh. All 204 supplied language links are retained in LEARN/language_links.tsv for future reference. These external pages require internet access; the addresses are included as supplied and their redirects have not been independently checked.
 
 The bundled native SAL file manager is updated to TSE Commander 1.0.0.0.22. All five upstream files are preserved byte for byte, including the standalone sanity macro and configuration. Version 22 retains version 21's startup self-test diagnostics and safety checks, with logging off by default. The affected Ubuntu 20.04 WSL user reported that version 21 ran correctly; version 22 still needs local compilation and runtime testing. Central build.bat continues to build both macros. The full 101-source compiler dispatch in PROJ0200 release 693 was completed by the user; no compiler wrappers or examples have changed in this update.
 
@@ -54,7 +60,7 @@ These results describe the tests leading to release 692, not a Windows execution
 
 Run `build.bat` after extracting this release or moving the package. The private compiler-profile builder writes fully qualified bundled wrapper paths to its private `projcompiler.dat` and logs the resolved paths in `compiler_profile_build.log`. It does not modify PATH or the original TSE compiler rules. The original compile macro remains the fallback for files with no private profile, including Ada and TSE SAL. The optional `copy_compiler_updates.bat` remains manual and is not required.
 
-The 694 archives and source/profile mappings were checked without running TSE or the Windows compilers. Repeat the Windows build and the command-line tests in the installed 694 release, especially scoped TCC alias handling, Oracle cold startup and diagnostic columns, and the new InterBase hidden password input. The three spelling-data archives are byte-identical to their 691 counterparts.
+The 697 archives and source/profile mappings were checked without running TSE or the Windows compilers. Repeat the Windows build and the command-line tests in the installed 697 release, especially scoped TCC alias handling, Oracle cold startup and diagnostic columns, and the new InterBase hidden password input. The three spelling-data archives are byte-identical to their 691 counterparts.
 
 ## Back up learning progress and personal lists
 
@@ -140,10 +146,10 @@ INSTALLATION - FOUR ZIP FILES
 
 Download these matching files:
 
-- proj02001.0.0.0.694.zip (main program)
-- proj02001.0.0.0.694_spellcheck1.zip (spelling data, part 1)
-- proj02001.0.0.0.694_spellcheck2.zip (spelling data, part 2)
-- proj02001.0.0.0.694_spellcheck3.zip (spelling data, part 3)
+- proj02001.0.0.0.697.zip (main program)
+- proj02001.0.0.0.697_spellcheck1.zip (spelling data, part 1)
+- proj02001.0.0.0.697_spellcheck2.zip (spelling data, part 2)
+- proj02001.0.0.0.697_spellcheck3.zip (spelling data, part 3)
 
 Download all four ZIPs into your Windows Downloads folder. Extract only
 the main ZIP into the PROJ0200 installation folder. Leave all three spelling
@@ -1927,6 +1933,12 @@ Keep `structure_browser.inc` (build time) and `structure_browser_template.html` 
 Choose **Data structure projects >** and one of **Bubble sort, Heap sort, Insertion sort, Merge sort, Quick sort, Radix sort or Selection sort animation**. SAL asks for 1 to 32 integers (-999 through 999), executes the selected algorithm and records its steps. TSE opens the complete text trace and the default browser automatically opens an offline bar animation. Play/Pause, Back, Step, Restart, speed and position controls are included. Input samples and initial speed come from `DATASTRUCTURES/sortanimations.ini`. Keep the template HTML beside the macro. See [sorting documentation](DATASTRUCTURES/sortanimations_readme.md).
 
 ## HISTORY
+
+- Migrated all obsolete Google short URLs in the package to their supplied Bitly equivalents, including the 62 course resource buttons, central overview, examples, and documentation. Preserved learning data and spelling packs.
+
+- Updated the AI chooser to reopen at the next actual entry, remember the next position during the TSE session, and correctly extract URLs from multi-word labels. Preserved all original choice rows.
+
+- Added course-specific Language links buttons to all 62 courses and the central external language-resources overview in Learn projects. Preserved all practice data and settings semantics.
 
 - Updated bundled TSE Commander to the saved upstream release 1.0.0.0.22. Preserved its diagnostic startup guard, disabled-by-default logging and sanity macro; updated menu help and upstream file hashes.
 
@@ -4400,11 +4412,15 @@ AI selection under Run projects
 Run projects > A: Run AI... launches the supplied runprain macro as a
 separate companion. It retains the complete AI choice list, web URL
 launching, command-line alias execution, and Ctrl-F12 binding from the
-submitted source. Escape returns without launching a choice.
+submitted source. After launching a choice, the chooser returns at the next
+actual entry; headings and dividers are skipped and the end wraps to the
+first entry. Escape closes the chooser; its next position is remembered
+for reopening within the current TSE session. Failed browser launches
+keep the current entry available for retry.
 
 The build compiles SRC\MAC\runprain.s and copies runprain.s/runprain.mac
 to the package root. Its existing implementation and original credits
-are preserved, with a package-version header added.
+are preserved apart from the picker navigation and URL parsing changes.
 
 Command-line choices require the original macro's configured TCC and
 alias-file paths (dddpath.ini settings); optional setwiyde.mac is referenced

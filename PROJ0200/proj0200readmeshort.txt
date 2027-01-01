@@ -1084,3 +1084,7 @@ A* shortest-path demonstration: Run projects > Data structures and algorithms
 > A* algorithm. Edit DATASTRUCTURES/algorithmastar.ini to supply a rectangular
 grid with a start, goal and walls. The result appears in a new TSE buffer.
 See its readme for sample data and limits.
+
+LANGUAGE RESOURCES
+All 62 installed language courses now have a Language links button beside Google Translate. It opens the corresponding user-supplied language resources page in the default browser, without sending exercise text or progress. For example, Slovenian opens https://bit.ly/3Z2HDOD. Change languageLinksUrl in the individual course INI if a short link changes; if that setting is missing, the shipped URL is used. The @ Learn projects menu also contains the central entry "Language: Natural: Can you give some links about many languages: Overview", which opens https://bit.ly/3On9Pqh. All 204 supplied language links are retained in LEARN/language_links.tsv for future reference. These external pages require internet access; the addresses are included as supplied and their redirects have not been independently checked.
+
