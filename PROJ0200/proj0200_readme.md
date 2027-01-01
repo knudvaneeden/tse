@@ -1,24 +1,156 @@
-PROJ0200 package inventory (1.0.0.0.680): 101 products, 104 compiler/configuration rules.
+PROJ0200 package inventory (1.0.0.0.694): 101 products, 104 compiler/configuration rules.
 
-Updated: 31 December 2026.
+Updated: 1 January 2027, 19:56:46.
 
 Download PROJ0200: <https://cutt.ly/synyNcYT>
+
+## Installation and release changes
+
+The bundled native SAL file manager is updated to TSE Commander 1.0.0.0.22. All five upstream files are preserved byte for byte, including the standalone sanity macro and configuration. Version 22 retains version 21's startup self-test diagnostics and safety checks, with logging off by default. The affected Ubuntu 20.04 WSL user reported that version 21 ran correctly; version 22 still needs local compilation and runtime testing. Central build.bat continues to build both macros. The full 101-source compiler dispatch in PROJ0200 release 693 was completed by the user; no compiler wrappers or examples have changed in this update.
+
+The six bundled filenames containing `transact` now use `sqlserver` instead. The SQL Server runner is `COMDATABASESQLSERVER.BAT`; both SQL examples, the compiler setting, and the paired `sqlserversql.txt` / `sqlserversql.syn` syntax files have been renamed. The compiler profile ID, loader references and syntax mapping were retained or updated accordingly. Existing Transact-SQL code, the `.sqltransact` extension association, and existing legacy environment settings remain supported. New overrides use `COMDATABASESQLSERVER_*`. Use a clean extraction of the new release to avoid retaining obsolete files from a previous installation.
+
+This release incorporates the command-line testing of version 691. All 100 bundled compiler BAT wrappers locally disable TCC alias expansion before executing their existing commands; CMD follows a separate entry path. No global TCC settings or aliases are changed. MySQL's CMD-only batch-directory resolution no longer expands TCC-specific syntax. InterBase prompts for its password without showing the typed characters; existing ISC_USER and ISC_PASSWORD environment settings still work. Oracle's TCC diagnostic parser corrects the caret-column calculation. The bundled Zig path now matches the tested installation.
+
+Oracle local startup uses the two confirmed on-demand Windows services and waits for an actual open database and pluggable database, rather than treating the service status as sufficient. See Database startup below. No database password is stored in this release.
+
+The version 691 SAL build fixes remain: initialized binary probe, checked compiler journal writes, and the separate projfileworker.mac containing project-file filtering and bulk editor-ring operations. The 691 full 101-source project run was completed on Windows; a returned compiler call alone does not establish that the source compiled successfully.
+
+1. Extract the main archive and put the three identically versioned spell-check ZIPs beside it. Run the normal installation procedure and `build.bat`. Restart TSE so that the rebuilt macros are loaded.
+2. Before running database examples, edit `proj_database_start.ini` in the package root to supply the actual startup commands for your local installations. Keep a copy of the INI outside the installation if your installation script deletes the entire directory.
+3. Recreate the Hello World test project from the clean `PROJ0200HELLOWORLD` directory. Run **R → R → R** to run its files with pause. **E → E** creates a project; **J → J** removes a project (not source files).
+
+The main ZIP contains 101 Hello World sources; three previously shipped generated binaries were removed. Generated outputs in the bundled example directories are excluded when building or loading the project list and before compiler invocation. Ordinary project membership is not globally restricted. A real Elixir `.ex` source and Scratch `.sb3` project are not automatically discarded as compiled Slick-C data. Compilers may still write build outputs in their normal directories; these are not deleted by PROJ0200.
+
+The compiler profile engine still uses the short direct wrapper commands to avoid the TSE 255-character command limit. The current source and build-tree copies now agree, including the updated runtime version, the menu accelerators, and run filtering. The compiler journal `proj0200_compile.log` records timestamps, sources, selected profile IDs, skipped generated files and dispatch failures. The native compiler engine does not expose a reliable wrapper exit status to the calling macro; a returned call is not a verified successful compilation. Error windows are collapsed before invoking the next source, after the user has had the opportunity to inspect them.
+
+Eiffel and Erlang examples now have class/module names matching their source filenames. AWK honors the configured final pause. GNU Prolog now uses the configured Microsoft C compiler executable rather than the linker alone. Slick-C directs its compiled module to a unique temporary directory; its diagnostics remain available. MATLAB's `disp` uses the ordinary built-in function keyword group in both textual and binary definitions. Mermaid supports an optional `COMMERMAID_BROWSER` executable setting. Arduino and Solidity explicitly report compile-only results, as do appropriate validators/renderers by design: a serial monitor/board or EVM is required to actually execute these examples.
+
+## Database startup
+
+The root configuration `proj_database_start.ini` contains one section per engine. Startup is enabled by default; set `AutoStart=OFF` in `[General]` to use your own startup procedure instead. On a local server connection, PROJ0200 checks the relevant TCP port before launching the configured command; it waits for readiness up to `StartupTimeoutSeconds`. Configure `StartCommand` using TCC-style `start "executable.exe" arguments` syntax (quote executable paths), a quoted executable, or `sc.exe start service` / `net start service`. The startup helper launches the configured executable directly. A blank startup command on an unreachable local server reports an error instead of guessing service names. Remote connections are never started locally. Server processes remain running; no automatic stopping, installation, elevation, or system environment modification is performed. SQL authentication remains the responsibility of the existing database clients. SQLite and Access are file-based and do not start a server. Firebird and MariaDB sections are available for future profiles. Database startup activity is recorded separately in `proj0200_database.log`.
+
+For the tested Oracle 21c XE installation, the local listener is `OracleOraDB21Home2TNSListener` and the instance service is `OracleServiceXE`. Both Windows services may remain on demand (Manual). The helper starts the configured listener first, then the instance service if necessary, and checks their service states, TCP port 1521 and a read-only SQLPlus probe using Windows OS authentication. The probe checks the XE instance is open and XEPDB1 is open read/write. The Oracle-specific wait is configured as 120 seconds. Check these settings against your installation, especially if using a different Oracle Home, SID or container. The configured local services require sufficient Windows permissions; start them in administrator TCC if required. The normal SQL runner itself may run without Windows administrator rights when the account has the required Oracle access.
+
+On the test computer, the listener's Create symbolic links privilege was repaired for its own virtual service account. The active listener.ora and tnsnames.ora in `homes\OraDB21Home2\network\admin` were corrected to the actual computer name. The database's LOCAL_LISTENER was saved in the SPFILE using TCP 127.0.0.1:1521, XEPDB1's open state was saved and ORADIM's XE STARTMODE was set to auto. These are local administrator/database maintenance steps, not installation actions; the package does not apply or overwrite them. A manual clean shutdown/startup and subsequent SQL connection were verified, including automatic XEPDB1 opening and listener registration.
+
+The other configured server profiles use the supplied InterBase, MongoDB, MySQL and PostgreSQL executable commands and the SQL Server service MSSQLSERVER. Access, SQL Server and Oracle GUI paths are references only. InterBase's native TCC parser retains multiple-error source positions; the CMD fallback uses a PowerShell masked prompt and retains raw diagnostics. Use the user's actual password at the prompt, not a hard-coded password.
+
+### Command-line tests on the Windows installation
+
+- Oracle Database 21c XE 21.3.0.0.0: Hello World and three intended SQL errors (source lines 4, 7, 10); corrected caret-column handling in this release requires retesting.
+- InterBase XE3 11.0.3.655: Hello World and three mapped errors (source lines 3, 4, 5, column 8); new masked input requires retesting.
+- MySQL: Hello World and three errors (lines 2, 3, 4) after correcting the CMD batch-directory expression. Configured client directory is mysql-9.4.0-winx64; server version was not independently queried.
+- Microsoft SQL Server: Hello World and three mapped errors (lines 7, 9, 11).
+- PostgreSQL 15.2 (64-bit): password change, login and SQL Hello World verified.
+- MongoDB 6.0.5: installed server executable version verified; this does not establish authentication or server readiness.
+- Java: direct CMD and TCC Hello World tests succeeded.
+- Mermaid: rendering succeeded after installing Puppeteer's matching chrome-headless-shell 155.0.8059.39 in the Mermaid installation.
+- Zig 0.18.0-dev.4+5a23bf4b2: corrected executable path, compilation and execution succeeded.
+
+These results describe the tests leading to release 692, not a Windows execution of the newly packaged wrappers.
+
+## Compiler wrapper resolution
+
+Run `build.bat` after extracting this release or moving the package. The private compiler-profile builder writes fully qualified bundled wrapper paths to its private `projcompiler.dat` and logs the resolved paths in `compiler_profile_build.log`. It does not modify PATH or the original TSE compiler rules. The original compile macro remains the fallback for files with no private profile, including Ada and TSE SAL. The optional `copy_compiler_updates.bat` remains manual and is not required.
+
+The 694 archives and source/profile mappings were checked without running TSE or the Windows compilers. Repeat the Windows build and the command-line tests in the installed 694 release, especially scoped TCC alias handling, Oracle cold startup and diagnostic columns, and the new InterBase hidden password input. The three spelling-data archives are byte-identical to their 691 counterparts.
+
+## Back up learning progress and personal lists
+
+In a language course, open **Progress > Back up TSV files** to back up that
+course. In the TSE Project menu, choose **Save projects > Back up learning
+TSV files...** to back up all installed courses. Close course windows first
+for an all-course backup taken between practice sessions.
+
+The default destination is `D:\`. To change it, edit `destination=` in
+`learning_backup.ini` for the TSE all-course command, or `backupDestination=`
+in the course's `learnlanguage<language>.ini` for its Progress button. Settings
+accept a full folder path; a missing destination folder is created if its
+parent drive/share is available. If D: is unavailable, choose an available
+folder in these settings and retry.
+
+Each backup is a new timestamped ZIP with the course directory names and
+relative paths preserved. It includes saved progress, shipped course TSVs,
+personal lists under `FLASHCARDS`, and existing TSV backup/recovery files.
+It does not delete earlier backups or change source TSVs. A JSON manifest
+records sizes and SHA-256 checksums; the archive is checked before success
+is reported. An error leaves no completed ZIP. The course button shows the
+full archive filename and number of TSV files saved.
+
+### Restore or merge a learning backup
+
+For one language, choose **Progress > Restore / merge backup** in the course.
+For all languages, close the course windows and choose **Save projects >
+Restore / merge learning TSV files...** in TSE. Select a learning backup ZIP
+created by version 681 or later, then choose **Merge** or **Restore** and confirm.
+A one-language command selects only that language from an all-language ZIP.
+The central command applies the languages present in the archive, including
+an individual-course archive; other installed courses remain unchanged.
+
+**Restore** replaces the archived TSV files, including progress and personal
+lists. Files that are not present in the ZIP are kept. It is not a deletion
+or an exact mirror of the old directory.
+
+**Merge** combines saved progress by exercise ID. IDs found in only one copy
+are retained. For matching IDs, the complete record with the later last-practice
+date wins. If the dates match, the current record is kept. The stored dates have
+day precision, so the software cannot determine the order of same-day practice.
+Correct/wrong counters are never added together: overlapping backups must not
+double-count the same answers. Merge adds missing personal list files under
+FLASHCARDS and keeps existing same-name lists; different same-name contents
+are counted as conflicts. Shipped lesson/vocabulary TSVs, list backup copies
+and recovery files are left unchanged by Merge. Restore can replace these.
+
+To combine several backups, apply Merge to each ZIP in turn, then create a new
+backup of the combined progress. This preserves one aggregate record per ID;
+it cannot reconstruct or combine an answer-by-answer event history that was
+never stored. Review same-day record choices or conflicting lists manually if
+you need a different resolution.
+
+Before either operation changes files, all archive entries and manifest checksums
+are verified, and a new safety backup of current TSVs is created using the normal
+backup destination settings. If that safety backup fails, nothing is replaced.
+Applied changes are rolled back if a later replacement fails. Existing safety
+backups are retained. The result shows the safety archive location and conflict
+counts. A successful course operation closes its window; reopen the language to
+load the new progress and personal lists. Do not leave another window for that
+course open while restoring it.
+
+Restoration accepts the verified learning-backup format, not arbitrary ZIP files.
+It checks paths, duplicate entries and installed course destinations before writing.
+Your original backup ZIP is never modified. The Progress tab remains visible when
+the connected Google Translate pane is open.
+
+### Default number of questions
+
+Each course starts with **100** questions. Edit `questions=100` in that course's
+`learnlanguage<language>.ini` while the course is closed to choose another default.
+The supported range is 1 to 100000; an activity uses only as many matching items
+as are available. The on-screen Questions control can override the default for
+that session. If the setting is absent or not a number, the default is 100.
+
+A* pathfinding: choose **Run projects > Data structures and algorithms >
+A: A* algorithm...**. The editable grid sample lives beside the macro in
+DATASTRUCTURES/algorithmastar.ini. It uses four-direction unit-cost movement
+and shows the shortest route marked with asterisks in a new TSE buffer.
+See DATASTRUCTURES/algorithmastar_readme.txt for the input format and limits.
 
 INSTALLATION - FOUR ZIP FILES
 
 Download these matching files:
 
-- proj02001.0.0.0.680.zip (main program)
-- proj02001.0.0.0.680_spellcheck1.zip (spelling data, part 1)
-- proj02001.0.0.0.680_spellcheck2.zip (spelling data, part 2)
-- proj02001.0.0.0.680_spellcheck3.zip (spelling data, part 3)
+- proj02001.0.0.0.694.zip (main program)
+- proj02001.0.0.0.694_spellcheck1.zip (spelling data, part 1)
+- proj02001.0.0.0.694_spellcheck2.zip (spelling data, part 2)
+- proj02001.0.0.0.694_spellcheck3.zip (spelling data, part 3)
 
 Download all four ZIPs into your Windows Downloads folder. Extract only
 the main ZIP into the PROJ0200 installation folder. Leave all three spelling
 ZIPs compressed in Downloads, then run build.bat with the full path of your
 sc32.exe as usual. The installer automatically finds the Windows Downloads
 folder, including redirected locations. ZIPs beside build.bat or in its
-parent folder are also supported. Use all four version 680 ZIPs listed above together.
+parent folder are also supported. Use the main ZIP with the three matching version 687 spelling ZIPs.
 The build verifies their hashes, extracts the dictionaries and verifies all
 installed files before compiling SAL. It uses built-in Windows PowerShell;
 no C compiler, gh.exe or additional archive utility is required.
@@ -198,12 +330,13 @@ Opening a file from Commander loads it into TSE. The display requires at
 least 84 columns and 22 rows. See TSECOMMANDER/tsecommander.txt for controls
 and file-operation limits. Central build.bat compiles it with your SC32;
 tsecommander.ini remains beside its macro. No AutoLoad entry is added.
-The bundled component is TSECommander 1.0.0.0.6, including optional left/right
-directory arguments and initialized directory variables in its self-tests.
-PROJ0200 retains guarded named histories for directory, drive, mkdir, rename
-and delete confirmation. The menu uses the configured panel directories; the
-standalone macro still accepts optional directory arguments.
-Windows SAL compilation and interactive testing remain pending.
+The bundled component is TSECommander 1.0.0.0.22. Logging defaults to off
+in TSECOMMANDER/tsecommander.ini; set logging=on only when you want diagnostic
+logs. It supports incremental full-name search (contains/prefix), configurable
+mouse actions and remembered panel directories. Both the application and its
+optional tsecommandersanity macro are compiled by central build.bat. No extra
+compiler or runtime is needed. The standalone readme covers console mouse
+requirements, supported actions and safety limits.
 
 LEARNING COURSES AND QUIZLET INPUT
 
@@ -1794,6 +1927,12 @@ Keep `structure_browser.inc` (build time) and `structure_browser_template.html` 
 Choose **Data structure projects >** and one of **Bubble sort, Heap sort, Insertion sort, Merge sort, Quick sort, Radix sort or Selection sort animation**. SAL asks for 1 to 32 integers (-999 through 999), executes the selected algorithm and records its steps. TSE opens the complete text trace and the default browser automatically opens an offline bar animation. Play/Pause, Back, Step, Restart, speed and position controls are included. Input samples and initial speed come from `DATASTRUCTURES/sortanimations.ini`. Keep the template HTML beside the macro. See [sorting documentation](DATASTRUCTURES/sortanimations_readme.md).
 
 ## HISTORY
+
+- Updated bundled TSE Commander to the saved upstream release 1.0.0.0.22. Preserved its diagnostic startup guard, disabled-by-default logging and sanity macro; updated menu help and upstream file hashes.
+
+- Renamed six Transact-related filenames to SQL Server naming, updated compiler/example/syntax references and retained compatibility with the original environment overrides. SQL scripts and syntax definitions retain their behavior.
+
+- Incorporated command-line test corrections: local TCC alias isolation, CMD-safe MySQL path handling, masked InterBase authentication, Oracle open-instance/PDB startup check and corrected caret column, and the verified Zig path. Preserved all spelling data. The newly packaged Windows wrappers require a local regression run.
 
 - Version 1.0.0.0.647: Fixed SAL error 2338 in SALoad by trimming the constant source string parameter into a local input string. Sorting algorithms and validation behavior are unchanged. Windows compilation remains unverified.
 
@@ -5570,3 +5709,88 @@ profile assignments are needed for these filenames. Explicit per-file profiles
 still take priority. Other filenames use project defaults or normal extension
 settings. Ordinary TSE Ctrl-F9 remains unchanged. No compiler BAT updates or
 working-directory copies are needed for this feature.
+
+
+## Release 1.0.0.0.681
+
+Learning courses provide timestamped, verified TSV backups, individually from
+Progress or together from Save projects. The destination defaults to D:\ and
+is configurable. All 62 courses include the helper; no separate installation
+is needed. The Translate toggle no longer covers the course tabs.
+
+The main project-action menu is alphabetized: Remove follows Play and precedes
+Replace, retaining J. Run projects lists R: Run block or files first;
+S: Run scripts follows Data structure projects. Other action hotkeys remain.
+
+The normal build now prepares a missing compiler source automatically, builds
+and verifies the isolated compiler-profile engine, and stops on failure.
+Run diagnostics distinguish a missing catalogue, unmatched profile and missing
+engine. Failed runs no longer report zero successful compiler calls as a
+normal completion. Product BAT wrappers are unchanged.
+
+Validation: affected SAL workers and the main macro compile with Linux SC32
+4.50.32 under QEMU with WIN32 definitions. All 62 course helpers compile as
+C# 5 against .NET Framework 4.8 references. Backup archives were exercised
+with Unicode data and independently checked against source bytes/manifests.
+The engine source fallback and cached offline build were exercised. Native
+Windows build, UI and installed compiler-product execution still need testing.
+
+
+## Release 1.0.0.0.682
+
+Added Restore / merge backup to the Progress tab in all 62 courses and to the
+central Save projects menu. Archives are verified before writes and current TSVs
+are backed up automatically. Restore replaces archived files; Merge retains
+per-ID progress using the later practice date and adds absent personal lists.
+Same-day progress and conflicting existing lists keep the current copy. Counts
+are not summed. Course windows close on success to avoid stale in-memory saves.
+
+Every course now defaults to 100 questions through its editable questions= INI
+parameter, with the same fallback when that setting is missing or invalid.
+
+Validation includes course and all-course restores, repeated overlapping merges,
+date conflicts, Unicode lists, source preservation, damaged/traversal archives,
+wrong-course and failed-safety-backup rejection, and injected replacement failure
+with rollback. Main SAL and affected routing workers compile under Linux SC32
+4.50.32 with WIN32 definitions; all 62 course helpers cross-compile against .NET
+Framework 4.8 as C# 5. Native Windows UI and runtime validation remain pending.
+
+
+## Release 1.0.0.0.683
+
+Integrated the latest saved TSECommander 1.0.0.0.20 release under Run projects.
+All five upstream files are included unchanged, with logging=off as supplied.
+Central build.bat also compiles its optional sanity-test macro. The learning
+backup/restore/merge features and 100-question defaults are retained unchanged.
+
+Validation: Windows-specific paths in TSECommander and its sanity macro pass
+syntax checks with Linux SC32 4.50.32 under QEMU, using private copies with the
+LINUX conditional name changed to select those branches. Shipped upstream
+sources are unchanged. The native Linux application also compiles. The Linux
+sanity branch has a type-mismatch error at line 509 with this older compiler.
+The sanity tests themselves and native Windows GUI/console interactions were
+not executed here. Menu/help and course wiring checks pass.
+
+
+## Release 1.0.0.0.684
+
+The compiler-profile builder no longer depends on a parameter default to obtain
+the installation directory. Central build.bat supplies an explicit package root
+ending in a dot to avoid a quoted trailing backslash; the script also resolves
+empty or omitted roots from its own location. Paths are validated before use.
+The private engine is now built before the other component builds. Failures
+return a nonzero batch status and stop the build. compiler_profile_build.log
+records the root, compiler, source and failing stage/line; a successful engine
+output is still required. This addresses the reported GetFullPath path failure.
+The original Windows failure has not been reproduced on Windows here.
+
+Added A* pathfinding under Run projects > Data structures and algorithms. Its
+INI grid and readme are included, and build.bat compiles the macro. Integration
+version 1.0.0.0.2 corrects standalone SAL syntax and buffer creation, provides a
+portable INI default and uses a dedicated input history. Sample path: 13 steps.
+
+Validation: old empty-root failure reproduced, then new explicit/empty/omitted
+root builds succeeded using PowerShell and the emulated Linux SAL compiler.
+Native Windows PowerShell 5.1 and installed ABAP execution remain to be tested.
+A* and affected menu workers compile; its sample length is independently checked
+against breadth-first search. TSECommander 20 and all learning features retained.

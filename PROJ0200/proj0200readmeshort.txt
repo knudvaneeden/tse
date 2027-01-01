@@ -1056,3 +1056,31 @@ versus Visual Basic, Node.js versus JavaScript, and CMD versus TCC. No manual
 profile assignments are needed for these filenames. Explicit per-file profiles
 still take priority. Other filenames use project defaults or normal extension
 settings. Ordinary TSE Ctrl-F9 remains unchanged.
+
+Learning TSV backups: in a course choose Progress > Back up TSV files, or
+use Save projects > Back up learning TSV files for all installed courses.
+Backups are verified timestamped ZIPs on D:\ by default. Change destination=
+in learning_backup.ini for all courses, or backupDestination= in the course
+INI for its own backup. Saved progress, course TSVs and personal flashcard
+lists are included. See the full readme for restoration instructions.
+
+Restore learning data using Progress > Restore / merge backup in a course,
+or Save projects > Restore / merge learning TSV files for installed courses.
+Restore replaces files found in the selected backup. Merge combines progress
+by exercise ID using the later practice date, keeps current records on the
+same date, and adds missing personal lists. Existing conflicting lists are kept.
+Current TSVs are backed up before changes. Reopen the course after success.
+The full readme explains conflict handling and combining several backups.
+
+Language sessions default to 100 questions. Change questions=100 in each
+course INI for a different default, or adjust Questions in the course window.
+
+TSECommander provides incremental full-name search and configurable mouse
+actions. Logging is off by default; change logging= in its INI when needed.
+The normal build includes its optional sanity-test macro. See
+TSECOMMANDER/tsecommander.txt for controls and console mouse requirements.
+
+A* shortest-path demonstration: Run projects > Data structures and algorithms
+> A* algorithm. Edit DATASTRUCTURES/algorithmastar.ini to supply a rectangular
+grid with a start, goal and walls. The result appears in a new TSE buffer.
+See its readme for sample data and limits.
