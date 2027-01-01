@@ -1,4 +1,4 @@
-// TSE Commander 1.0.0.0.21 - Windows and Linux (native SAL).
+// TSE Commander 1.0.0.0.22 - Windows and Linux (native SAL).
 // Linux: built-in SAL and standard OS commands; no helper script or runtime.
 // Freeware by Knud van Eeden and OpenAI ChatGPT.
 // See tsecommander.txt for safety limits and test instructions.
@@ -95,7 +95,7 @@ proc tcFindIni()
 end
 
 proc tcLogStart(string tagS)
-    string valueS[20] = Lower(Trim(GetProfileStr("General","logging","on",tcIni)))
+    string valueS[20] = Lower(Trim(GetProfileStr("General","logging","off",tcIni)))
     integer previousI = GetBufferId()
     string logDirS[255] = SplitPath(CurrMacroFilename(),_DRIVE_|_PATH_)
     tcLogEnabled = valueS == "on" or valueS == "1" or valueS == "true"
@@ -2615,7 +2615,7 @@ proc tcRun()
     tcRefresh()
     // Save the editor display, not a temporary panel buffer's display.
     GotoBufferId(tcOriginal)
-    if not PopWinOpen(1,1,Query(ScreenCols),Query(ScreenRows),1," TSE Commander 1.0.0.0.21 ",tcHead)
+    if not PopWinOpen(1,1,Query(ScreenCols),Query(ScreenRows),1," TSE Commander 1.0.0.0.22 ",tcHead)
         AbandonFile(tcLeft)
         AbandonFile(tcRight)
         GotoBufferId(tcOriginal)
@@ -2808,7 +2808,7 @@ end
 proc Main()
     tcFindIni()
     tcLogStart("tsecommander")
-    tcLog("tsecommander.s",2811,5,"INFO","TSE Commander 1.0.0.0.21 started.")
+    tcLog("tsecommander.s",2811,5,"INFO","TSE Commander 1.0.0.0.22 started.")
     tcLog("tsecommander.s",2812,5,"INFO","CurrMacroFilename(): "+CurrMacroFilename())
     tcLog("tsecommander.s",2813,5,"INFO","Log destination: "+tcLogPath)
     tcRun()

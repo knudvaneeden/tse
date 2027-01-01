@@ -1,4 +1,4 @@
-// TSE Commander 1.0.0.0.21 - automatic native SAL sanity tests.
+// TSE Commander 1.0.0.0.22 - automatic native SAL sanity tests.
 // Freeware. Compile with SC32 and execute tsecommandersanity inside TSE.
 #define TC_SANITY 1
 #include ["tsecommander.s"]
@@ -643,7 +643,7 @@ proc Main()
     tcErrors = 0
     tcFindIni()
     tcLogStart("tsecommandersanity")
-    tcLog("tsecommandersanity.s",646,5,"INFO","TSE Commander 1.0.0.0.21 sanity tests started.")
+    tcLog("tsecommandersanity.s",646,5,"INFO","TSE Commander 1.0.0.0.22 sanity tests started.")
     tcLog("tsecommandersanity.s",647,5,"INFO","CurrMacroFilename(): "+CurrMacroFilename())
     tcLog("tsecommandersanity.s",648,5,"INFO","Log destination: "+tcLogPath)
     tcCheck(tcSelfTest(),649,5,"Internal self-test before shell capture or other sanity tests")
@@ -665,12 +665,12 @@ proc Main()
     tcLog("tsecommandersanity.s",665,5,"INFO",Format(tcTests," checks, ",tcErrors," failures."))
     tcLogFinish()
     if tcLogPath <> ""
-        Warn(Format("TSE Commander 1.0.0.0.21 sanity: ",tcTests," checks, ",tcErrors," failures. Log: ",tcLogPath))
+        Warn(Format("TSE Commander 1.0.0.0.22 sanity: ",tcTests," checks, ",tcErrors," failures. Log: ",tcLogPath))
     else
         if tcLogEnabled
-            Warn(Format("TSE Commander 1.0.0.0.21 sanity: ",tcTests," checks, ",tcErrors," failures. Log NOT saved."))
+            Warn(Format("TSE Commander 1.0.0.0.22 sanity: ",tcTests," checks, ",tcErrors," failures. Log NOT saved."))
         else
-            Warn(Format("TSE Commander 1.0.0.0.21 sanity: ",tcTests," checks, ",tcErrors," failures. Logging off."))
+            Warn(Format("TSE Commander 1.0.0.0.22 sanity: ",tcTests," checks, ",tcErrors," failures. Logging off."))
         endif
     endif
 end
