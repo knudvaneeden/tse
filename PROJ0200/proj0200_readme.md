@@ -1,10 +1,20 @@
-PROJ0200 package inventory (1.0.0.0.697): 101 products, 104 compiler/configuration rules.
+PROJ0200 package inventory (1.0.0.0.701): 102 products, 105 compiler/configuration rules.
 
-Updated: 1 January 2027, 22:25:34.
+Updated: 2 January 2027, 01:27:51.
 
 Download PROJ0200: <https://cutt.ly/synyNcYT>
 
 ## Installation and release changes
+
+The Practice buttons now follow this order in all 62 language courses: Check answer, Next, Reveal answer, I knew it, Review again, Listen, Auto listen: OFF / ON. Auto listen remains OFF by default and remembers the chosen setting. All version 700 personal-data persistence, daily history and automatic backups are unchanged.
+
+All 62 language courses now store personal learning data outside the installation, under `%LOCALAPPDATA%\PROJ0200\LEARN\<LANGUAGE>`. A clean installation of the program no longer erases that data. On the first use of a course (or central backup/restore), existing in-installation progress and personal flashcards are copied without deleting originals. A migration marker prevents deleted or outdated legacy files from reappearing later; conflicting initial files are never silently overwritten. Keep the original data until the migration is verified. For a different computer/account, use a verified backup and Restore / merge backup.
+
+Each graded answer saves progress and the local calendar day's correct/incorrect counts together, in the same atomically replaced progress TSV. The Progress tab shows the new daily history above the topic statistics. Older cumulative counts are preserved; their daily counts cannot be reconstructed. Automatic verified ZIP backups run after the last graded question, before starting another quiz with pending changes, and when closing with pending changes. A persistent pending marker allows retry after an interrupted or failed backup; a failure is reported and the local progress remains saved. Backup destination defaults to `D:\`, with no automatic deletion of older ZIPs. Manual course and all-course backup/restore still include shipped TSV content and the external personal data. A Windows-local data folder is not itself a separate disk backup.
+
+Rattle (.rt) is now the 102nd language/product integration, using the original user-tested Rattle package 1.0.0.0.8. The COMRATTLE.BAT compiler runner (Rattle Foundation 0.1.0-preview.4), line/column error rule, Hello World and multi-error examples, editable syntax definition, user-supplied native rattle.syn and both standalone readmes are unchanged. The .rt extension is registered in the language and project-file lists, examples, syntax/loaded-language indicator, automatic compiler profile and simple Ctags function-declaration rules. No PATH changes or Rattle compiler binaries are bundled. Configure Part 1 of COMRATTLE.BAT if the compiler lives elsewhere; rebuild using build.bat and restart TSE. The user confirmed integrated Hello World, syntax highlighting, three diagnostics and error jumping on Windows. The separate Ctags executable invocation remains untested. See DOCS/rattle_readme.md and DOCS/rattle_integration.txt.
+
+Listen and Auto listen: OFF / ON are grouped at the right, immediately after Review again, in all 62 courses. OFF is the default, including dictation. ON speaks each new question automatically and may reveal the target-language answer. The toggle remembers its choice in the course INI (autoListen=false or true); no changes to voice selection or saved progress.
 
 Replaced all 470 occurrences of 205 distinct old Google short URLs throughout the main package with their matching Bitly addresses from the supplied 2,085-row mapping. All 62 course buttons, the central language overview, and all 204 language reference entries now use Bitly, including the previously existing Sambahsa Bitly link. If retaining an older personal course INI during installation, update only its languageLinksUrl setting from the new course INI (or remove that setting to use the new built-in default). No practice data or progress settings have changed. The provided destinations were matched exactly; live redirects were not independently tested.
 
@@ -26,7 +36,7 @@ The version 691 SAL build fixes remain: initialized binary probe, checked compil
 2. Before running database examples, edit `proj_database_start.ini` in the package root to supply the actual startup commands for your local installations. Keep a copy of the INI outside the installation if your installation script deletes the entire directory.
 3. Recreate the Hello World test project from the clean `PROJ0200HELLOWORLD` directory. Run **R → R → R** to run its files with pause. **E → E** creates a project; **J → J** removes a project (not source files).
 
-The main ZIP contains 101 Hello World sources; three previously shipped generated binaries were removed. Generated outputs in the bundled example directories are excluded when building or loading the project list and before compiler invocation. Ordinary project membership is not globally restricted. A real Elixir `.ex` source and Scratch `.sb3` project are not automatically discarded as compiled Slick-C data. Compilers may still write build outputs in their normal directories; these are not deleted by PROJ0200.
+The main ZIP contains 102 Hello World sources; three previously shipped generated binaries were removed. Generated outputs in the bundled example directories are excluded when building or loading the project list and before compiler invocation. Ordinary project membership is not globally restricted. A real Elixir `.ex` source and Scratch `.sb3` project are not automatically discarded as compiled Slick-C data. Compilers may still write build outputs in their normal directories; these are not deleted by PROJ0200.
 
 The compiler profile engine still uses the short direct wrapper commands to avoid the TSE 255-character command limit. The current source and build-tree copies now agree, including the updated runtime version, the menu accelerators, and run filtering. The compiler journal `proj0200_compile.log` records timestamps, sources, selected profile IDs, skipped generated files and dispatch failures. The native compiler engine does not expose a reliable wrapper exit status to the calling macro; a returned call is not a verified successful compilation. Error windows are collapsed before invoking the next source, after the user has had the opportunity to inspect them.
 
@@ -60,9 +70,11 @@ These results describe the tests leading to release 692, not a Windows execution
 
 Run `build.bat` after extracting this release or moving the package. The private compiler-profile builder writes fully qualified bundled wrapper paths to its private `projcompiler.dat` and logs the resolved paths in `compiler_profile_build.log`. It does not modify PATH or the original TSE compiler rules. The original compile macro remains the fallback for files with no private profile, including Ada and TSE SAL. The optional `copy_compiler_updates.bat` remains manual and is not required.
 
-The 697 archives and source/profile mappings were checked without running TSE or the Windows compilers. Repeat the Windows build and the command-line tests in the installed 697 release, especially scoped TCC alias handling, Oracle cold startup and diagnostic columns, and the new InterBase hidden password input. The three spelling-data archives are byte-identical to their 691 counterparts.
+The 699 archives and source/profile mappings were checked without running TSE or the Windows compilers. Repeat the Windows build and the command-line tests in the installed 699 release, especially scoped TCC alias handling, Oracle cold startup and diagnostic columns, and the new InterBase hidden password input. The three spelling-data archives are byte-identical to their 691 counterparts.
 
 ## Back up learning progress and personal lists
+
+The active progress files, daily history and personal flashcards are stored in `%LOCALAPPDATA%\PROJ0200\LEARN`. Do not delete this directory when updating PROJ0200. Automatic ZIP backups are enabled for every course as described above; all past timestamped archives are retained. The Progress tab shows recorded dates and correct/incorrect answer counts. Each course has a separate data folder.
 
 In a language course, open **Progress > Back up TSV files** to back up that
 course. In the TSE Project menu, choose **Save projects > Back up learning
@@ -100,7 +112,7 @@ or an exact mirror of the old directory.
 
 **Merge** combines saved progress by exercise ID. IDs found in only one copy
 are retained. For matching IDs, the complete record with the later last-practice
-date wins. If the dates match, the current record is kept. The stored dates have
+date wins. If the dates match, the current record is kept. Daily history records merge independently by calendar date: keep the complete snapshot with more recorded answers, or the current snapshot on a tie. Counts are never added. The stored dates have
 day precision, so the software cannot determine the order of same-day practice.
 Correct/wrong counters are never added together: overlapping backups must not
 double-count the same answers. Merge adds missing personal list files under
@@ -146,10 +158,10 @@ INSTALLATION - FOUR ZIP FILES
 
 Download these matching files:
 
-- proj02001.0.0.0.697.zip (main program)
-- proj02001.0.0.0.697_spellcheck1.zip (spelling data, part 1)
-- proj02001.0.0.0.697_spellcheck2.zip (spelling data, part 2)
-- proj02001.0.0.0.697_spellcheck3.zip (spelling data, part 3)
+- proj02001.0.0.0.701.zip (main program)
+- proj02001.0.0.0.701_spellcheck1.zip (spelling data, part 1)
+- proj02001.0.0.0.701_spellcheck2.zip (spelling data, part 2)
+- proj02001.0.0.0.701_spellcheck3.zip (spelling data, part 3)
 
 Download all four ZIPs into your Windows Downloads folder. Extract only
 the main ZIP into the PROJ0200 installation folder. Leave all three spelling
@@ -446,7 +458,7 @@ for the original material only. Up to 100000 available questions per session.
 Imported entries support flashcards, translation, typing, multiple choice,
 dictation with a matching voice, word order for suitable phrases, dictionary
 and progress. Built-in cloze exercises are separate.
-Lists are stored under LEARN/<LANGUAGE>/FLASHCARDS/*.tsv. Back up these files,
+Lists are stored under %LOCALAPPDATA%\PROJ0200\LEARN\<LANGUAGE>\FLASHCARDS\*.tsv. Back up these files,
 the BACKUP folder and course progress before upgrading; do not rename a list
 file if retaining its progress IDs is important. Removing or editing a list
 creates a backup; a list with the same name and unchanged pair retains its ID.
@@ -532,7 +544,7 @@ The language inventory remains 100 products and 103 compiler rules.
 
 ## Current language and product inventory
 
-101 named language/product integrations are covered by 104 compiler/configuration
+102 named language/product integrations are covered by 105 compiler/configuration
 rules. BBC BASIC Console, Fortran and HTML each have two entries. External
 compiler installations remain separate from package configuration. PJL and
 the bundled parser/data-structure tools are additional package facilities.
@@ -610,6 +622,7 @@ the bundled parser/data-structure tools are additional package facilities.
 - Python
 - R
 - Racket
+- Rattle
 - React JSX
 - Rocq
 - Ruby
@@ -1933,6 +1946,14 @@ Keep `structure_browser.inc` (build time) and `structure_browser_template.html` 
 Choose **Data structure projects >** and one of **Bubble sort, Heap sort, Insertion sort, Merge sort, Quick sort, Radix sort or Selection sort animation**. SAL asks for 1 to 32 integers (-999 through 999), executes the selected algorithm and records its steps. TSE opens the complete text trace and the default browser automatically opens an offline bar animation. Play/Pause, Back, Step, Restart, speed and position controls are included. Input samples and initial speed come from `DATASTRUCTURES/sortanimations.ini`. Keep the template HTML beside the macro. See [sorting documentation](DATASTRUCTURES/sortanimations_readme.md).
 
 ## HISTORY
+
+- Moved both Listen controls after Review again in every language course. Existing practice actions, voice toggle behavior, narrow-window wrapping and learning backup functionality remain unchanged.
+
+- Moved all 62 courses’ personal learning records to a persistent per-user folder, preserving legacy data through one-time copy migration. Added per-day answer counts in the atomic progress file and automatic verified session backups with a persistent retry marker. Existing manual/central backup and restore support external data and merge daily snapshots without double-counting. Added isolated Windows regression tests; actual Windows execution remains to be verified.
+
+- Integrated the tested standalone Rattle package, including automatic compiler mappings, examples, .rt recognition, native syntax highlighting and basic Ctags declaration support. Preserved all upstream Rattle files and previous course data.
+
+- Added the saved Auto listen ON/OFF toggle to all 62 practice interfaces. Default OFF; no special automatic dictation playback while disabled. Existing voice selection and learning data are preserved.
 
 - Migrated all obsolete Google short URLs in the package to their supplied Bitly equivalents, including the 62 course resource buttons, central overview, examples, and documentation. Preserved learning data and spelling packs.
 
@@ -5553,7 +5574,7 @@ for the original material only. Up to 100000 available questions per session.
 Imported entries support flashcards, translation, typing, multiple choice,
 dictation with a matching voice, word order for suitable phrases, dictionary
 and progress. Built-in cloze exercises are separate.
-Lists are stored under LEARN/<LANGUAGE>/FLASHCARDS/*.tsv. Back up these files,
+Lists are stored under %LOCALAPPDATA%\PROJ0200\LEARN\<LANGUAGE>\FLASHCARDS\*.tsv. Back up these files,
 the BACKUP folder and course progress before upgrading; do not rename a list
 file if retaining its progress IDs is important. Removing or editing a list
 creates a backup; a list with the same name and unchanged pair retains its ID.
@@ -5562,8 +5583,8 @@ Persian (Farsi, fa-IR) adds 1000 cards, 12 recall exercises, notes, dialogues
 and right-to-left input. The original Persian material uses constructed
 substitution drills and has not been native-speaker reviewed.
 
-Every course has its own SAL launcher, Windows Unicode helper, INI, progress
-and data under LEARN/<LANGUAGE>. No AutoLoad is added. Existing card/progress
+Every course has its own SAL launcher, Windows Unicode helper, INI and shipped data
+under LEARN/<LANGUAGE>. Personal data is stored outside the installation. No AutoLoad is added. Existing card/progress
 IDs persist. Use All material and Questions=1000 to cover the full pool.
 Flashcards, typing, multiple choice, dictionary/search and review scheduling
 remain available. Word-order mode requires 3+ space-separated words; some
@@ -5620,7 +5641,7 @@ No external service, account or network is required for text exercises.
 
 Build all with build.bat or build_learn.bat [full-path-to-sc32.exe].
 Each course can also be installed/built independently with its own build BAT.
-When upgrading, keep your own INI and progress files. Rebuild before starting:
+When upgrading, preserve personal INI settings and the external learning-data directory. Rebuild before starting:
 the English-only data format requires the matching new helper executable.
 Windows .NET Framework csc.exe compiles each helper; no Python or corpus
 download is needed to build or run the included lessons. Optional speech

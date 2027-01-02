@@ -27,6 +27,10 @@ For example, C:\TEMP\DDDPJ saves C:\TEMP\DDDPJ.pj even if DDDPJ is an
 existing directory. The containing directory must exist. This creates a
 project file; source directories are assigned separately and are not copied.
 
+Rattle (.rt) uses the tested 1.0.0.0.8 runner, compiler rule,
+Hello World and multiple-error examples, native syntax highlighting and
+simple Ctags function-declaration support. See DOCS/rattle_readme.md.
+
 Blood (.blood) includes a compiler runner, compiler settings with error
 jumping, Hello World and multiple-error examples, syntax highlighting and
 Ctags declaration support. Install Blood, LLVM and the required Visual
@@ -261,7 +265,7 @@ Framework csc.exe compiles its helper. Detailed readmes are in each folder.
 Content:
 1] 62 language learning entries, listed above, with separate courses,
    settings and progress. This count is separate from computer languages.
-2] 101 computer languages/products with 104 compiler/configuration rules,
+2] 102 computer languages/products with 105 compiler/configuration rules,
    syntax highlight files, compiler wrappers and Ctags support where applicable.
    Install the external products locally and edit their BAT paths as needed.
 3] 35 independent games, including Chess Replay and optional Stockfish play.
@@ -305,7 +309,7 @@ Compiler commands, paths, options, error handling and related files are
 configurable. The PROJ0200HELLOWORLD directory contains the working examples.
 Compiler selection matters when several languages share a file extension.
 
-There are 101 named language/product integrations and 104 compiler/configuration
+There are 102 named language/product integrations and 105 compiler/configuration
 rule entries. These include programming languages, dialects, databases, build
 tools and document/data formats. BBC BASIC Console, Fortran and HTML each
 have two rule entries. These are configured package integrations; external
@@ -385,6 +389,7 @@ Prolog (GNU Prolog)
 Python
 R
 Racket
+Rattle
 React JSX
 Rocq
 Ruby
@@ -1088,3 +1093,4 @@ See its readme for sample data and limits.
 LANGUAGE RESOURCES
 All 62 installed language courses now have a Language links button beside Google Translate. It opens the corresponding user-supplied language resources page in the default browser, without sending exercise text or progress. For example, Slovenian opens https://bit.ly/3Z2HDOD. Change languageLinksUrl in the individual course INI if a short link changes; if that setting is missing, the shipped URL is used. The @ Learn projects menu also contains the central entry "Language: Natural: Can you give some links about many languages: Overview", which opens https://bit.ly/3On9Pqh. All 204 supplied language links are retained in LEARN/language_links.tsv for future reference. These external pages require internet access; the addresses are included as supplied and their redirects have not been independently checked.
 
+Auto listen: OFF / ON is beside Listen in all 62 courses. OFF is the default, including dictation. ON speaks each new question automatically and may reveal the target-language answer. The toggle remembers its choice in the course INI (autoListen=false or true); no changes to voice selection or saved progress.
