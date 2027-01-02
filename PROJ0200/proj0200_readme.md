@@ -1,10 +1,14 @@
-PROJ0200 package inventory (1.0.0.0.701): 102 products, 105 compiler/configuration rules.
+PROJ0200 package inventory (1.0.0.0.703): 102 products, 105 compiler/configuration rules.
 
-Updated: 2 January 2027, 01:27:51.
+Updated: 02 January 2027, 02:10:53.
 
 Download PROJ0200: <https://cutt.ly/synyNcYT>
 
 ## Installation and release changes
+
+Fixed the course-specific speech installer for Windows PowerShell 5.1. Both speech managers explicitly enumerate the decoded language array and reject nested, invalid or duplicate entries. A course-specific installation must match one scalar course ID before any network lookup, elevation or installation; the general speech menu retains all languages. The two corrected scripts can also be copied over version 702 without rebuilding. The optional -CheckCatalog switch reports the selected language(s) and exits without installation.
+
+All 62 language courses now have an Install voice button immediately to the right of Auto listen. It opens a voice installer scoped to the current language, even if no voice is installed. Choose Windows or Piper; confirmations and Windows UAC requirements are unchanged. Restart the course after installing. The Google Translate panel now measures and wraps its action buttons, Follow exercise and status label; the header scrolls independently when vertical space is insufficient, and the browser remains in its own row. Auto listen remains OFF by default. Persistent learning data, daily history and backups are unchanged.
 
 The Practice buttons now follow this order in all 62 language courses: Check answer, Next, Reveal answer, I knew it, Review again, Listen, Auto listen: OFF / ON. Auto listen remains OFF by default and remembers the chosen setting. All version 700 personal-data persistence, daily history and automatic backups are unchanged.
 
@@ -158,10 +162,10 @@ INSTALLATION - FOUR ZIP FILES
 
 Download these matching files:
 
-- proj02001.0.0.0.701.zip (main program)
-- proj02001.0.0.0.701_spellcheck1.zip (spelling data, part 1)
-- proj02001.0.0.0.701_spellcheck2.zip (spelling data, part 2)
-- proj02001.0.0.0.701_spellcheck3.zip (spelling data, part 3)
+- proj02001.0.0.0.703.zip (main program)
+- proj02001.0.0.0.703_spellcheck1.zip (spelling data, part 1)
+- proj02001.0.0.0.703_spellcheck2.zip (spelling data, part 2)
+- proj02001.0.0.0.703_spellcheck3.zip (spelling data, part 3)
 
 Download all four ZIPs into your Windows Downloads folder. Extract only
 the main ZIP into the PROJ0200 installation folder. Leave all three spelling
@@ -1946,6 +1950,10 @@ Keep `structure_browser.inc` (build time) and `structure_browser_template.html` 
 Choose **Data structure projects >** and one of **Bubble sort, Heap sort, Insertion sort, Merge sort, Quick sort, Radix sort or Selection sort animation**. SAL asks for 1 to 32 integers (-999 through 999), executes the selected algorithm and records its steps. TSE opens the complete text trace and the default browser automatically opens an offline bar animation. Play/Pause, Back, Step, Restart, speed and position controls are included. Input samples and initial speed come from `DATASTRUCTURES/sortanimations.ini`. Keep the template HTML beside the macro. See [sorting documentation](DATASTRUCTURES/sortanimations_readme.md).
 
 ## HISTORY
+
+- Fixed the course-specific speech installer for Windows PowerShell 5.1. Both speech managers explicitly enumerate the decoded language array and reject nested, invalid or duplicate entries. A course-specific installation must match one scalar course ID before any network lookup, elevation or installation; the general speech menu retains all languages. The two corrected scripts can also be copied over version 702 without rebuilding. The optional -CheckCatalog switch reports the selected language(s) and exits without installation.
+
+- Added course-specific Install voice buttons after Auto listen and measured, independently scrollable translation controls. Windows and Piper install confirmations, personal data and defaults remain unchanged.
 
 - Moved both Listen controls after Review again in every language course. Existing practice actions, voice toggle behavior, narrow-window wrapping and learning backup functionality remain unchanged.
 
